@@ -9,53 +9,146 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Psicología UACJ">
 <title>Mapa Curricular — Psicología UACJ</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
-  // Sincronización en la nube universal (funciona en Netlify, GitHub Pages, Safari iPad y archivos locales)
-  window.__cloudSync = {
-    ready: true,
+  // Sincronización directa con Google Drive (carpeta "Psicología UACJ" -> psicologia-uacj-datos.json)
+  window.__driveSync = {
+    clientId: "",
+    accessToken: "",
+    tokenExpiresAt: 0,
+    folderId: "",
+    fileId: "",
+    userEmail: "",
     syncing: false,
     lastError: "",
-    // Genera o usa un bin remoto real en jsonblob.com / fallback automático
-    createRemoteBin: async function (payload) {
-      try {
-        const res = await fetch("https://jsonblob.com/api/jsonBlob", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-          },
-          body: JSON.stringify({
-            app: "psicologia-uacj",
-            data: payload,
-            updatedAt: Date.now()
-          })
-        });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const loc = res.headers.get("Location") || res.headers.get("location") || "";
-        const binId = loc.split("/").filter(Boolean).pop();
-        if (!binId) throw new Error("Sin ID remoto");
-        this.lastError = "";
-        return binId;
-      } catch (e) {
-        this.lastError = e.message || "Error de red";
-        return null;
+    tokenClient: null,
+
+    initClient: function (clientId) {
+      if (!clientId) return false;
+      this.clientId = clientId.trim();
+      if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        this.lastError = "Cargando librería de Google...";
+        return false;
       }
+      this.tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: this.clientId,
+        scope: "https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email",
+        callback: () => {}
+      });
+      return true;
     },
-    saveRemote: async function (syncId, payload) {
-      if (!syncId) return false;
+
+    signIn: function (promptMode = "consent") {
+      return new Promise((resolve, reject) => {
+        if (!this.clientId) {
+          reject(new Error("Falta el Google Client ID"));
+          return;
+        }
+        if (!this.tokenClient && !this.initClient(this.clientId)) {
+          reject(new Error("Aún no carga Google Sign-In, intenta de nuevo en 2 segundos"));
+          return;
+        }
+        this.tokenClient.callback = async (resp) => {
+          if (resp.error) {
+            this.lastError = resp.error;
+            reject(new Error(resp.error));
+            return;
+          }
+          this.accessToken = resp.access_token;
+          this.tokenExpiresAt = Date.now() + ((resp.expires_in || 3500) * 1000);
+          this.lastError = "";
+          try {
+            const infoRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+              headers: { Authorization: "Bearer " + this.accessToken }
+            });
+            if (infoRes.ok) {
+              const info = await infoRes.json();
+              this.userEmail = info.email || "";
+            }
+          } catch (e) {}
+          resolve(this.accessToken);
+        };
+        this.tokenClient.requestAccessToken({ prompt: promptMode });
+      });
+    },
+
+    ensureToken: async function () {
+      if (this.accessToken && Date.now() < this.tokenExpiresAt - 60000) {
+        return this.accessToken;
+      }
+      return await this.signIn("");
+    },
+
+    ensureFolderAndFile: async function (initialPayload) {
+      const token = await this.ensureToken();
+      const headers = { Authorization: "Bearer " + token };
+
+      // 1. Buscar o crear la carpeta "Psicología UACJ"
+      if (!this.folderId) {
+        const qFolder = encodeURIComponent("name = 'Psicología UACJ' and mimeType = 'application/vnd.google-apps.folder' and trashed = false");
+        const fRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${qFolder}&fields=files(id,name)`, { headers });
+        const fData = await fRes.json();
+        if (fData.files && fData.files.length > 0) {
+          this.folderId = fData.files[0].id;
+        } else {
+          const createF = await fetch("https://www.googleapis.com/drive/v3/files", {
+            method: "POST",
+            headers: { ...headers, "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: "Psicología UACJ",
+              mimeType: "application/vnd.google-apps.folder"
+            })
+          });
+          const createdF = await createF.json();
+          this.folderId = createdF.id;
+        }
+      }
+
+      // 2. Buscar o crear el archivo "psicologia-uacj-datos.json" dentro de esa carpeta
+      if (!this.fileId) {
+        const qFile = encodeURIComponent(`name = 'psicologia-uacj-datos.json' and '${this.folderId}' in parents and trashed = false`);
+        const fileRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${qFile}&fields=files(id,name,modifiedTime)`, { headers });
+        const fileData = await fileRes.json();
+        if (fileData.files && fileData.files.length > 0) {
+          this.fileId = fileData.files[0].id;
+        } else {
+          const metadata = {
+            name: "psicologia-uacj-datos.json",
+            parents: [this.folderId],
+            mimeType: "application/json"
+          };
+          const boundary = "-------uacjPsiDriveBoundary";
+          const body =
+            `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
+            `--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(initialPayload || {})}\r\n--${boundary}--`;
+          const upRes = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id", {
+            method: "POST",
+            headers: {
+              ...headers,
+              "Content-Type": `multipart/related; boundary=${boundary}`
+            },
+            body
+          });
+          const upData = await upRes.json();
+          this.fileId = upData.id;
+        }
+      }
+      return { folderId: this.folderId, fileId: this.fileId };
+    },
+
+    saveToDrive: async function (payload) {
+      if (!this.clientId || !this.accessToken) return false;
       this.syncing = true;
       try {
-        const res = await fetch("https://jsonblob.com/api/jsonBlob/" + encodeURIComponent(syncId), {
-          method: "PUT",
+        await this.ensureFolderAndFile(payload);
+        const token = await this.ensureToken();
+        const res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${this.fileId}?uploadType=media`, {
+          method: "PATCH",
           headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json"
+            Authorization: "Bearer " + token,
+            "Content-Type": "application/json"
           },
-          body: JSON.stringify({
-            app: "psicologia-uacj",
-            data: payload,
-            updatedAt: Date.now()
-          })
+          body: JSON.stringify(payload)
         });
         this.syncing = false;
         if (!res.ok) throw new Error("HTTP " + res.status);
@@ -63,24 +156,26 @@
         return true;
       } catch (e) {
         this.syncing = false;
-        this.lastError = e.message || "Error al guardar";
+        this.lastError = e.message || "Error al guardar en Drive";
         return false;
       }
     },
-    loadRemote: async function (syncId) {
-      if (!syncId) return null;
+
+    loadFromDrive: async function () {
+      if (!this.clientId || !this.accessToken) return null;
       try {
-        const res = await fetch("https://jsonblob.com/api/jsonBlob/" + encodeURIComponent(syncId), {
-          method: "GET",
-          headers: { "Accept": "application/json" },
+        await this.ensureFolderAndFile(null);
+        const token = await this.ensureToken();
+        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${this.fileId}?alt=media`, {
+          headers: { Authorization: "Bearer " + token },
           cache: "no-store"
         });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const json = await res.json();
         this.lastError = "";
-        return json && json.data ? json.data : null;
+        return json;
       } catch (e) {
-        this.lastError = e.message || "Error al leer";
+        this.lastError = e.message || "Error al leer de Drive";
         return null;
       }
     }
@@ -1416,7 +1511,8 @@ const DAYS_SHORT = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
 function defaultState() {
   return {
-    syncCode: "",
+    googleClientId: "",
+    googleUserEmail: "",
     approvedIds: [],
     currentIds: [],
     plannedIds: [],
@@ -1449,13 +1545,13 @@ let saveDebounceTimer = null;
 function loadInitialState() {
   try {
     const params = new URLSearchParams(window.location.search);
-    const linkCode = params.get("sync");
+    const qClientId = params.get("cid");
 
     const hash = window.location.hash;
     if (hash && hash.startsWith("#data=")) {
       const decoded = JSON.parse(decodeURIComponent(escape(atob(hash.slice(6)))));
       if (decoded && Array.isArray(decoded.approvedIds)) {
-        if (linkCode) decoded.syncCode = linkCode.trim();
+        if (qClientId) decoded.googleClientId = qClientId.trim();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(decoded));
         history.replaceState(null, "", window.location.pathname + window.location.search);
         return { ...defaultState(), ...decoded };
@@ -1467,8 +1563,8 @@ function loadInitialState() {
       ? { ...defaultState(), ...JSON.parse(raw) }
       : (EMBEDDED_STATE ? { ...defaultState(), ...EMBEDDED_STATE } : defaultState());
     base.settings = { ...defaultState().settings, ...(base.settings || {}) };
-    if (linkCode) {
-      base.syncCode = linkCode.trim();
+    if (qClientId) {
+      base.googleClientId = qClientId.trim();
     }
     return base;
   } catch (e) {
@@ -1480,17 +1576,20 @@ function updateSaveStatusLabel(statusOverride) {
   const el = document.getElementById("saveText");
   const drawerBadge = document.getElementById("drawerSyncStatus");
   const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const isConnected = !!(window.__driveSync && window.__driveSync.accessToken);
   if (el) {
     if (statusOverride) {
       el.textContent = statusOverride;
-    } else if (state.syncCode) {
-      el.textContent = `Nube ${t}`;
+    } else if (isConnected) {
+      el.textContent = `Drive ${t}`;
+    } else if (state.googleClientId) {
+      el.textContent = `Conectar Drive`;
     } else {
       el.textContent = `Local ${t}`;
     }
   }
   if (drawerBadge) {
-    drawerBadge.textContent = state.syncCode ? "Enlazado" : "Local";
+    drawerBadge.textContent = isConnected ? "Google Drive" : "Local";
   }
 }
 
@@ -1501,23 +1600,23 @@ function saveState() {
     saveToIndexedDB(state);
     updateSaveStatusLabel();
 
-    if (!applyingRemoteState && state.syncCode) {
+    if (!applyingRemoteState && window.__driveSync?.accessToken) {
       clearTimeout(saveDebounceTimer);
-      updateSaveStatusLabel("Guardando...");
+      updateSaveStatusLabel("Subiendo...");
       saveDebounceTimer = setTimeout(async () => {
-        const ok = await window.__cloudSync.saveRemote(state.syncCode, state);
-        updateSaveStatusLabel(ok ? `Nube ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "Sin red");
+        const ok = await window.__driveSync.saveToDrive(state);
+        updateSaveStatusLabel(ok ? `Drive ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "Error Drive");
       }, 450);
     }
   } catch (e) {}
   updateTaskBadges();
 }
 
-async function pullRemoteChanges(silent = true) {
-  if (!state.syncCode || applyingRemoteState || window.__cloudSync.syncing) return;
-  const remoteData = await window.__cloudSync.loadRemote(state.syncCode);
+async function pullFromGoogleDrive(silent = true) {
+  if (!window.__driveSync?.accessToken || applyingRemoteState || window.__driveSync.syncing) return;
+  const remoteData = await window.__driveSync.loadFromDrive();
   if (!remoteData || !Array.isArray(remoteData.approvedIds)) {
-    if (!silent) showToast("No se encontraron datos nuevos en la nube");
+    if (!silent) showToast("Tu carpeta en Google Drive ya está lista");
     return;
   }
   const localTime = new Date(state.updatedAt || 0).getTime();
@@ -1525,10 +1624,13 @@ async function pullRemoteChanges(silent = true) {
 
   if (remoteTime > localTime) {
     applyingRemoteState = true;
+    const keepClientId = state.googleClientId;
+    const keepEmail = state.googleUserEmail;
     state = {
       ...defaultState(),
       ...remoteData,
-      syncCode: state.syncCode,
+      googleClientId: remoteData.googleClientId || keepClientId,
+      googleUserEmail: keepEmail || remoteData.googleUserEmail || "",
       settings: { ...defaultState().settings, ...(remoteData.settings || {}) }
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1538,144 +1640,117 @@ async function pullRemoteChanges(silent = true) {
     updateSaveStatusLabel();
     render();
     applyingRemoteState = false;
-    showToast("Cambios sincronizados desde otro dispositivo");
+    showToast("Datos actualizados desde Google Drive");
   } else if (!silent) {
-    // Si el dispositivo local tiene cambios más recientes, los sube
     if (localTime > remoteTime) {
-      await window.__cloudSync.saveRemote(state.syncCode, state);
+      await window.__driveSync.saveToDrive(state);
     }
     updateSaveStatusLabel();
-    showToast("Todo está al día entre tus dispositivos");
+    showToast("Todo sincronizado con tu Google Drive");
   }
 }
 
-function startSyncPolling() {
+function startDrivePolling() {
   clearInterval(syncPollTimer);
-  if (!state.syncCode) return;
-  // Revisa cada 5 segundos si hubo cambios en el iPad, celular o PC
-  syncPollTimer = setInterval(() => pullRemoteChanges(true), 5000);
+  if (!window.__driveSync?.accessToken) return;
+  // Revisa cada 6 segundos si hiciste cambios en el iPad o celular
+  syncPollTimer = setInterval(() => pullFromGoogleDrive(true), 6000);
 }
 
-async function createAndLinkDeviceCode() {
-  showToast("Creando enlace en la nube...");
-  const binId = await window.__cloudSync.createRemoteBin(state);
-  if (!binId) {
-    showToast("No se pudo conectar a internet para crear el código. Revisa tu conexión.");
+async function connectGoogleDriveAccount() {
+  const input = document.getElementById("googleClientIdInput");
+  const cid = (input?.value || state.googleClientId || "").trim();
+  if (!cid) {
+    showToast("Pega primero tu Google Client ID");
     return;
   }
-  state.syncCode = binId;
+  state.googleClientId = cid;
   saveState();
-  startSyncPolling();
-  showToast("¡Nube activa! Copia el enlace o código para tu iPad");
-  openBackupModal();
-}
 
-async function connectToDeviceCode() {
-  const input = document.getElementById("syncCodeInput");
-  const rawInput = (input?.value || "").trim();
-  if (!rawInput) {
-    showToast("Pega el código o enlace de tu otro dispositivo");
-    return;
-  }
-
-  let extractedCode = rawInput;
-  let embeddedPayload = null;
   try {
-    if (rawInput.includes("sync=")) {
-      const urlObj = new URL(rawInput);
-      const qCode = urlObj.searchParams.get("sync");
-      if (qCode) extractedCode = qCode.trim();
-      if (urlObj.hash && urlObj.hash.startsWith("#data=")) {
-        embeddedPayload = JSON.parse(decodeURIComponent(escape(atob(urlObj.hash.slice(6)))));
-      }
-    } else if (rawInput.includes("#data=")) {
-      embeddedPayload = JSON.parse(decodeURIComponent(escape(atob(rawInput.split("#data=")[1]))));
-      extractedCode = embeddedPayload.syncCode || "";
+    showToast("Abriendo ventana de Google...");
+    window.__driveSync.initClient(cid);
+    await window.__driveSync.signIn("consent");
+    if (window.__driveSync.userEmail) {
+      state.googleUserEmail = window.__driveSync.userEmail;
     }
-  } catch (e) {}
+    showToast("Revisando carpeta 'Psicología UACJ' en Drive...");
+    const remote = await window.__driveSync.loadFromDrive();
+    const localTime = new Date(state.updatedAt || 0).getTime();
+    const remoteTime = remote ? new Date(remote.updatedAt || 0).getTime() : 0;
 
-  if (!extractedCode) {
-    showToast("Código no válido");
-    return;
-  }
+    if (remote && Array.isArray(remote.approvedIds) && remoteTime > localTime) {
+      applyingRemoteState = true;
+      state = {
+        ...defaultState(),
+        ...remote,
+        googleClientId: cid,
+        googleUserEmail: window.__driveSync.userEmail || state.googleUserEmail,
+        settings: { ...defaultState().settings, ...(remote.settings || {}) }
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      saveToIndexedDB(state);
+      applyAppearance();
+      updateTaskBadges();
+      applyingRemoteState = false;
+      showToast("¡Historial cargado desde tu Google Drive!");
+    } else {
+      await window.__driveSync.saveToDrive(state);
+      showToast("¡Conectado! Carpeta 'Psicología UACJ' creada en Drive");
+    }
 
-  showToast("Conectando con la nube...");
-  const remote = await window.__cloudSync.loadRemote(extractedCode);
-
-  if (remote && Array.isArray(remote.approvedIds)) {
-    applyingRemoteState = true;
-    state = {
-      ...defaultState(),
-      ...remote,
-      syncCode: extractedCode,
-      settings: { ...defaultState().settings, ...(remote.settings || {}) }
-    };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    saveToIndexedDB(state);
-    applyAppearance();
-    updateTaskBadges();
     updateSaveStatusLabel();
-    applyingRemoteState = false;
-    startSyncPolling();
+    startDrivePolling();
     render();
-    showToast("¡iPad / Dispositivo sincronizado correctamente!");
     openBackupModal();
-    return;
+  } catch (e) {
+    showToast("No se pudo iniciar sesión: " + (e.message || "Verifica tu Client ID"));
   }
-
-  if (embeddedPayload && Array.isArray(embeddedPayload.approvedIds)) {
-    state = {
-      ...defaultState(),
-      ...embeddedPayload,
-      syncCode: extractedCode,
-      settings: { ...defaultState().settings, ...(embeddedPayload.settings || {}) }
-    };
-    saveState();
-    startSyncPolling();
-    render();
-    showToast("Datos cargados y enlazados");
-    openBackupModal();
-    return;
-  }
-
-  showToast("No se encontró ese código en la nube. Verifica que esté bien copiado.");
 }
 
-function disconnectDeviceCode() {
+function disconnectGoogleDrive() {
   clearInterval(syncPollTimer);
   syncPollTimer = null;
-  state.syncCode = "";
+  if (window.__driveSync) {
+    window.__driveSync.accessToken = "";
+    window.__driveSync.folderId = "";
+    window.__driveSync.fileId = "";
+    window.__driveSync.userEmail = "";
+  }
+  state.googleUserEmail = "";
   saveState();
-  showToast("Enlace entre dispositivos desactivado");
+  showToast("Sesión de Google Drive desconectada");
   openBackupModal();
 }
 
-function copySyncLink() {
-  if (!state.syncCode) return;
+function copyDriveInviteLink() {
   const baseUrl = window.location.origin && window.location.origin.startsWith("http")
     ? (window.location.origin + window.location.pathname)
     : "";
-  const textToCopy = baseUrl
-    ? `${baseUrl}?sync=${encodeURIComponent(state.syncCode)}`
-    : state.syncCode;
+  const url = baseUrl && state.googleClientId
+    ? `${baseUrl}?cid=${encodeURIComponent(state.googleClientId)}`
+    : state.googleClientId;
 
+  if (!url) {
+    showToast("Configura primero tu Google Client ID");
+    return;
+  }
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(textToCopy).catch(() => {});
+    navigator.clipboard.writeText(url).catch(() => {});
   } else {
     const tmp = document.createElement("textarea");
-    tmp.value = textToCopy;
+    tmp.value = url;
     document.body.appendChild(tmp);
     tmp.select();
     document.execCommand("copy");
     document.body.removeChild(tmp);
   }
-  showToast(baseUrl ? "Enlace directo copiado (ábrelo en tu iPad)" : "Código copiado (pégalo en tu iPad)");
+  showToast(baseUrl ? "Enlace listo para abrir en tu iPad" : "Client ID copiado");
 }
 
-// Al volver a la pestaña en iPad / iPhone / PC, descarga los últimos cambios al instante
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && state.syncCode) {
-    pullRemoteChanges(true);
+  if (document.visibilityState === "visible" && window.__driveSync?.accessToken) {
+    pullFromGoogleDrive(true);
   }
 });
 
@@ -2076,9 +2151,9 @@ function renderMapTab() {
             ${state.approvedIds.length} materias aprobadas • Planeadas: <strong>${planCreds}/${MAX_SEMESTER_CREDITS} cr.</strong>
           </div>
           <div style="font-size:11px;opacity:0.85;margin-top:4px;">
-            ${state.syncCode
-              ? `Dispositivos enlazados con código <strong>${state.syncCode}</strong>.`
-              : `¿Usas iPad y celular? Toca <strong>Sincronizar</strong> arriba para enlazarlos.`}
+            ${window.__driveSync && window.__driveSync.accessToken
+              ? `Sincronizado con Google Drive (${state.googleUserEmail || "Carpeta Psicología UACJ"}).`
+              : `Conecta tu cuenta de Google en <strong>Sincronizar</strong> para guardar todo en Drive.`}
           </div>
         </div>
       </div>
@@ -2087,7 +2162,7 @@ function renderMapTab() {
           Tareas (${pendingTasks.length})
         </button>
         <button class="btn btn-sm" style="background:#fff;color:var(--primary);box-shadow:0 3px 10px rgba(0,0,0,0.14);" onclick="openBackupModal()">
-          ${state.syncCode ? "Sync Activo" : "Enlazar iPad"}
+          ${window.__driveSync && window.__driveSync.accessToken ? "Drive Activo" : "Conectar Drive"}
         </button>
       </div>
     </div>
@@ -3354,45 +3429,59 @@ function downloadICS() {
 }
 
 function openBackupModal() {
-  const activeCode = state.syncCode || "";
+  const isConnected = !!(window.__driveSync && window.__driveSync.accessToken);
+  const savedClientId = state.googleClientId || "";
+  const userEmail = window.__driveSync?.userEmail || state.googleUserEmail || "";
+  const currentOrigin = window.location.origin && window.location.origin.startsWith("http")
+    ? window.location.origin
+    : "Sube primero este archivo a Netlify Drop o GitHub Pages";
 
   document.getElementById("backupModalBody").innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <h2 style="margin:0;font-size:17px;color:var(--primary);">Sincronizar iPad, Celular y PC</h2>
+      <h2 style="margin:0;font-size:17px;color:var(--primary);">Sincronización con Google Drive</h2>
       <button class="btn btn-outline btn-sm" onclick="closeModal('backupModal')">✕</button>
     </div>
     <p style="font-size:12.5px;color:var(--text-muted);margin:8px 0 12px;">
-      Conecta tus dispositivos a la nube para que cada tarea, horario o materia que cambies en el iPad aparezca automáticamente en tus demás equipos (se actualiza cada 5 segundos).
+      Inicia sesión con tu cuenta de Google para crear la carpeta <strong>Psicología UACJ</strong> en tu Drive y guardar ahí automáticamente cada materia, horario y tarea.
     </p>
 
     <div class="card" style="background:var(--surface-2);box-shadow:none;border-color:var(--primary-border);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <strong style="font-size:13.5px;color:var(--primary);">1. Sincronización en Tiempo Real</strong>
-        <span class="badge ${activeCode ? 'b-app' : 'b-lock'}">${activeCode ? 'Conectado a la nube' : 'Sin enlazar'}</span>
+        <strong style="font-size:13.5px;color:var(--primary);">1. Cuenta de Google Drive</strong>
+        <span class="badge ${isConnected ? 'b-app' : 'b-lock'}">${isConnected ? 'Conectado' : 'Desconectado'}</span>
       </div>
-      ${activeCode ? `
-        <div style="padding:9px 11px;border-radius:10px;background:var(--surface-solid);border:1px solid var(--border);margin:8px 0;">
-          <div style="font-size:11px;color:var(--text-muted);">Tu código de enlace (pégalo en tu iPad o celular):</div>
-          <div style="font-size:13.5px;font-weight:800;color:var(--primary);word-break:break-all;margin-top:2px;">${activeCode}</div>
+
+      ${isConnected ? `
+        <div style="padding:10px 12px;border-radius:11px;background:var(--surface-solid);border:1px solid var(--border);margin:8px 0;">
+          <div style="font-size:12px;font-weight:800;color:var(--green);">✓ Sincronizando con carpeta "Psicología UACJ"</div>
+          <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">Cuenta: <strong>${userEmail || "Google Drive conectado"}</strong> • Archivo: <code>psicologia-uacj-datos.json</code></div>
         </div>
         <div class="row-flex" style="margin-bottom:8px;">
-          <button class="btn btn-primary btn-sm" onclick="copySyncLink()">Copiar enlace / código para iPad</button>
-          <button class="btn btn-green btn-sm" onclick="pullRemoteChanges(false)">Sincronizar ahora</button>
-          <button class="btn btn-outline btn-sm" onclick="disconnectDeviceCode()">Desvincular</button>
+          <button class="btn btn-green btn-sm" onclick="pullFromGoogleDrive(false)">Sincronizar ahora</button>
+          <button class="btn btn-primary btn-sm" onclick="copyDriveInviteLink()">Copiar enlace para iPad</button>
+          <button class="btn btn-outline btn-sm" onclick="disconnectGoogleDrive()">Cerrar sesión</button>
         </div>
       ` : `
-        <p style="font-size:12px;color:var(--text-muted);margin:6px 0 8px;">
-          Pulsa el botón para generar tu código en la nube y luego pégalo en tu iPad:
-        </p>
+        <label style="font-size:11.5px;font-weight:700;display:block;margin:8px 0 4px;">Google OAuth Client ID (Web):</label>
+        <input type="text" id="googleClientIdInput" class="input-field" style="margin-bottom:8px;" placeholder="Ej. 123456789-xxxx.apps.googleusercontent.com" value="${savedClientId}">
         <div class="row-flex" style="margin-bottom:8px;">
-          <button class="btn btn-primary btn-sm" onclick="createAndLinkDeviceCode()">Generar código en la nube</button>
+          <button class="btn btn-primary" onclick="connectGoogleDriveAccount()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81z"/></svg>
+            Iniciar sesión con Google Drive
+          </button>
         </div>
       `}
-      <div style="font-size:11.5px;font-weight:700;margin-top:6px;margin-bottom:4px;">¿Ya generaste el código en tu otro dispositivo? Pégalo aquí:</div>
-      <div class="row-flex">
-        <input type="text" id="syncCodeInput" class="input-field" style="flex:1;margin-bottom:0;" placeholder="Pega aquí el código o enlace..." value="${activeCode}">
-        <button class="btn btn-green btn-sm" onclick="connectToDeviceCode()">Enlazar</button>
-      </div>
+
+      <details style="margin-top:6px;font-size:11.5px;color:var(--text-muted);">
+        <summary style="cursor:pointer;font-weight:700;color:var(--primary);">¿Cómo obtener tu Google Client ID gratis en 1 minuto?</summary>
+        <div style="margin-top:6px;line-height:1.45;padding:8px;background:var(--surface-solid);border-radius:9px;">
+          1. Entra a <strong>console.cloud.google.com</strong> y crea un proyecto nuevo.<br>
+          2. Ve a <strong>APIs y servicios → Biblioteca</strong> y activa <strong>Google Drive API</strong>.<br>
+          3. Ve a <strong>Credenciales → Crear credenciales → ID de cliente de OAuth → Aplicación web</strong>.<br>
+          4. En <em>Orígenes autorizados de JavaScript</em> pega tu URL: <code>${currentOrigin}</code><br>
+          5. Copia el <strong>ID de cliente</strong>, pégalo arriba y listo: en tu iPad y celular solo entras con tu correo de Google.
+        </div>
+      </details>
     </div>
 
     <div class="card" style="background:var(--surface-2);box-shadow:none;">
@@ -3544,10 +3633,11 @@ applyAppearance();
 updateTaskBadges();
 updateSaveStatusLabel();
 render();
-if (state.syncCode) {
-  pullRemoteChanges(true);
-  startSyncPolling();
-}
+setTimeout(() => {
+  if (state.googleClientId && window.__driveSync) {
+    window.__driveSync.initClient(state.googleClientId);
+  }
+}, 1200);
 setTimeout(checkDueTaskNotifications, 1500);
 </script>
 </body>
