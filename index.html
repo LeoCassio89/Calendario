@@ -12,46 +12,83 @@
 <link id="dynamicAppleIcon" rel="apple-touch-icon">
 <link id="dynamicManifest" rel="manifest">
 <title>Mapa Curricular — Psicología UACJ (ICSA)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>
 // Genera íconos PNG reales (192x192 y 512x512) y Web App Manifest antes de cargar la página
 // para que Chrome Android reconozca la app como PWA instalable (y no solo acceso directo).
 (function initInstallablePWA() {
   try {
+    function drawPsiPath(ctx) {
+      // Trazo fiel al símbolo Psi (Ψ) con remates serif y brazos curvos
+      ctx.beginPath();
+      // Remate superior izquierdo del asta central
+      ctx.moveTo(43.5, 18.5);
+      ctx.lineTo(56.5, 18.5);
+      ctx.lineTo(56.5, 20.8);
+      ctx.quadraticCurveTo(53.2, 21.4, 53.2, 26.5);
+      // Interior brazo derecho hacia arriba
+      ctx.lineTo(53.2, 49.5);
+      ctx.bezierCurveTo(63.5, 49.2, 68.5, 41.5, 68.5, 28.0);
+      ctx.bezierCurveTo(68.5, 22.0, 66.2, 19.2, 66.2, 17.6);
+      ctx.bezierCurveTo(66.2, 16.2, 68.2, 15.8, 71.5, 16.3);
+      ctx.bezierCurveTo(75.5, 16.9, 77.6, 17.8, 77.6, 19.2);
+      ctx.bezierCurveTo(77.6, 20.6, 75.2, 22.8, 74.6, 29.0);
+      // Exterior brazo derecho hacia abajo
+      ctx.bezierCurveTo(73.4, 43.8, 66.8, 54.0, 53.2, 54.8);
+      // Asta central inferior derecha y base serif
+      ctx.lineTo(53.2, 74.5);
+      ctx.quadraticCurveTo(53.2, 80.5, 56.5, 81.2);
+      ctx.lineTo(56.5, 83.5);
+      ctx.lineTo(43.5, 83.5);
+      ctx.lineTo(43.5, 81.2);
+      // Base serif izquierda hacia asta central izquierda
+      ctx.quadraticCurveTo(46.8, 80.5, 46.8, 74.5);
+      ctx.lineTo(46.8, 54.8);
+      // Exterior brazo izquierdo hacia arriba
+      ctx.bezierCurveTo(33.2, 54.0, 26.6, 43.8, 25.4, 29.0);
+      ctx.bezierCurveTo(24.8, 22.8, 22.4, 20.6, 22.4, 19.2);
+      ctx.bezierCurveTo(22.4, 17.8, 24.5, 16.9, 28.5, 16.3);
+      ctx.bezierCurveTo(31.8, 15.8, 33.8, 16.2, 33.8, 17.6);
+      ctx.bezierCurveTo(33.8, 19.2, 31.5, 22.0, 31.5, 28.0);
+      // Interior brazo izquierdo hacia abajo
+      ctx.bezierCurveTo(31.5, 41.5, 36.5, 49.2, 46.8, 49.5);
+      ctx.lineTo(46.8, 26.5);
+      ctx.quadraticCurveTo(46.8, 21.4, 43.5, 20.8);
+      ctx.closePath();
+    }
+
     function makePngIcon(size) {
       const canvas = document.createElement('canvas');
       canvas.width = size;
       canvas.height = size;
       const ctx = canvas.getContext('2d');
 
-      const grad = ctx.createLinearGradient(0, 0, size, size);
-      grad.addColorStop(0, '#4a1564');
-      grad.addColorStop(1, '#7e22ce');
-      ctx.fillStyle = grad;
+      // Fondo blanco limpio como en la imagen
+      ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, size, size);
 
-      // Símbolo Psi / Psicología estilizado
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = Math.round(size * 0.055);
-      ctx.lineCap = 'round';
+      ctx.save();
+      const scale = size / 100;
+      ctx.scale(scale, scale);
 
-      const cx = size * 0.5;
-      const cy = size * 0.42;
-      const r = size * 0.2;
+      // Degradado vertical carmesí -> magenta -> púrpura oscuro
+      const grad = ctx.createLinearGradient(0, 15, 0, 84);
+      grad.addColorStop(0, '#d80b48');
+      grad.addColorStop(0.45, '#920958');
+      grad.addColorStop(1, '#2c075c');
 
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI, false);
+      drawPsiPath(ctx);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Brillos sutiles en los bordes internos/externos
+      ctx.strokeStyle = 'rgba(244, 114, 182, 0.35)';
+      ctx.lineWidth = 0.7;
       ctx.stroke();
 
-      ctx.beginPath();
-      ctx.moveTo(cx, size * 0.2);
-      ctx.lineTo(cx, size * 0.78);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(cx - size * 0.12, size * 0.78);
-      ctx.lineTo(cx + size * 0.12, size * 0.78);
-      ctx.stroke();
-
+      ctx.restore();
       return canvas.toDataURL('image/png');
     }
 
@@ -59,319 +96,683 @@
     const icon512 = makePngIcon(512);
 
     const fav = document.getElementById('dynamicFavicon');
-    if (fav) fav.href = icon192;
     const apple = document.getElementById('dynamicAppleIcon');
+    if (fav) fav.href = icon192;
     if (apple) apple.href = icon512;
 
-    const startUrl = window.location.href.split('#')[0];
     const manifestObj = {
-      name: "Psicología UACJ (ICSA) — Planificador",
+      name: "Psicología UACJ — Planificador Curricular",
       short_name: "Psico UACJ",
-      description: "Mapa curricular, planeador de horarios y avance de Psicología UACJ (381 créditos).",
-      start_url: startUrl,
+      description: "Mapa curricular, planeador de horarios y avance de Psicología ICSA UACJ.",
+      start_url: "./",
       scope: "./",
       display: "standalone",
-      background_color: "#f5f3f7",
-      theme_color: "#4a1564",
-      orientation: "portrait",
+      orientation: "any",
+      background_color: "#f4f1fa",
+      theme_color: "#3b0764",
       icons: [
-        { src: icon192, sizes: "192x192", type: "image/png", purpose: "any" },
+        { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
         { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
       ]
     };
 
     const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+    const manifestUrl = URL.createObjectURL(manifestBlob);
     const manifestEl = document.getElementById('dynamicManifest');
-    if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
+    if (manifestEl) manifestEl.href = manifestUrl;
 
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
       const swCode = `
-        const CACHE_NAME = 'uacj-psico-pwa-v2';
-        self.addEventListener('install', (e) => {
-          e.waitUntil(
-            caches.open(CACHE_NAME).then((cache) => cache.addAll(['./']).catch(() => {}))
-          );
-          self.skipWaiting();
-        });
-        self.addEventListener('activate', (e) => {
-          e.waitUntil(self.clients.claim());
-        });
+        const CACHE_NAME = 'uacj-psico-v3';
+        self.addEventListener('install', (e) => { self.skipWaiting(); });
+        self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
         self.addEventListener('fetch', (e) => {
           if (e.request.method !== 'GET') return;
           e.respondWith(
-            fetch(e.request).then((resp) => {
-              const copy = resp.clone();
-              caches.open(CACHE_NAME).then((c) => c.put(e.request, copy)).catch(() => {});
-              return resp;
+            fetch(e.request).then((res) => {
+              const copy = res.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy)).catch(() => {});
+              return res;
             }).catch(() => caches.match(e.request))
           );
         });
       `;
       const swBlob = new Blob([swCode], { type: 'application/javascript' });
-      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      const swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl).catch(() => {});
     }
-  } catch (e) {}
+  } catch (err) {}
 })();
 </script>
 <style>
   :root {
-    --bg: #f5f3f7;
-    --surface: #ffffff;
-    --surface-2: #ede8f2;
-    --purple-dark: #4a1564;
-    --purple-mid: #6b248a;
-    --purple-light: #a682b8;
-    --purple-soft: #e6dcef;
-    --berry: #a81858;
-    --berry-dark: #881146;
-    --berry-soft: #fdf2f6;
-    --berry-border: #f0d3df;
-    --text: #1f1726;
-    --text-muted: #5c4f69;
-    --border: #d8cce3;
-    --green: #15803d;
-    --green-bg: #dcfce7;
+    --purple-deep: #2e1065;
+    --purple-dark: #4c1d95;
+    --purple-mid: #7c3aed;
+    --purple-soft: #ede9fe;
+    --berry: #be185d;
+    --berry-dark: #9d174d;
+    --berry-soft: #fdf2f8;
+    --berry-border: #f5d0e1;
+    --green: #059669;
+    --green-bg: #d1fae5;
     --blue: #1d4ed8;
     --blue-bg: #dbeafe;
     --amber: #b45309;
     --amber-bg: #fef3c7;
-    --red: #b91c1c;
+    --red: #dc2626;
     --red-bg: #fee2e2;
-    --radius: 14px;
-    --shadow: 0 4px 14px rgba(74, 21, 100, 0.08);
+    --bg: #f4f1fa;
+    --surface: rgba(255, 255, 255, 0.94);
+    --surface-solid: #ffffff;
+    --surface-2: #f7f4fc;
+    --text: #181028;
+    --text-muted: #65597a;
+    --border: #e3dbf2;
+    --radius: 18px;
+    --shadow: 0 8px 24px rgba(46, 16, 101, 0.06);
+    --shadow-hover: 0 14px 32px rgba(91, 33, 182, 0.16);
+    --header-grad: linear-gradient(125deg, #2e1065 0%, #5b21b6 52%, #9d174d 100%);
+    --accent-grad: linear-gradient(135deg, #4c1d95, #be185d);
   }
+
+  body.dark-mode {
+    --bg: #0f0b1a;
+    --surface: rgba(26, 20, 43, 0.92);
+    --surface-solid: #1a142b;
+    --surface-2: #241c3b;
+    --text: #f3effb;
+    --text-muted: #a79bc2;
+    --border: #332852;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --shadow-hover: 0 14px 32px rgba(124, 58, 237, 0.25);
+  }
+
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulseGlow {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.3); opacity: 0.65; }
+  }
+  @keyframes modalPop {
+    from { opacity: 0; transform: translateY(16px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
   body {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(at 0% 0%, rgba(167, 139, 250, 0.22) 0px, transparent 48%),
+      radial-gradient(at 100% 10%, rgba(244, 114, 182, 0.16) 0px, transparent 45%),
+      radial-gradient(at 50% 100%, rgba(196, 181, 253, 0.2) 0px, transparent 50%);
+    background-attachment: fixed;
     color: var(--text);
-    padding-bottom: 84px;
+    padding-bottom: 86px;
+    min-height: 100vh;
+    transition: background-color 0.25s ease, color 0.25s ease;
   }
+  body.dark-mode {
+    background-image:
+      radial-gradient(at 0% 0%, rgba(91, 33, 182, 0.25) 0px, transparent 50%),
+      radial-gradient(at 100% 10%, rgba(157, 23, 77, 0.18) 0px, transparent 45%);
+  }
+
+  /* Header & Responsive Navigation */
   header {
-    background: linear-gradient(135deg, var(--purple-dark), var(--purple-mid));
-    color: #fff;
-    padding: 14px 16px;
     position: sticky;
     top: 0;
-    z-index: 30;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    z-index: 35;
+    background: var(--header-grad);
+    color: #fff;
+    padding: 12px 18px;
+    box-shadow: 0 8px 28px rgba(46, 16, 101, 0.25);
+    backdrop-filter: blur(12px);
   }
-  .header-top {
+  .header-inner {
+    max-width: 1240px;
+    margin: 0 auto;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    gap: 12px;
+  }
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .menu-hamburger-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+    transition: background 0.18s ease, transform 0.15s ease;
+  }
+  .menu-hamburger-btn:hover { background: rgba(255, 255, 255, 0.25); }
+  .menu-hamburger-btn:active { transform: scale(0.95); }
+  .menu-badge-dot {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #f43f5e;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #3b0764;
+  }
+
+  /* Header & Responsive Navigation */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 35;
+    background: linear-gradient(125deg, #2e1065 0%, #5b21b6 52%, #9d174d 100%);
+    color: #fff;
+    padding: 12px 18px;
+    box-shadow: 0 8px 28px rgba(46, 16, 101, 0.25);
+    backdrop-filter: blur(12px);
+  }
+  .header-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-emblem {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(24, 10, 45, 0.22);
+    flex-shrink: 0;
+    padding: 4px;
+  }
+  .svg-ico {
+    width: 15px;
+    height: 15px;
+    stroke: currentColor;
+    stroke-width: 2;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+  .svg-ico-sm {
+    width: 13px;
+    height: 13px;
+  }
+  .svg-ico-lg {
+    width: 20px;
+    height: 20px;
   }
   .header-title {
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 800;
     margin: 0;
-    letter-spacing: -0.2px;
+    letter-spacing: -0.3px;
   }
   .header-sub {
     font-size: 11.5px;
-    opacity: 0.88;
+    opacity: 0.9;
     margin-top: 2px;
+    font-weight: 500;
   }
-  .header-actions {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-  }
-  .btn-pill {
-    border: 1px solid rgba(255,255,255,0.35);
-    background: rgba(255,255,255,0.14);
-    color: #fff;
-    padding: 6px 10px;
+  .desktop-nav {
+    display: none;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 4px;
     border-radius: 999px;
-    font-size: 11.5px;
-    font-weight: 600;
+    gap: 4px;
+  }
+  @media (min-width: 820px) {
+    body { padding-bottom: 36px; }
+    .desktop-nav { display: flex; }
+    nav.bottom-nav { display: none !important; }
+  }
+  .d-nav-btn {
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.85);
+    padding: 7px 15px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    font-family: inherit;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .btn-pill:active { transform: scale(0.97); }
-  .save-badge {
-    font-size: 10.5px;
-    background: rgba(22, 163, 74, 0.28);
-    border: 1px solid rgba(134, 239, 172, 0.5);
-    padding: 3px 8px;
+  .d-nav-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+  }
+  .d-nav-btn.active {
+    background: #ffffff;
+    color: var(--purple-deep);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+  }
+  .header-actions {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+  }
+  .btn-pill {
+    border: 1px solid rgba(255,255,255,0.32);
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    padding: 7px 12px;
     border-radius: 999px;
-    color: #dcfce7;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.15s ease, background 0.2s ease;
+  }
+  .btn-pill:hover { background: rgba(255,255,255,0.26); transform: translateY(-1px); }
+  .btn-pill:active { transform: scale(0.96); }
+  .save-badge {
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(16, 185, 129, 0.24);
+    border: 1px solid rgba(110, 231, 183, 0.55);
+    padding: 4px 10px;
+    border-radius: 999px;
+    color: #d1fae5;
     white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
   }
+  .save-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #34d399;
+    animation: pulseGlow 2.4s infinite;
+  }
+
+  /* Main Responsive Container */
   main {
-    max-width: 960px;
+    max-width: 1240px;
     margin: 0 auto;
-    padding: 14px 14px 24px;
+    padding: 18px 16px 32px;
   }
+  .tab-view {
+    animation: fadeSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
   .card {
     background: var(--surface);
+    backdrop-filter: blur(10px);
     border-radius: var(--radius);
-    padding: 14px;
+    padding: 16px 18px;
     box-shadow: var(--shadow);
     border: 1px solid var(--border);
-    margin-bottom: 12px;
+    margin-bottom: 14px;
+    transition: box-shadow 0.25s ease, transform 0.25s ease;
   }
   .section-title {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 800;
-    color: var(--purple-dark);
-    margin: 0 0 10px;
+    color: var(--purple-deep);
+    margin: 0 0 12px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
+    letter-spacing: -0.2px;
   }
+
+  /* Hero Dashboard Banner */
+  .hero-summary {
+    background: linear-gradient(135deg, #ffffff 0%, #f7f3ff 65%, #fdf2f8 100%);
+    border: 1px solid #e4d8f8;
+    border-radius: 20px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  body.dark-mode .hero-summary {
+    background: linear-gradient(135deg, #1d1630 0%, #261c40 65%, #301934 100%);
+    border-color: var(--border);
+  }
+  @media (min-width: 768px) {
+    .hero-summary {
+      grid-template-columns: 1.5fr 1fr;
+      align-items: center;
+      padding: 20px 24px;
+    }
+  }
+  .hero-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .hero-mini-stat {
+    flex: 1;
+    min-width: 105px;
+    background: var(--surface-solid);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    box-shadow: 0 2px 8px rgba(46, 16, 101, 0.04);
+  }
+  .hero-mini-stat .lbl { font-size: 11px; color: var(--text-muted); font-weight: 700; }
+  .hero-mini-stat .val { font-size: 18px; font-weight: 800; color: var(--purple-dark); margin-top: 2px; }
+
   .stats-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    margin-bottom: 12px;
+    gap: 12px;
+    margin-bottom: 14px;
   }
-  @media (min-width: 640px) {
+  @media (min-width: 768px) {
     .stats-grid { grid-template-columns: repeat(4, 1fr); }
   }
   .stat-box {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
+    border-radius: 16px;
+    padding: 15px;
     box-shadow: var(--shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
-  .stat-label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
-  .stat-val { font-size: 22px; font-weight: 800; color: var(--purple-dark); margin-top: 2px; }
-  .stat-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .stat-box:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+  }
+  .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+  .stat-val { font-size: 25px; font-weight: 800; color: var(--purple-deep); margin-top: 4px; letter-spacing: -0.5px; }
+  .stat-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; font-weight: 500; }
+
   .progress-wrap {
-    background: var(--surface-2);
+    background: #e6dff5;
     border-radius: 999px;
-    height: 12px;
+    height: 13px;
     overflow: hidden;
-    margin: 8px 0;
+    margin: 9px 0;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.08);
   }
   .progress-bar {
     height: 100%;
-    background: linear-gradient(90deg, var(--purple-mid), #9333ea);
-    transition: width 0.3s ease;
+    background: linear-gradient(90deg, #5b21b6, #9333ea, #db2777);
+    border-radius: 999px;
+    transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Toolbar (Search + Chips responsive) */
+  .map-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  @media (min-width: 820px) {
+    .map-toolbar {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .map-toolbar .search-input {
+      max-width: 340px;
+      margin-bottom: 0;
+    }
+    .map-toolbar .filters {
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
   }
   .filters {
     display: flex;
-    gap: 6px;
+    gap: 7px;
     overflow-x: auto;
-    padding-bottom: 6px;
-    margin-bottom: 10px;
+    padding-bottom: 4px;
+    margin-bottom: 8px;
   }
   .chip {
-    border: 1px solid var(--border);
-    background: var(--surface);
+    border: 1.5px solid var(--border);
+    background: var(--surface-solid);
     color: var(--text);
-    padding: 6px 12px;
+    padding: 7px 14px;
     border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
+    font-size: 12.5px;
+    font-weight: 700;
+    font-family: inherit;
     cursor: pointer;
     white-space: nowrap;
+    transition: all 0.18s ease;
+  }
+  .chip:hover {
+    border-color: var(--purple-mid);
+    background: var(--purple-soft);
+    transform: translateY(-1px);
   }
   .chip.active {
-    background: var(--purple-dark);
+    background: linear-gradient(135deg, var(--purple-dark), var(--berry));
     color: #fff;
-    border-color: var(--purple-dark);
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.28);
   }
   .search-input, .input-field, select {
     width: 100%;
-    padding: 9px 12px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
     font-size: 13.5px;
+    font-family: inherit;
     background: #fff;
     color: var(--text);
     margin-bottom: 10px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
+  .search-input:focus, .input-field:focus, select:focus {
+    outline: none;
+    border-color: var(--purple-mid);
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
+  }
+
+  /* Level Banner & Adaptive Course Grid */
   .level-banner {
-    background: var(--purple-dark);
+    background: linear-gradient(95deg, #2e1065 0%, #5b21b6 60%, #831843 100%);
     color: #fff;
-    padding: 8px 14px;
-    border-radius: 10px;
+    padding: 11px 16px;
+    border-radius: 14px;
     font-weight: 800;
-    font-size: 13.5px;
-    margin: 14px 0 8px;
+    font-size: 14px;
+    margin: 18px 0 11px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    box-shadow: 0 6px 16px rgba(46, 16, 101, 0.16);
   }
+  .level-pill-count {
+    background: rgba(255, 255, 255, 0.18);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
   .courses-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 8px;
+    gap: 11px;
   }
-  @media (min-width: 640px) {
-    .courses-grid { grid-template-columns: repeat(2, 1fr); }
+  @media (min-width: 620px) {
+    .courses-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   }
+  @media (min-width: 1024px) {
+    .courses-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  }
+
+  /* Enhanced Course Cards ("Cuadritos") */
   .course-card {
     display: flex;
     align-items: stretch;
-    background: var(--surface);
+    background: var(--surface-solid);
     border: 1.5px solid var(--border);
-    border-radius: 12px;
+    border-radius: 16px;
     overflow: hidden;
     cursor: pointer;
-    transition: transform 0.12s ease, border-color 0.15s ease;
     position: relative;
+    box-shadow: 0 3px 10px rgba(46, 16, 101, 0.04);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.2s ease,
+                background-color 0.2s ease;
   }
-  .course-card:active { transform: scale(0.99); }
+  .course-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    background: linear-gradient(180deg, #8b5cf6, #ec4899);
+    opacity: 0.75;
+    transition: width 0.2s ease, opacity 0.2s ease;
+  }
+  @media (hover: hover) {
+    .course-card:hover {
+      transform: translateY(-4px) scale(1.01);
+      box-shadow: var(--shadow-hover);
+      border-color: #a78bfa;
+      z-index: 4;
+    }
+    .course-card:hover::before {
+      width: 6px;
+      opacity: 1;
+    }
+  }
+  .course-card:active { transform: scale(0.985); }
+
   .course-card.approved {
-    border-color: #16a34a;
-    background: #f4fbf6;
+    border-color: #34d399;
+    background: linear-gradient(145deg, #ffffff 0%, #ecfdf5 100%);
   }
+  body.dark-mode .course-card.approved {
+    background: linear-gradient(145deg, #162421 0%, #102a22 100%);
+  }
+  .course-card.approved::before { background: linear-gradient(180deg, #10b981, #059669); opacity: 1; }
+
   .course-card.planned {
-    border-color: #2563eb;
-    background: #f4f8ff;
+    border-color: #60a5fa;
+    background: linear-gradient(145deg, #ffffff 0%, #eff6ff 100%);
   }
+  body.dark-mode .course-card.planned {
+    background: linear-gradient(145deg, #172033 0%, #13223d 100%);
+  }
+  .course-card.planned::before { background: linear-gradient(180deg, #3b82f6, #1d4ed8); opacity: 1; }
+
   .course-card.current {
-    border-color: #d97706;
-    background: #fffbeb;
+    border-color: #fbbf24;
+    background: linear-gradient(145deg, #ffffff 0%, #fffbeb 100%);
   }
+  body.dark-mode .course-card.current {
+    background: linear-gradient(145deg, #292116 0%, #332613 100%);
+  }
+  .course-card.current::before { background: linear-gradient(180deg, #f59e0b, #d97706); opacity: 1; }
+
   .course-card.locked {
-    opacity: 0.78;
+    background: var(--surface-2);
+    opacity: 0.84;
   }
+  .course-card.locked::before { background: #cbd5e1; }
+
   .cred-strip {
-    width: 34px;
-    background: var(--purple-soft);
-    color: var(--purple-dark);
+    width: 36px;
+    background: linear-gradient(180deg, #ede9fe, #fce7f3);
+    color: var(--purple-deep);
     display: flex;
     align-items: center;
     justify-content: center;
     writing-mode: vertical-rl;
     transform: rotate(180deg);
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 800;
-    letter-spacing: 0.3px;
+    letter-spacing: 0.4px;
     flex-shrink: 0;
-    border-left: 1px solid var(--border);
+    border-left: 1px solid rgba(167, 139, 250, 0.25);
   }
   .course-card.dark-tone .cred-strip {
-    background: var(--purple-dark);
+    background: linear-gradient(180deg, #3b0764, #831843);
     color: #fff;
   }
+  .course-card.approved .cred-strip {
+    background: linear-gradient(180deg, #059669, #10b981);
+    color: #fff;
+  }
+  .course-card.planned .cred-strip {
+    background: linear-gradient(180deg, #1d4ed8, #3b82f6);
+    color: #fff;
+  }
+  .course-card.current .cred-strip {
+    background: linear-gradient(180deg, #d97706, #f59e0b);
+    color: #fff;
+  }
+
   .course-body {
     flex: 1;
-    padding: 10px 11px;
+    padding: 11px 12px 11px 14px;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
   }
   .course-top {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 6px;
+    gap: 8px;
   }
   .course-name {
-    font-size: 13.5px;
-    font-weight: 700;
-    line-height: 1.25;
+    font-size: 13.8px;
+    font-weight: 800;
+    line-height: 1.28;
     color: var(--text);
+    letter-spacing: -0.15px;
   }
   .quick-actions {
     display: flex;
@@ -379,152 +780,238 @@
     flex-shrink: 0;
   }
   .q-btn {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background: #fff;
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-solid);
+    color: var(--text);
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 800;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    transition: transform 0.15s ease, background 0.18s ease, border-color 0.18s ease;
   }
+  .q-btn:hover { transform: scale(1.1); border-color: var(--purple-mid); }
   .q-btn.active-plan {
-    background: #2563eb;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
     color: #fff;
-    border-color: #2563eb;
+    border-color: transparent;
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.35);
   }
   .q-btn.active-app {
-    background: #16a34a;
+    background: linear-gradient(135deg, #10b981, #059669);
     color: #fff;
-    border-color: #16a34a;
+    border-color: transparent;
+    box-shadow: 0 3px 8px rgba(5, 150, 105, 0.35);
   }
   .course-meta {
-    font-size: 11px;
+    font-size: 11.5px;
     color: var(--text-muted);
-    margin-top: 5px;
-    line-height: 1.3;
+    margin-top: 6px;
+    line-height: 1.35;
   }
   .badges {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
-    margin-top: 6px;
+    gap: 5px;
+    margin-top: 8px;
   }
   .badge {
-    font-size: 10px;
+    font-size: 10.5px;
     font-weight: 700;
-    padding: 2px 7px;
-    border-radius: 6px;
+    padding: 3px 8px;
+    border-radius: 8px;
   }
   .b-app { background: var(--green-bg); color: var(--green); }
   .b-plan { background: var(--blue-bg); color: var(--blue); }
   .b-curr { background: var(--amber-bg); color: var(--amber); }
-  .b-lock { background: #f1f5f9; color: #475569; }
+  .b-lock { background: #ede9f6; color: #5b5070; }
   .b-avail { background: #f3e8ff; color: var(--purple-dark); }
 
-  /* Bottom Nav */
+  /* Floating Desktop Hover Tooltip */
+  .hover-tooltip {
+    position: fixed;
+    z-index: 95;
+    pointer-events: none;
+    width: 300px;
+    background: rgba(24, 16, 40, 0.96);
+    backdrop-filter: blur(14px);
+    color: #fff;
+    border-radius: 16px;
+    padding: 13px 15px;
+    box-shadow: 0 20px 40px rgba(15, 10, 30, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.14);
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+    font-size: 12px;
+    line-height: 1.42;
+  }
+  .hover-tooltip.visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  @media (hover: none) {
+    .hover-tooltip { display: none !important; }
+  }
+  .ht-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 5px;
+  }
+  .ht-pill {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(167, 139, 250, 0.25);
+    color: #e9d5ff;
+  }
+  .ht-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 7px;
+  }
+  .ht-row {
+    margin-top: 5px;
+    padding-top: 5px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    color: #e2d9f3;
+  }
+  .ht-row strong { color: #f9a8d4; }
+
+  /* Two-Column Adaptive Layout for Planner & Current on Tablet/Desktop */
+  .split-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (min-width: 960px) {
+    .split-layout {
+      grid-template-columns: 1fr 1.15fr;
+    }
+    .split-sticky {
+      position: sticky;
+      top: 82px;
+    }
+  }
+
+  /* Bottom Nav (Mobile/Small Tablet) */
   nav.bottom-nav {
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
-    background: #fff;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(14px);
     border-top: 1px solid var(--border);
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     z-index: 40;
-    padding: 6px 4px 8px;
-    box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    padding: 7px 6px 9px;
+    box-shadow: 0 -6px 20px rgba(46, 16, 101, 0.08);
   }
   .nav-btn {
     border: none;
     background: none;
     color: var(--text-muted);
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 700;
+    font-family: inherit;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 3px;
     cursor: pointer;
-    padding: 4px 2px;
-    border-radius: 10px;
+    padding: 5px 4px;
+    border-radius: 12px;
+    transition: all 0.18s ease;
   }
-  .nav-btn span.ico { font-size: 18px; }
+  .nav-btn span.ico { font-size: 19px; transition: transform 0.2s ease; }
   .nav-btn.active {
-    color: var(--purple-dark);
-    background: var(--purple-soft);
+    color: var(--purple-deep);
+    background: linear-gradient(135deg, #ede9fe, #fce7f3);
   }
+  .nav-btn.active span.ico { transform: scale(1.12); }
 
   /* Buttons */
   .btn {
     border: none;
-    border-radius: 10px;
-    padding: 9px 14px;
+    border-radius: 12px;
+    padding: 9px 15px;
     font-size: 13px;
     font-weight: 700;
+    font-family: inherit;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
+    transition: transform 0.15s ease, box-shadow 0.18s ease, filter 0.18s ease;
   }
-  .btn-primary { background: var(--purple-dark); color: #fff; }
-  .btn-berry { background: var(--berry); color: #fff; }
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.04); }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: linear-gradient(135deg, var(--purple-dark), var(--purple-mid)); color: #fff; box-shadow: 0 4px 12px rgba(91, 33, 182, 0.25); }
+  .btn-berry { background: linear-gradient(135deg, var(--berry), #db2777); color: #fff; box-shadow: 0 4px 12px rgba(190, 24, 93, 0.25); }
   .btn-berry:active { background: var(--berry-dark); }
-  .btn-blue { background: #2563eb; color: #fff; }
-  .btn-green { background: #16a34a; color: #fff; }
-  .btn-amber { background: #d97706; color: #fff; }
-  .btn-red { background: #dc2626; color: #fff; }
-  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
-  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+  .btn-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; }
+  .btn-green { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.24); }
+  .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
+  .btn-red { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
+  .btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border); }
+  .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
 
   /* Schedule Grid */
-  .sched-table-wrap { overflow-x: auto; }
+  .sched-table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
   table.sched {
     width: 100%;
     border-collapse: collapse;
     font-size: 12px;
-    min-width: 520px;
+    min-width: 540px;
+    background: #fff;
   }
   table.sched th, table.sched td {
     border: 1px solid var(--border);
-    padding: 7px 6px;
+    padding: 8px 7px;
     text-align: left;
     vertical-align: top;
   }
   table.sched th {
-    background: var(--purple-dark);
+    background: linear-gradient(135deg, #2e1065, #5b21b6);
     color: #fff;
     font-weight: 700;
   }
   .slot-pill {
-    background: var(--purple-soft);
-    border-left: 3px solid var(--purple-dark);
-    padding: 4px 6px;
-    border-radius: 6px;
-    margin-bottom: 4px;
-    font-size: 11px;
+    background: linear-gradient(135deg, #f3e8ff, #fdf2f8);
+    border-left: 3.5px solid var(--berry);
+    padding: 6px 7px;
+    border-radius: 8px;
+    margin-bottom: 5px;
+    font-size: 11.2px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.04);
   }
   .conflict-box {
     background: var(--red-bg);
-    border: 1px solid #fca5a5;
+    border: 1.5px solid #fca5a5;
     color: var(--red);
-    padding: 10px;
-    border-radius: 10px;
+    padding: 11px 13px;
+    border-radius: 12px;
     font-size: 12.5px;
     font-weight: 700;
     margin-bottom: 10px;
   }
   .ok-box {
     background: var(--green-bg);
-    border: 1px solid #86efac;
+    border: 1.5px solid #6ee7b7;
     color: var(--green);
-    padding: 10px;
-    border-radius: 10px;
+    padding: 11px 13px;
+    border-radius: 12px;
     font-size: 12.5px;
     font-weight: 700;
     margin-bottom: 10px;
@@ -534,7 +1021,8 @@
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(20, 10, 30, 0.55);
+    background: rgba(20, 10, 35, 0.58);
+    backdrop-filter: blur(4px);
     display: none;
     align-items: flex-end;
     justify-content: center;
@@ -542,25 +1030,26 @@
     padding: 0;
   }
   @media (min-width: 640px) {
-    .modal-backdrop { align-items: center; padding: 12px; }
+    .modal-backdrop { align-items: center; padding: 14px; }
   }
   .modal-backdrop.open { display: flex; }
   .modal-card {
     background: #fff;
     width: 100%;
-    max-width: 480px;
+    max-width: 500px;
     max-height: 92vh;
     overflow-y: auto;
-    border-radius: 24px 24px 0 0;
-    padding: 14px 18px 24px;
-    box-shadow: 0 20px 45px rgba(0,0,0,0.28);
+    border-radius: 26px 26px 0 0;
+    padding: 16px 20px 26px;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+    animation: modalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   @media (min-width: 640px) {
-    .modal-card { border-radius: 22px; padding: 18px 22px 22px; }
+    .modal-card { border-radius: 24px; padding: 20px 24px 24px; }
   }
 
   .sheet-handle {
-    width: 38px;
+    width: 40px;
     height: 4px;
     border-radius: 999px;
     background: #e5c6d4;
@@ -603,6 +1092,7 @@
     color: #5c3a4b;
     font-size: 13px;
     font-weight: 700;
+    font-family: inherit;
     cursor: pointer;
     transition: all 0.14s ease;
   }
@@ -610,7 +1100,7 @@
     background: var(--berry);
     color: #fff;
     border-color: var(--berry);
-    box-shadow: 0 3px 8px rgba(168, 24, 88, 0.25);
+    box-shadow: 0 3px 8px rgba(190, 24, 93, 0.25);
   }
   .berry-mode-box {
     display: grid;
@@ -628,6 +1118,7 @@
     padding: 10px 8px;
     font-size: 12.5px;
     font-weight: 700;
+    font-family: inherit;
     cursor: pointer;
     background: transparent;
     color: #694557;
@@ -636,7 +1127,7 @@
   .berry-mode-btn.active {
     background: var(--berry);
     color: #fff;
-    box-shadow: 0 2px 6px rgba(168, 24, 88, 0.22);
+    box-shadow: 0 2px 6px rgba(190, 24, 93, 0.22);
   }
   .berry-time-grid {
     display: grid;
@@ -656,10 +1147,11 @@
     padding: 13px;
     border-radius: 14px;
     border: none;
-    background: var(--berry);
+    background: linear-gradient(135deg, var(--berry), #db2777);
     color: #fff;
     font-size: 14.5px;
     font-weight: 800;
+    font-family: inherit;
     cursor: pointer;
     margin-top: 4px;
   }
@@ -672,71 +1164,238 @@
     color: #3d2431;
     font-size: 14px;
     font-weight: 700;
+    font-family: inherit;
     cursor: pointer;
     margin-top: 8px;
   }
 
   .toast {
     position: fixed;
-    top: 72px;
+    top: 76px;
     left: 50%;
-    transform: translateX(-50%);
-    background: #1f1726;
+    transform: translateX(-50%) translateY(-6px);
+    background: #181028;
     color: #fff;
-    padding: 9px 16px;
+    padding: 10px 18px;
     border-radius: 999px;
     font-size: 12.5px;
-    font-weight: 600;
-    z-index: 80;
+    font-weight: 700;
+    z-index: 90;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.2s ease;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    transition: opacity 0.2s ease, transform 0.2s ease;
   }
-  .toast.show { opacity: 1; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   .row-flex { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .task-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    padding: 9px 10px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    margin-bottom: 6px;
+    padding: 11px 13px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-solid);
+    border-radius: 14px;
+    margin-bottom: 8px;
+    transition: transform 0.15s ease, border-color 0.18s ease;
   }
-  .task-item.done { opacity: 0.6; text-decoration: line-through; background: #f8fafc; }
+  .task-item:hover { transform: translateX(2px); border-color: var(--purple-mid); }
+  .task-item.done { opacity: 0.58; text-decoration: line-through; background: var(--surface-2); }
+
+  /* Dark mode inputs & tables */
+  body.dark-mode .search-input,
+  body.dark-mode .input-field,
+  body.dark-mode select,
+  body.dark-mode textarea,
+  body.dark-mode .btn-outline,
+  body.dark-mode table.sched {
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--border);
+  }
+  body.dark-mode .modal-card {
+    background: var(--surface-solid);
+    color: var(--text);
+  }
+  body.dark-mode nav.bottom-nav {
+    background: rgba(20, 15, 34, 0.95);
+  }
+  body.dark-mode .slot-pill {
+    background: linear-gradient(135deg, #2d1f4d, #3b1936);
+  }
+  body.dark-mode .section-title,
+  body.dark-mode .stat-val,
+  body.dark-mode .hero-mini-stat .val {
+    color: #e9d5ff;
+  }
+
+  /* Slide-Over Hamburger Drawer */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 10, 28, 0.56);
+    backdrop-filter: blur(4px);
+    z-index: 75;
+    display: none;
+  }
+  .drawer-backdrop.open { display: block; }
+  .drawer-panel {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 295px;
+    max-width: 84vw;
+    background: var(--surface-solid);
+    border-right: 1px solid var(--border);
+    box-shadow: 16px 0 40px rgba(0, 0, 0, 0.25);
+    z-index: 80;
+    transform: translateX(-105%);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+    padding: 18px 16px;
+  }
+  .drawer-panel.open { transform: translateX(0); }
+  .drawer-item {
+    width: 100%;
+    border: 1.5px solid transparent;
+    background: transparent;
+    color: var(--text);
+    padding: 12px 13px;
+    border-radius: 14px;
+    font-size: 13.5px;
+    font-weight: 700;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    margin-bottom: 6px;
+    text-align: left;
+    transition: all 0.16s ease;
+  }
+  .drawer-item:hover { background: var(--surface-2); border-color: var(--border); }
+  .drawer-item.active {
+    background: var(--accent-grad);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(91, 33, 182, 0.24);
+  }
+  .swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (min-width: 640px) {
+    .swatch-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  .swatch-card {
+    border: 2px solid var(--border);
+    background: var(--surface-solid);
+    border-radius: 14px;
+    padding: 11px;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    color: var(--text);
+    transition: transform 0.15s ease, border-color 0.18s ease;
+  }
+  .swatch-card:hover { transform: translateY(-2px); }
+  .swatch-card.active { border-color: var(--purple-mid); box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.18); }
+  .swatch-bar {
+    height: 24px;
+    border-radius: 8px;
+    margin-bottom: 7px;
+  }
+  .prio-badge {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .prio-alta { background: #fee2e2; color: #dc2626; }
+  .prio-media { background: #fef3c7; color: #b45309; }
+  .prio-baja { background: #dbeafe; color: #1d4ed8; }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="header-top">
-    <div>
-      <h1 class="header-title">Psicología UACJ (ICSA)</h1>
-      <div class="header-sub">Mapa Curricular • 381 Créditos (Máx. 52/sem)</div>
+  <div class="header-inner">
+    <div class="brand-wrap">
+      <button class="menu-hamburger-btn" onclick="openSideDrawer()" title="Menú: Tareas y Ajustes" aria-label="Abrir menú">
+        <svg class="svg-ico svg-ico-lg" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <span class="menu-badge-dot" id="drawerPendingBadge" style="display:none;">0</span>
+      </button>
+      <div class="brand-emblem" onclick="switchTab('map')" style="cursor:pointer;">
+        <svg viewBox="18 13 64 74" style="width:30px;height:30px;display:block;">
+          <defs>
+            <linearGradient id="psiLogoGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#d80b48"/>
+              <stop offset="48%" stop-color="#920958"/>
+              <stop offset="100%" stop-color="#2c075c"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#psiLogoGrad)" d="M43.5 18.5 H56.5 V20.8 Q53.2 21.4 53.2 26.5 V49.5 C63.5 49.2 68.5 41.5 68.5 28.0 C68.5 22.0 66.2 19.2 66.2 17.6 C66.2 16.2 68.2 15.8 71.5 16.3 C75.5 16.9 77.6 17.8 77.6 19.2 C77.6 20.6 75.2 22.8 74.6 29.0 C73.4 43.8 66.8 54.0 53.2 54.8 V74.5 Q53.2 80.5 56.5 81.2 V83.5 H43.5 V81.2 Q46.8 80.5 46.8 74.5 V54.8 C33.2 54.0 26.6 43.8 25.4 29.0 C24.8 22.8 22.4 20.6 22.4 19.2 C22.4 17.8 24.5 16.9 28.5 16.3 C31.8 15.8 33.8 16.2 33.8 17.6 C33.8 19.2 31.5 22.0 31.5 28.0 C31.5 41.5 36.5 49.2 46.8 49.5 V26.5 Q46.8 21.4 43.5 20.8 Z"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="header-title">Psicología UACJ (ICSA)</h1>
+        <div class="header-sub">Mapa Curricular • 381 Créditos (Máx. 52/sem)</div>
+      </div>
     </div>
+
+    <div class="desktop-nav">
+      <button class="d-nav-btn active" id="dnav-map" onclick="switchTab('map')">
+        <svg class="svg-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        Mapa
+      </button>
+      <button class="d-nav-btn" id="dnav-planner" onclick="switchTab('planner')">
+        <svg class="svg-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Planeador
+      </button>
+      <button class="d-nav-btn" id="dnav-current" onclick="switchTab('current')">
+        <svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Actual
+      </button>
+      <button class="d-nav-btn" id="dnav-progress" onclick="switchTab('progress')">
+        <svg class="svg-ico" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Progreso
+      </button>
+    </div>
+
     <div class="header-actions">
-      <span id="saveIndicator" class="save-badge">Guardado local</span>
-      <button class="btn-pill" id="installAppBtn" style="display:none;background:rgba(37,99,235,0.75);" onclick="triggerInstallApp()">📲 Instalar App</button>
-      <button class="btn-pill" onclick="openBackupModal()">💾 Respaldo</button>
+      <span class="save-badge"><span class="save-dot"></span><span id="saveIndicator">Guardado local</span></span>
+      <button class="btn-pill" id="installAppBtn" style="display:none;background:rgba(37,99,235,0.78);" onclick="triggerInstallApp()">
+        <svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Instalar
+      </button>
+      <button class="btn-pill" onclick="openBackupModal()">
+        <svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Respaldo
+      </button>
     </div>
   </div>
 </header>
 
 <main id="appMain"></main>
 
+<div id="courseHoverTooltip" class="hover-tooltip"></div>
+
 <nav class="bottom-nav">
   <button class="nav-btn active" id="nav-map" onclick="switchTab('map')">
-    <span class="ico">🗺️</span><span>Mapa</span>
+    <span class="ico"><svg class="svg-ico svg-ico-lg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span><span>Mapa</span>
   </button>
   <button class="nav-btn" id="nav-planner" onclick="switchTab('planner')">
-    <span class="ico">🗓️</span><span>Planeador</span>
+    <span class="ico"><svg class="svg-ico svg-ico-lg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span>Planeador</span>
   </button>
   <button class="nav-btn" id="nav-current" onclick="switchTab('current')">
-    <span class="ico">📚</span><span>Actual</span>
+    <span class="ico"><svg class="svg-ico svg-ico-lg" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><span>Actual</span>
   </button>
   <button class="nav-btn" id="nav-progress" onclick="switchTab('progress')">
-    <span class="ico">📊</span><span>Progreso</span>
+    <span class="ico"><svg class="svg-ico svg-ico-lg" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span><span>Progreso</span>
   </button>
 </nav>
 
@@ -751,6 +1410,52 @@
 <div class="modal-backdrop" id="backupModal" onclick="if(event.target===this) closeModal('backupModal')">
   <div class="modal-card" id="backupModalBody"></div>
 </div>
+
+<div class="drawer-backdrop" id="sideDrawerBackdrop" onclick="closeSideDrawer()"></div>
+<aside class="drawer-panel" id="sideDrawerPanel">
+  <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:14px;">
+    <div style="display:flex;align-items:center;gap:9px;">
+      <strong style="font-size:15px;color:var(--purple-mid);">Menú Rápido</strong>
+    </div>
+    <button class="btn btn-outline btn-sm" onclick="closeSideDrawer()">✕</button>
+  </div>
+
+  <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-muted);margin:4px 6px 8px;">Herramientas Extra</div>
+
+  <button class="drawer-item" id="drawer-tasks" onclick="switchTab('tasks'); closeSideDrawer();">
+    <span style="display:inline-flex;align-items:center;gap:9px;">
+      <svg class="svg-ico" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Tareas y Entregas
+    </span>
+    <span id="drawerTaskPill" class="badge b-plan">0</span>
+  </button>
+
+  <button class="drawer-item" id="drawer-settings" onclick="switchTab('settings'); closeSideDrawer();">
+    <span style="display:inline-flex;align-items:center;gap:9px;">
+      <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Ajustes y Apariencia
+    </span>
+  </button>
+
+  <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-muted);margin:14px 6px 8px;">Navegación Principal</div>
+
+  <button class="drawer-item" id="drawer-map" onclick="switchTab('map'); closeSideDrawer();">
+    <span>Mapa Curricular</span>
+  </button>
+  <button class="drawer-item" id="drawer-planner" onclick="switchTab('planner'); closeSideDrawer();">
+    <span>Planeador de Horarios</span>
+  </button>
+  <button class="drawer-item" id="drawer-current" onclick="switchTab('current'); closeSideDrawer();">
+    <span>Semestre Actual</span>
+  </button>
+  <button class="drawer-item" id="drawer-progress" onclick="switchTab('progress'); closeSideDrawer();">
+    <span>Progreso y Créditos</span>
+  </button>
+
+  <div style="margin-top:auto;padding-top:12px;border-top:1px solid var(--border);font-size:11.5px;color:var(--text-muted);">
+    Tus tareas, colores y avances se guardan automáticamente en este dispositivo.
+  </div>
+</aside>
 
 <div class="toast" id="toast"></div>
 
@@ -843,8 +1548,89 @@ function defaultState() {
     activeOptionId: "opt-1",
     currentSchedule: [],
     tasks: [],
+    settings: {
+      darkMode: false,
+      themeId: "uacj-berry",
+      compactCards: false,
+      notificationsEnabled: false
+    },
     updatedAt: new Date().toISOString()
   };
+}
+
+const THEME_PRESETS = {
+  "uacj-berry": {
+    name: "Psico UACJ (Violeta & Carmesí)",
+    deep: "#2e1065",
+    dark: "#4c1d95",
+    mid: "#7c3aed",
+    berry: "#be185d",
+    header: "linear-gradient(125deg, #2e1065 0%, #5b21b6 52%, #9d174d 100%)",
+    accent: "linear-gradient(135deg, #4c1d95, #be185d)"
+  },
+  "ocean-indigo": {
+    name: "Azul Académico & Zafiro",
+    deep: "#172554",
+    dark: "#1e40af",
+    mid: "#2563eb",
+    berry: "#0284c7",
+    header: "linear-gradient(125deg, #172554 0%, #1d4ed8 55%, #0369a1 100%)",
+    accent: "linear-gradient(135deg, #1e40af, #0284c7)"
+  },
+  "emerald-forest": {
+    name: "Esmeralda & Verde Bosque",
+    deep: "#064e3b",
+    dark: "#065f46",
+    mid: "#059669",
+    berry: "#0d9488",
+    header: "linear-gradient(125deg, #022c22 0%, #065f46 55%, #0f766e 100%)",
+    accent: "linear-gradient(135deg, #065f46, #0d9488)"
+  },
+  "sunset-rose": {
+    name: "Rosa Cuarzo & Terracota",
+    deep: "#4c0519",
+    dark: "#881337",
+    mid: "#e11d48",
+    berry: "#db2777",
+    header: "linear-gradient(125deg, #4c0519 0%, #9f1239 55%, #be185d 100%)",
+    accent: "linear-gradient(135deg, #9f1239, #db2777)"
+  }
+};
+
+function applyUserSettings() {
+  const s = { ...defaultState().settings, ...(state.settings || {}) };
+  state.settings = s;
+  document.body.classList.toggle("dark-mode", Boolean(s.darkMode));
+  const preset = THEME_PRESETS[s.themeId] || THEME_PRESETS["uacj-berry"];
+  const root = document.documentElement.style;
+  root.setProperty("--purple-deep", preset.deep);
+  root.setProperty("--purple-dark", preset.dark);
+  root.setProperty("--purple-mid", preset.mid);
+  root.setProperty("--berry", preset.berry);
+  root.setProperty("--header-grad", preset.header);
+  root.setProperty("--accent-grad", preset.accent);
+}
+
+function openSideDrawer() {
+  updateTaskBadges();
+  document.getElementById("sideDrawerBackdrop").classList.add("open");
+  document.getElementById("sideDrawerPanel").classList.add("open");
+}
+
+function closeSideDrawer() {
+  document.getElementById("sideDrawerBackdrop").classList.remove("open");
+  document.getElementById("sideDrawerPanel").classList.remove("open");
+}
+
+function updateTaskBadges() {
+  const pending = (state.tasks || []).filter(t => !t.done).length;
+  const dot = document.getElementById("drawerPendingBadge");
+  const pill = document.getElementById("drawerTaskPill");
+  if (dot) {
+    dot.style.display = pending > 0 ? "flex" : "none";
+    dot.textContent = pending;
+  }
+  if (pill) pill.textContent = pending;
 }
 
 let state = loadInitialState();
@@ -1051,17 +1837,87 @@ function toggleCurrent(id, e) {
 
 function switchTab(tab) {
   currentTab = tab;
-  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  hideCourseTooltip();
+  document.querySelectorAll(".nav-btn, .d-nav-btn, .drawer-item").forEach(b => b.classList.remove("active"));
   const btn = document.getElementById("nav-" + tab);
+  const dbtn = document.getElementById("dnav-" + tab);
+  const drbtn = document.getElementById("drawer-" + tab);
   if (btn) btn.classList.add("active");
+  if (dbtn) dbtn.classList.add("active");
+  if (drbtn) drbtn.classList.add("active");
   render();
 }
 
 function openModal(id) {
+  hideCourseTooltip();
   document.getElementById(id).classList.add("open");
 }
 function closeModal(id) {
   document.getElementById(id).classList.remove("open");
+}
+
+function showCourseTooltip(id, e) {
+  const tip = document.getElementById("courseHoverTooltip");
+  if (!tip) return;
+  const c = getCourse(id);
+  if (!c) return;
+
+  const isApp = state.approvedIds.includes(id);
+  const isPlan = state.plannedIds.includes(id);
+  const isCurr = state.currentIds.includes(id);
+  const missing = getMissingPrereqs(c);
+  const unlocks = getDependents(id);
+
+  let statusTxt = isApp ? "Aprobada"
+    : isCurr ? "Cursando este semestre"
+    : isPlan ? "En tu planeador"
+    : missing.length ? "Bloqueada por seriación"
+    : "Disponible para cursar";
+
+  const reqTxt = c.prereqs.length
+    ? c.prereqs.map(p => getCourse(p)?.name || p).join(", ")
+    : (c.note || "Entrada libre (sin seriación)");
+
+  const unlocksTxt = unlocks.length
+    ? unlocks.map(u => u.name).join(" • ")
+    : "Materia terminal (no bloquea otras)";
+
+  tip.innerHTML = `
+    <div class="ht-header">
+      <span class="ht-pill">${c.level} • ${c.credits} créd.</span>
+      <span style="font-size:11px;font-weight:700;color:#c4b5fd;">${statusTxt}</span>
+    </div>
+    <div class="ht-title">${c.name}</div>
+    <div class="ht-row"><strong>Requisitos:</strong> ${reqTxt}</div>
+    ${!isApp && missing.length ? `<div class="ht-row" style="color:#fca5a5;"><strong>Te falta:</strong> ${missing.join(", ")}</div>` : ""}
+    <div class="ht-row"><strong>Destraba (${unlocks.length}):</strong> ${unlocksTxt}</div>
+    <div style="margin-top:7px;font-size:10.5px;color:#a78bfa;text-align:right;">Clic para abrir detalles y acciones</div>
+  `;
+
+  tip.classList.add("visible");
+  moveCourseTooltip(e);
+}
+
+function moveCourseTooltip(e) {
+  const tip = document.getElementById("courseHoverTooltip");
+  if (!tip || !tip.classList.contains("visible") || !e) return;
+  const pad = 16;
+  const rect = tip.getBoundingClientRect();
+  let x = e.clientX + 16;
+  let y = e.clientY + 16;
+  if (x + rect.width > window.innerWidth - pad) {
+    x = Math.max(pad, e.clientX - rect.width - 16);
+  }
+  if (y + rect.height > window.innerHeight - pad) {
+    y = Math.max(pad, e.clientY - rect.height - 16);
+  }
+  tip.style.left = x + "px";
+  tip.style.top = y + "px";
+}
+
+function hideCourseTooltip() {
+  const tip = document.getElementById("courseHoverTooltip");
+  if (tip) tip.classList.remove("visible");
 }
 
 function openCourseDetail(id) {
@@ -1087,14 +1943,14 @@ function openCourseDetail(id) {
   `;
 
   if (!isApp && missing.length) {
-    html += `<div class="conflict-box">🔒 Requisitos pendientes: ${missing.join(", ")}</div>`;
+    html += `<div class="conflict-box">Requisitos pendientes: ${missing.join(", ")}</div>`;
   } else if (!isApp) {
-    html += `<div class="ok-box">✅ Disponible para cursar (requisitos cumplidos)</div>`;
+    html += `<div class="ok-box">Disponible para cursar (requisitos cumplidos)</div>`;
   }
 
   if (unlocks.length) {
     html += `<div style="margin-bottom:12px;">
-      <div style="font-size:12.5px;font-weight:700;margin-bottom:4px;">🔑 Materias que destraba al aprobarla (${unlocks.length}):</div>
+      <div style="font-size:12.5px;font-weight:700;margin-bottom:4px;">Materias que destraba al aprobarla (${unlocks.length}):</div>
       <div style="font-size:12px;color:var(--text-muted);">${unlocks.map(u => u.name).join(" • ")}</div>
     </div>`;
   }
@@ -1104,10 +1960,10 @@ function openCourseDetail(id) {
       ${isApp ? "✓ Aprobada" : "Marcar Aprobada"}
     </button>
     <button class="btn ${isPlan ? "btn-blue" : "btn-outline"}" onclick="togglePlanned('${id}'); openCourseDetail('${id}')">
-      ${isPlan ? "🗓️ Planeada" : "Planear Siguiente"}
+      ${isPlan ? "En Planeador" : "Planear Siguiente"}
     </button>
     <button class="btn ${isCurr ? "btn-amber" : "btn-outline"}" onclick="toggleCurrent('${id}'); openCourseDetail('${id}')">
-      ${isCurr ? "📚 Cursando Hoy" : "Cursando Actual"}
+      ${isCurr ? "Cursando Hoy" : "Cursando Actual"}
     </button>
   </div>`;
 
@@ -1133,23 +1989,32 @@ function renderCourseCard(c) {
     : (c.note || "Sin seriación");
 
   let statusBadge = "";
-  if (isApp) statusBadge = `<span class="badge b-app">✓ Aprobada</span>`;
-  else if (isCurr) statusBadge = `<span class="badge b-curr">📚 Cursando</span>`;
-  else if (isPlan) statusBadge = `<span class="badge b-plan">🗓️ Planeada</span>`;
+  if (isApp) statusBadge = `<span class="badge b-app">Aprobada</span>`;
+  else if (isCurr) statusBadge = `<span class="badge b-curr">Cursando</span>`;
+  else if (isPlan) statusBadge = `<span class="badge b-plan">Planeada</span>`;
   else if (unlocked) statusBadge = `<span class="badge b-avail">Disponible</span>`;
-  else statusBadge = `<span class="badge b-lock">🔒 Candado</span>`;
+  else statusBadge = `<span class="badge b-lock">Bloqueada</span>`;
+
+  const icoCal = `<svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
+  const icoCheck = `<svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`;
 
   return `
-    <div class="${cls}" onclick="openCourseDetail('${c.id}')">
+    <div class="${cls}"
+         onclick="openCourseDetail('${c.id}')"
+         onmouseenter="showCourseTooltip('${c.id}', event)"
+         onmousemove="moveCourseTooltip(event)"
+         onmouseleave="hideCourseTooltip()">
       <div class="body-wrap course-body">
-        <div class="course-top">
-          <div class="course-name">${c.name}</div>
-          <div class="quick-actions">
-            <button class="q-btn ${isPlan ? "active-plan" : ""}" title="Planear siguiente semestre" onclick="togglePlanned('${c.id}', event)">🗓️</button>
-            <button class="q-btn ${isApp ? "active-app" : ""}" title="Marcar aprobada" onclick="toggleApproved('${c.id}', event)">✓</button>
+        <div>
+          <div class="course-top">
+            <div class="course-name">${c.name}</div>
+            <div class="quick-actions">
+              <button class="q-btn ${isPlan ? "active-plan" : ""}" title="Planear siguiente semestre" onclick="togglePlanned('${c.id}', event)">${icoCal}</button>
+              <button class="q-btn ${isApp ? "active-app" : ""}" title="Marcar aprobada" onclick="toggleApproved('${c.id}', event)">${icoCheck}</button>
+            </div>
           </div>
+          <div class="course-meta">${prereqText}</div>
         </div>
-        <div class="course-meta">${prereqText}</div>
         <div class="badges">
           ${statusBadge}
           ${c.type === "Optativa" ? `<span class="badge b-lock">Optativa</span>` : ""}
@@ -1164,6 +2029,7 @@ function renderMapTab() {
   const appCreds = getApprovedCredits();
   const pct = ((appCreds / TOTAL_CREDITS_PLAN) * 100).toFixed(1);
   const planCreds = getPlannedCredits();
+  const availCount = COURSES.filter(c => !state.approvedIds.includes(c.id) && isCourseUnlocked(c)).length;
 
   const filtered = COURSES.filter(c => {
     const isApp = state.approvedIds.includes(c.id);
@@ -1190,7 +2056,7 @@ function renderMapTab() {
     levelsHtml += `
       <div class="level-banner">
         <span>Nivel ${lvl}</span>
-        <span style="font-size:12px;font-weight:600;">${lvlApp}/${lvlTot} aprobadas</span>
+        <span class="level-pill-count">${lvlApp} / ${lvlTot} aprobadas</span>
       </div>
       <div class="courses-grid">
         ${list.map(renderCourseCard).join("")}
@@ -1199,25 +2065,44 @@ function renderMapTab() {
   });
 
   return `
-    <div class="card" style="padding:12px 14px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;">
-        <span>Avance: ${appCreds} / ${TOTAL_CREDITS_PLAN} créd. (${pct}%)</span>
-        <span style="color:#2563eb;">Planeadas: ${planCreds}/${MAX_SEMESTER_CREDITS} créd.</span>
+    <div class="hero-summary">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800;color:var(--purple-deep);">
+          <span>Avance Curricular: ${appCreds} / ${TOTAL_CREDITS_PLAN} créd.</span>
+          <span style="color:var(--berry);">${pct}%</span>
+        </div>
+        <div class="progress-wrap"><div class="progress-bar" style="width:${Math.min(100, pct)}%"></div></div>
+        <div style="font-size:12px;color:var(--text-muted);line-height:1.4;">
+          Usa el ícono de calendario para planear tu siguiente semestre o la marca de verificación para aprobar. Pasa el cursor o toca cualquier materia para ver su seriación.
+        </div>
       </div>
-      <div class="progress-wrap"><div class="progress-bar" style="width:${Math.min(100, pct)}%"></div></div>
-      <div style="font-size:11.5px;color:var(--text-muted);">
-        Toca <strong>🗓️</strong> para planear el siguiente semestre o <strong>✓</strong> para marcar aprobada. Toca la tarjeta para ver seriación.
+
+      <div class="hero-pills">
+        <div class="hero-mini-stat">
+          <div class="lbl">Disponibles</div>
+          <div class="val" style="color:var(--purple-mid);">${availCount}</div>
+        </div>
+        <div class="hero-mini-stat">
+          <div class="lbl">Planeadas</div>
+          <div class="val" style="color:#2563eb;">${planCreds}/${MAX_SEMESTER_CREDITS} cr</div>
+        </div>
+        <div class="hero-mini-stat">
+          <div class="lbl">Aprobadas</div>
+          <div class="val" style="color:var(--green);">${state.approvedIds.length}/${COURSES.length}</div>
+        </div>
       </div>
     </div>
 
-    <input class="search-input" type="search" placeholder="Buscar materia por nombre..." value="${mapSearch}" oninput="mapSearch=this.value; render();">
+    <div class="map-toolbar">
+      <input class="search-input" type="search" placeholder="Buscar materia por nombre..." value="${mapSearch}" oninput="mapSearch=this.value; render();">
 
-    <div class="filters">
-      <button class="chip ${mapFilter==='all'?'active':''}" onclick="mapFilter='all'; render()">Todas (${COURSES.length})</button>
-      <button class="chip ${mapFilter==='available'?'active':''}" onclick="mapFilter='available'; render()">Disponibles</button>
-      <button class="chip ${mapFilter==='missing'?'active':''}" onclick="mapFilter='missing'; render()">Faltantes (${COURSES.length - state.approvedIds.length})</button>
-      <button class="chip ${mapFilter==='planned'?'active':''}" onclick="mapFilter='planned'; render()">Planeadas (${state.plannedIds.length})</button>
-      <button class="chip ${mapFilter==='approved'?'active':''}" onclick="mapFilter='approved'; render()">Aprobadas (${state.approvedIds.length})</button>
+      <div class="filters">
+        <button class="chip ${mapFilter==='all'?'active':''}" onclick="mapFilter='all'; render()">Todas (${COURSES.length})</button>
+        <button class="chip ${mapFilter==='available'?'active':''}" onclick="mapFilter='available'; render()">Disponibles (${availCount})</button>
+        <button class="chip ${mapFilter==='missing'?'active':''}" onclick="mapFilter='missing'; render()">Faltantes (${COURSES.length - state.approvedIds.length})</button>
+        <button class="chip ${mapFilter==='planned'?'active':''}" onclick="mapFilter='planned'; render()">Planeadas (${state.plannedIds.length})</button>
+        <button class="chip ${mapFilter==='approved'?'active':''}" onclick="mapFilter='approved'; render()">Aprobadas (${state.approvedIds.length})</button>
+      </div>
     </div>
 
     ${levelsHtml || `<div class="card">No hay materias que coincidan con el filtro.</div>`}
@@ -1827,23 +2712,49 @@ function renderPlannerTab() {
 }
 
 // --- CURRENT SEMESTER & TASKS ---
+let taskFilterCourse = "all";
+
 function addTask() {
-  const title = document.getElementById("newTaskTitle").value.trim();
-  const courseId = document.getElementById("newTaskCourse").value;
-  const dueDate = document.getElementById("newTaskDate").value;
+  const titleEl = document.getElementById("newTaskTitle");
+  const courseEl = document.getElementById("newTaskCourse");
+  const dateEl = document.getElementById("newTaskDate");
+  const timeEl = document.getElementById("newTaskTime");
+  const prioEl = document.getElementById("newTaskPrio");
+  const remindEl = document.getElementById("newTaskRemind");
+
+  const title = titleEl ? titleEl.value.trim() : "";
+  const courseId = courseEl ? courseEl.value : "";
+  const dueDate = dateEl ? dateEl.value : "";
+  const dueTime = timeEl ? timeEl.value : "23:59";
+  const priority = prioEl ? prioEl.value : "media";
+  const remind = remindEl ? remindEl.checked : false;
+
   if (!title) {
     showToast("Escribe el título de la tarea");
     return;
+  }
+  if (remind && "Notification" in window && Notification.permission === "default") {
+    Notification.requestPermission().then(perm => {
+      if (perm === "granted") {
+        state.settings.notificationsEnabled = true;
+        saveState();
+      }
+    });
   }
   state.tasks.unshift({
     id: "t-" + Date.now(),
     courseId,
     title,
     dueDate,
+    dueTime,
+    priority,
+    remind,
+    notified: false,
     done: false
   });
   saveState();
-  showToast("Tarea agregada");
+  updateTaskBadges();
+  showToast("Tarea agregada ✓");
   render();
 }
 
@@ -1851,17 +2762,235 @@ function toggleTask(id) {
   const t = state.tasks.find(x => x.id === id);
   if (t) t.done = !t.done;
   saveState();
+  updateTaskBadges();
   render();
 }
 
 function deleteTask(id) {
   state.tasks = state.tasks.filter(x => x.id !== id);
   saveState();
+  updateTaskBadges();
   render();
 }
 
-function markCurrentCourseApproved(cid) {
-  toggleApproved(cid);
+function checkDueTaskAlerts() {
+  if (!state.tasks || !state.tasks.length) return;
+  const now = Date.now();
+  let changed = false;
+
+  state.tasks.forEach(t => {
+    if (t.done || !t.dueDate || t.notified) return;
+    const target = new Date(`${t.dueDate}T${t.dueTime || "23:59"}`).getTime();
+    if (isNaN(target)) return;
+    const diffHours = (target - now) / (1000 * 60 * 60);
+    if (t.remind && diffHours <= 24 && diffHours >= -12) {
+      const cName = getCourse(t.courseId)?.name || "General";
+      const msg = diffHours < 0
+        ? `Tarea vencida (${cName}): ${t.title}`
+        : `Recordatorio (${cName}): "${t.title}" vence pronto`;
+      showToast(msg);
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification("Psicología UACJ — Tarea por entregar", { body: msg });
+        } catch (e) {}
+      }
+      t.notified = true;
+      changed = true;
+    }
+  });
+  if (changed) saveState();
+}
+
+function renderTasksTab() {
+  const courseOptionsList = state.currentIds.length
+    ? state.currentIds.map(id => getCourse(id)).filter(Boolean)
+    : COURSES.filter(c => !state.approvedIds.includes(c.id));
+
+  const pendingTasks = state.tasks.filter(t => !t.done);
+  const upcomingUrgent = pendingTasks.filter(t => {
+    if (!t.dueDate) return false;
+    const diff = (new Date(`${t.dueDate}T${t.dueTime || "23:59"}`).getTime() - Date.now()) / (1000 * 60 * 60);
+    return diff <= 48;
+  });
+
+  const filteredTasks = state.tasks.filter(t => {
+    if (taskFilterCourse === "all") return true;
+    if (taskFilterCourse === "general") return !t.courseId;
+    return t.courseId === taskFilterCourse;
+  });
+
+  return `
+    <div class="split-layout">
+      <div class="card split-sticky">
+        <div class="section-title">
+          <span>Nueva Tarea o Entrega</span>
+          <button class="btn btn-outline btn-sm" onclick="switchTab('map')">← Volver al Mapa</button>
+        </div>
+
+        <label class="berry-label">Materia asociada</label>
+        <select id="newTaskCourse">
+          <option value="">General / Sin materia específica</option>
+          ${courseOptionsList.map(c => `<option value="${c.id}">${c.name}</option>`).join("")}
+        </select>
+
+        <label class="berry-label">Título de la tarea / examen / lectura</label>
+        <input type="text" id="newTaskTitle" class="input-field" placeholder="Ej. Subir reporte de entrevista a Campus Virtual">
+
+        <div class="berry-time-grid">
+          <div>
+            <label class="berry-label">Fecha de entrega</label>
+            <input type="date" id="newTaskDate" class="input-field" style="margin-bottom:0;">
+          </div>
+          <div>
+            <label class="berry-label">Hora límite</label>
+            <input type="time" id="newTaskTime" class="input-field" value="23:59" style="margin-bottom:0;">
+          </div>
+        </div>
+
+        <div class="berry-time-grid" style="align-items:center;">
+          <div>
+            <label class="berry-label">Prioridad</label>
+            <select id="newTaskPrio" style="margin-bottom:0;">
+              <option value="alta">Alta (Urgente)</option>
+              <option value="media" selected>Media (Normal)</option>
+              <option value="baja">Baja (Lectura / Repaso)</option>
+            </select>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;cursor:pointer;padding-top:18px;">
+            <input type="checkbox" id="newTaskRemind" checked style="width:17px;height:17px;">
+            Avisarme antes de vencer
+          </label>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%;margin-top:6px;" onclick="addTask()">+ Guardar Tarea</button>
+      </div>
+
+      <div>
+        ${upcomingUrgent.length ? `
+          <div class="conflict-box">
+            Tienes ${upcomingUrgent.length} entrega(s) próxima(s) o vencida(s) en las próximas 48 horas.
+          </div>
+        ` : ""}
+
+        <div class="card">
+          <div class="section-title">
+            <span>Mis Tareas por Materia (${pendingTasks.length} pendientes)</span>
+          </div>
+
+          <div class="filters">
+            <button class="chip ${taskFilterCourse==='all'?'active':''}" onclick="taskFilterCourse='all'; render()">Todas (${state.tasks.length})</button>
+            ${state.currentIds.map(cid => {
+              const c = getCourse(cid);
+              const cnt = state.tasks.filter(t => t.courseId === cid && !t.done).length;
+              return `<button class="chip ${taskFilterCourse===cid?'active':''}" onclick="taskFilterCourse='${cid}'; render()">${c ? c.name : cid} (${cnt})</button>`;
+            }).join("")}
+            <button class="chip ${taskFilterCourse==='general'?'active':''}" onclick="taskFilterCourse='general'; render()">Generales</button>
+          </div>
+
+          <div style="margin-top:8px;">
+            ${filteredTasks.length ? filteredTasks.map(t => {
+              const c = getCourse(t.courseId);
+              const prioLabel = t.priority === "alta" ? "Alta" : t.priority === "baja" ? "Baja" : "Media";
+              const prioCls = t.priority === "alta" ? "prio-alta" : t.priority === "baja" ? "prio-baja" : "prio-media";
+              return `
+                <div class="task-item ${t.done ? 'done' : ''}">
+                  <div style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;flex:1;" onclick="toggleTask('${t.id}')">
+                    <input type="checkbox" ${t.done ? 'checked' : ''} style="width:18px;height:18px;margin-top:2px;">
+                    <div style="flex:1;">
+                      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        <span style="font-size:13.5px;font-weight:800;">${t.title}</span>
+                        <span class="prio-badge ${prioCls}">${prioLabel}</span>
+                        ${t.remind ? `<span class="badge b-avail">Aviso activo</span>` : ""}
+                      </div>
+                      <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">
+                        <strong>${c ? c.name : 'General'}</strong>
+                        ${t.dueDate ? ` • Entrega: ${t.dueDate} ${t.dueTime ? 'a las ' + formatTime12h(t.dueTime) : ''}` : ' • Sin fecha límite'}
+                      </div>
+                    </div>
+                  </div>
+                  <button class="btn btn-outline btn-sm" onclick="deleteTask('${t.id}')">✕</button>
+                </div>
+              `;
+            }).join("") : `<div style="font-size:13px;color:var(--text-muted);padding:8px 0;">No hay tareas registradas en esta categoría.</div>`}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function toggleDarkModeSetting(enabled) {
+  state.settings.darkMode = enabled;
+  applyUserSettings();
+  saveState();
+  render();
+}
+
+function selectThemePreset(themeId) {
+  state.settings.themeId = themeId;
+  applyUserSettings();
+  saveState();
+  showToast("Paleta de color aplicada");
+  render();
+}
+
+function toggleBrowserNotifications() {
+  if (!("Notification" in window)) {
+    showToast("Este navegador no soporta notificaciones externas");
+    return;
+  }
+  Notification.requestPermission().then(perm => {
+    state.settings.notificationsEnabled = perm === "granted";
+    saveState();
+    showToast(perm === "granted" ? "Avisos activados ✓" : "Permiso de notificaciones denegado");
+    render();
+  });
+}
+
+function renderSettingsTab() {
+  const s = state.settings || defaultState().settings;
+  return `
+    <div class="card">
+      <div class="section-title">
+        <span>Ajustes y Apariencia</span>
+        <button class="btn btn-outline btn-sm" onclick="switchTab('map')">← Volver al Mapa</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--text-muted);margin:0;">Personaliza el fondo, los colores de la interfaz y los recordatorios de tus tareas.</p>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span>Modo de Fondo (Claro / Oscuro)</span></div>
+      <div class="row-flex">
+        <button class="btn ${!s.darkMode ? 'btn-primary' : 'btn-outline'}" onclick="toggleDarkModeSetting(false)">Fondo Claro Luminoso</button>
+        <button class="btn ${s.darkMode ? 'btn-primary' : 'btn-outline'}" onclick="toggleDarkModeSetting(true)">Fondo Oscuro Nocturno</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span>Color de los Objetos y Encabezado</span></div>
+      <div class="swatch-grid">
+        ${Object.entries(THEME_PRESETS).map(([id, preset]) => `
+          <button type="button" class="swatch-card ${s.themeId === id ? 'active' : ''}" onclick="selectThemePreset('${id}')">
+            <div class="swatch-bar" style="background:${preset.header};"></div>
+            <div style="font-size:12.5px;font-weight:800;">${preset.name}</div>
+          </button>
+        `).join("")}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span>Notificaciones y Recordatorios de Tareas</span></div>
+      <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 10px;">
+        Recibe alertas dentro de la app y notificaciones del sistema cuando una tarea con aviso activo esté a menos de 24 horas de su fecha límite.
+      </p>
+      <div class="row-flex">
+        <button class="btn btn-primary btn-sm" onclick="toggleBrowserNotifications()">
+          ${s.notificationsEnabled ? '✓ Notificaciones Activadas' : 'Activar Notificaciones del Sistema'}
+        </button>
+        <button class="btn btn-outline btn-sm" onclick="switchTab('tasks')">Ir a Mis Tareas</button>
+      </div>
+    </div>
+  `;
 }
 
 function renderCurrentTab() {
@@ -1876,94 +3005,98 @@ function renderCurrentTab() {
   });
 
   return `
-    <div class="card">
-      <div class="section-title">
-        <span>Semestre Actual (${state.currentIds.length} materias)</span>
-        <span>${currCreds} créditos</span>
-      </div>
-      ${state.currentIds.length ? `
-        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">
-          ${state.currentIds.map(cid => {
-            const c = getCourse(cid);
-            const sch = state.currentSchedule.find(s => s.courseId === cid);
-            return `
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:var(--surface-2);border-radius:10px;">
-                <div>
-                  <strong style="font-size:13px;">${c.name}</strong>
-                  <div style="font-size:11.5px;color:var(--text-muted);">
-                    ${sch ? `${sch.groupName} ${sch.room ? '• ' + sch.room : ''} • ${sch.slots.map(s=>DAY_SHORT[s.day]+' '+s.start+'-'+s.end).join(', ')}` : 'Cursando (sin horario fijo cargado)'}
+    <div class="split-layout">
+      <div>
+        <div class="card">
+          <div class="section-title">
+            <span>Semestre Actual (${state.currentIds.length} materias)</span>
+            <span style="color:var(--berry);">${currCreds} créditos</span>
+          </div>
+          ${state.currentIds.length ? `
+            <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:6px;">
+              ${state.currentIds.map(cid => {
+                const c = getCourse(cid);
+                const sch = state.currentSchedule.find(s => s.courseId === cid);
+                return `
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:var(--surface-2);border-radius:12px;">
+                    <div>
+                      <strong style="font-size:13.5px;">${c.name}</strong>
+                      <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">
+                        ${sch ? `${sch.groupName} ${sch.room ? '• ' + sch.room : ''} • ${sch.slots.map(s=>DAY_SHORT[s.day]+' '+s.start+'-'+s.end).join(', ')}` : 'Cursando (sin horario fijo cargado)'}
+                      </div>
+                    </div>
+                    <div class="row-flex">
+                      <button class="btn btn-green btn-sm" onclick="markCurrentCourseApproved('${cid}')">✓ Aprobar</button>
+                      <button class="btn btn-outline btn-sm" onclick="toggleCurrent('${cid}')">✕</button>
+                    </div>
                   </div>
-                </div>
-                <div class="row-flex">
-                  <button class="btn btn-green btn-sm" onclick="markCurrentCourseApproved('${cid}')">✓ Aprobar</button>
-                  <button class="btn btn-outline btn-sm" onclick="toggleCurrent('${cid}')">✕</button>
-                </div>
-              </div>
-            `;
-          }).join("")}
-        </div>
-      ` : `<p style="font-size:13px;color:var(--text-muted);margin:0;">Aún no tienes materias cargadas en este semestre. Confirma un horario en el <strong>Planeador</strong> o marca una materia como <em>Cursando Actual</em> desde el Mapa.</p>`}
-    </div>
-
-    <div class="card">
-      <div class="section-title"><span>Horario Semanal Definitivo</span></div>
-      <div class="sched-table-wrap">
-        <table class="sched">
-          <thead>
-            <tr>${DAYS.map(d => `<th>${d}</th>`).join("")}</tr>
-          </thead>
-          <tbody>
-            <tr>
-              ${DAYS.map(d => {
-                const dayItems = allEntries
-                  .filter(e => e.slot.day === d)
-                  .sort((a, b) => timeToMin(a.slot.start) - timeToMin(b.slot.start));
-                return `<td>${dayItems.length ? dayItems.map(it => `
-                  <div class="slot-pill">
-                    <strong>${it.slot.start}-${it.slot.end}</strong><br>
-                    ${it.course.name}<br>
-                    <span style="color:var(--text-muted);">${it.groupName} ${it.room ? '('+it.room+')' : ''}</span>
-                  </div>
-                `).join("") : `<span style="color:#aaa;font-size:11px;">Libre</span>`}</td>`;
+                `;
               }).join("")}
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="section-title"><span>Tareas y Entregas de mis Clases</span></div>
-      <div class="row-flex">
-        <select id="newTaskCourse" style="flex:1;margin-bottom:6px;">
-          <option value="">General / Sin materia</option>
-          ${state.currentIds.map(cid => `<option value="${cid}">${getCourse(cid)?.name}</option>`).join("")}
-        </select>
-        <input type="date" id="newTaskDate" class="input-field" style="flex:1;margin-bottom:6px;">
-      </div>
-      <div class="row-flex">
-        <input type="text" id="newTaskTitle" class="input-field" style="flex:2;margin-bottom:6px;" placeholder="Ej. Ensayo de Psicopatología / Examen parcial">
-        <button class="btn btn-primary" style="margin-bottom:6px;" onclick="addTask()">+ Agregar</button>
-      </div>
-
-      <div style="margin-top:8px;">
-        ${state.tasks.length ? state.tasks.map(t => {
-          const c = getCourse(t.courseId);
-          return `
-            <div class="task-item ${t.done ? 'done' : ''}">
-              <div style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1;" onclick="toggleTask('${t.id}')">
-                <input type="checkbox" ${t.done ? 'checked' : ''} style="width:17px;height:17px;">
-                <div>
-                  <div style="font-size:13px;font-weight:700;">${t.title}</div>
-                  <div style="font-size:11px;color:var(--text-muted);">
-                    ${c ? c.name : 'General'} ${t.dueDate ? '• Entrega: ' + t.dueDate : ''}
-                  </div>
-                </div>
-              </div>
-              <button class="btn btn-outline btn-sm" onclick="deleteTask('${t.id}')">🗑️</button>
             </div>
-          `;
-        }).join("") : `<div style="font-size:12.5px;color:var(--text-muted);">No hay tareas pendientes anotadas.</div>`}
+          ` : `<p style="font-size:13px;color:var(--text-muted);margin:0;">Aún no tienes materias cargadas en este semestre. Confirma un horario en el <strong>Planeador</strong> o marca una materia como <em>Cursando Actual</em> desde el Mapa.</p>`}
+        </div>
+
+        <div class="card">
+          <div class="section-title"><span>Tareas y Entregas de mis Clases</span></div>
+          <div class="row-flex">
+            <select id="newTaskCourse" style="flex:1;margin-bottom:6px;">
+              <option value="">General / Sin materia</option>
+              ${state.currentIds.map(cid => `<option value="${cid}">${getCourse(cid)?.name}</option>`).join("")}
+            </select>
+            <input type="date" id="newTaskDate" class="input-field" style="flex:1;margin-bottom:6px;">
+          </div>
+          <div class="row-flex">
+            <input type="text" id="newTaskTitle" class="input-field" style="flex:2;margin-bottom:6px;" placeholder="Ej. Ensayo de Psicopatología / Examen parcial">
+            <button class="btn btn-primary" style="margin-bottom:6px;" onclick="addTask()">+ Agregar</button>
+          </div>
+
+          <div style="margin-top:8px;">
+            ${state.tasks.length ? state.tasks.map(t => {
+              const c = getCourse(t.courseId);
+              return `
+                <div class="task-item ${t.done ? 'done' : ''}">
+                  <div style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1;" onclick="toggleTask('${t.id}')">
+                    <input type="checkbox" ${t.done ? 'checked' : ''} style="width:17px;height:17px;">
+                    <div>
+                      <div style="font-size:13px;font-weight:700;">${t.title}</div>
+                      <div style="font-size:11px;color:var(--text-muted);">
+                        ${c ? c.name : 'General'} ${t.dueDate ? '• Entrega: ' + t.dueDate : ''}
+                      </div>
+                    </div>
+                  </div>
+                  <button class="btn btn-outline btn-sm" onclick="deleteTask('${t.id}')">✕</button>
+                </div>
+              `;
+            }).join("") : `<div style="font-size:12.5px;color:var(--text-muted);">No hay tareas pendientes anotadas.</div>`}
+          </div>
+        </div>
+      </div>
+
+      <div class="card split-sticky">
+        <div class="section-title"><span>Horario Semanal Definitivo</span></div>
+        <div class="sched-table-wrap">
+          <table class="sched">
+            <thead>
+              <tr>${DAYS.map(d => `<th>${d}</th>`).join("")}</tr>
+            </thead>
+            <tbody>
+              <tr>
+                ${DAYS.map(d => {
+                  const dayItems = allEntries
+                    .filter(e => e.slot.day === d)
+                    .sort((a, b) => timeToMin(a.slot.start) - timeToMin(b.slot.start));
+                  return `<td>${dayItems.length ? dayItems.map(it => `
+                    <div class="slot-pill">
+                      <strong>${it.slot.start}-${it.slot.end}</strong><br>
+                      ${it.course.name}<br>
+                      <span style="color:var(--text-muted);">${it.groupName} ${it.room ? '('+it.room+')' : ''}</span>
+                    </div>
+                  `).join("") : `<span style="color:#aaa;font-size:11px;">Libre</span>`}</td>`;
+                }).join("")}
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   `;
@@ -1993,48 +3126,47 @@ function renderProgressTab() {
   return `
     <div class="stats-grid">
       <div class="stat-box">
-        <div class="stat-label">Materias Aprobadas</div>
-        <div class="stat-val">${appCount} / ${totalCount}</div>
-        <div class="stat-sub">${appCreds} de ${TOTAL_CREDITS_PLAN} créd.</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">Materias Faltantes</div>
-        <div class="stat-val">${missingCount}</div>
-        <div class="stat-sub">${TOTAL_CREDITS_PLAN - appCreds} créd. restantes</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">Avance Actual</div>
+        <div class="stat-label">Avance Real</div>
         <div class="stat-val">${pctNow}%</div>
-        <div class="stat-sub">Cursando hoy: ${state.currentIds.length} mat. (${currCreds} cr.)</div>
+        <div class="stat-sub">${appCreds} de ${TOTAL_CREDITS_PLAN} créditos</div>
       </div>
-      <div class="stat-box" style="border-color:#2563eb;background:#f4f8ff;">
-        <div class="stat-label" style="color:#1d4ed8;">Proyección Siguiente Sem.</div>
-        <div class="stat-val" style="color:#1d4ed8;">${pctNextSem}%</div>
-        <div class="stat-sub">${projectedCredsNextSem} créd. (+${planCreds} planeados)</div>
+      <div class="stat-box">
+        <div class="stat-label">Proyección Próximo Sem.</div>
+        <div class="stat-val" style="color:var(--blue);">${pctNextSem}%</div>
+        <div class="stat-sub">${projectedCredsNextSem} / ${TOTAL_CREDITS_PLAN} créd.</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Materias Aprobadas</div>
+        <div class="stat-val" style="color:var(--green);">${appCount} / ${totalCount}</div>
+        <div class="stat-sub">Te faltan ${missingCount} materias</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Créditos Restantes</div>
+        <div class="stat-val" style="color:var(--purple-mid);">${Math.max(0, TOTAL_CREDITS_PLAN - appCreds)}</div>
+        <div class="stat-sub">Aprox. ${Math.ceil(Math.max(0, TOTAL_CREDITS_PLAN - appCreds) / 45)} semestres</div>
       </div>
     </div>
 
     <div class="card">
-      <div class="section-title"><span>Desglose de Créditos Oficiales</span></div>
+      <div class="section-title"><span>Desglose por Tipo de Crédito</span></div>
       <div style="font-size:13px;margin-bottom:6px;">
-        <strong>Obligatorios:</strong> ${obligAppCreds} / ${OBLIGATORY_CREDITS_PLAN} créd.
+        <strong>Obligatorias:</strong> ${obligAppCreds} / ${OBLIGATORY_CREDITS_PLAN} créditos
       </div>
       <div class="progress-wrap"><div class="progress-bar" style="width:${Math.min(100, (obligAppCreds/OBLIGATORY_CREDITS_PLAN)*100)}%"></div></div>
 
       <div style="font-size:13px;margin:10px 0 6px;">
-        <strong>Optativos:</strong> ${optAppCreds} / ${OPTATIVE_CREDITS_PLAN} créd.
+        <strong>Optativas (6 bloques de 8 créd.):</strong> ${optAppCreds} / ${OPTATIVE_CREDITS_PLAN} créditos
       </div>
-      <div class="progress-wrap"><div class="progress-bar" style="width:${Math.min(100, (optAppCreds/OPTATIVE_CREDITS_PLAN)*100)}%"></div></div>
-
-      <div style="font-size:12.5px;color:var(--text-muted);margin-top:8px;">
-        Con tus <strong>${state.currentIds.length}</strong> materias actuales (${currCreds} créd.) y las <strong>${state.plannedIds.length}</strong> materias que elegiste planear (${planCreds} créd.), llegarías a <strong>${appCount + state.currentIds.length + state.plannedIds.length} materias aprobadas</strong> y un <strong>${pctNextSem}%</strong> de tu carrera.
-      </div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:${Math.min(100, (optAppCreds/OPTATIVE_CREDITS_PLAN)*100)}%;background:linear-gradient(90deg,#1d4ed8,#3b82f6);"></div></div>
     </div>
 
     <div class="card">
       <div class="section-title"><span>Materias que te Faltan (${missingCount})</span></div>
-      <div class="courses-grid">
-        ${missingCourses.map(renderCourseCard).join("")}
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        ${missingCourses.map(c => {
+          const unlocked = isCourseUnlocked(c);
+          return `<span class="badge ${unlocked ? 'b-avail' : 'b-lock'}" style="font-size:11.5px;padding:5px 9px;cursor:pointer;" onclick="openCourseDetail('${c.id}')">${c.name} (${c.credits} cr)</span>`;
+        }).join("")}
       </div>
     </div>
   `;
@@ -2190,11 +3322,17 @@ function openBackupModal() {
 }
 
 function render() {
+  hideCourseTooltip();
+  updateTaskBadges();
   const main = document.getElementById("appMain");
-  if (currentTab === "map") main.innerHTML = renderMapTab();
-  else if (currentTab === "planner") main.innerHTML = renderPlannerTab();
-  else if (currentTab === "current") main.innerHTML = renderCurrentTab();
-  else if (currentTab === "progress") main.innerHTML = renderProgressTab();
+  let content = "";
+  if (currentTab === "map") content = renderMapTab();
+  else if (currentTab === "planner") content = renderPlannerTab();
+  else if (currentTab === "current") content = renderCurrentTab();
+  else if (currentTab === "progress") content = renderProgressTab();
+  else if (currentTab === "tasks") content = renderTasksTab();
+  else if (currentTab === "settings") content = renderSettingsTab();
+  main.innerHTML = `<div class="tab-view">${content}</div>`;
 }
 
 let deferredInstallPrompt = null;
@@ -2236,7 +3374,10 @@ function triggerInstallApp() {
 
 restoreFromIndexedDBIfNeeded();
 requestPersistentStorage();
+applyUserSettings();
 render();
+checkDueTaskAlerts();
+setInterval(checkDueTaskAlerts, 60000);
 </script>
 </body>
 </html>
