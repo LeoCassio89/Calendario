@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#4a1564">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Psico UACJ">
+<link rel="icon" href="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%234a1564%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%237e22ce%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%3C/defs%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22url%28%23g%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22256%22%20cy%3D%22210%22%20r%3D%2292%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2224%22/%3E%0A%20%20%3Cpath%20d%3D%22M256%20302%20V404%20M206%20354%20H306%22%20stroke%3D%22%23e9d5ff%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Ccircle%20cx%3D%22256%22%20cy%3D%22210%22%20r%3D%2234%22%20fill%3D%22%23e9d5ff%22/%3E%0A%3C/svg%3E">
+<title>Mapa Curricular — Psicología UACJ (ICSA)</title>
+<style>
+  :root {
+    --bg: #f5f3f7;
+    --surface: #ffffff;
+    --surface-2: #ede8f2;
+    --purple-dark: #4a1564;
+    --purple-mid: #6b248a;
+    --purple-light: #a682b8;
+    --purple-soft: #e6dcef;
+    --berry: #a81858;
+    --berry-dark: #881146;
+    --berry-soft: #fdf2f6;
+    --berry-border: #f0d3df;
+    --text: #1f1726;
+    --text-muted: #5c4f69;
+    --border: #d8cce3;
+    --green: #15803d;
+    --green-bg: #dcfce7;
+    --blue: #1d4ed8;
+    --blue-bg: #dbeafe;
+    --amber: #b45309;
+    --amber-bg: #fef3c7;
+    --red: #b91c1c;
+    --red-bg: #fee2e2;
+    --radius: 14px;
+    --shadow: 0 4px 14px rgba(74, 21, 100, 0.08);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 84px;
+  }
+  header {
+    background: linear-gradient(135deg, var(--purple-dark), var(--purple-mid));
+    color: #fff;
+    padding: 14px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .header-title {
+    font-size: 16px;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: -0.2px;
+  }
+  .header-sub {
+    font-size: 11.5px;
+    opacity: 0.88;
+    margin-top: 2px;
+  }
+  .header-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .btn-pill {
+    border: 1px solid rgba(255,255,255,0.35);
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .btn-pill:active { transform: scale(0.97); }
+  .save-badge {
+    font-size: 10.5px;
+    background: rgba(22, 163, 74, 0.28);
+    border: 1px solid rgba(134, 239, 172, 0.5);
+    padding: 3px 8px;
+    border-radius: 999px;
+    color: #dcfce7;
+    white-space: nowrap;
+  }
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 14px 14px 24px;
+  }
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--purple-dark);
+    margin: 0 0 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  @media (min-width: 640px) {
+    .stats-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: var(--shadow);
+  }
+  .stat-label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+  .stat-val { font-size: 22px; font-weight: 800; color: var(--purple-dark); margin-top: 2px; }
+  .stat-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .progress-wrap {
+    background: var(--surface-2);
+    border-radius: 999px;
+    height: 12px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--purple-mid), #9333ea);
+    transition: width 0.3s ease;
+  }
+  .filters {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .chip.active {
+    background: var(--purple-dark);
+    color: #fff;
+    border-color: var(--purple-dark);
+  }
+  .search-input, .input-field, select {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-size: 13.5px;
+    background: #fff;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  .level-banner {
+    background: var(--purple-dark);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 13.5px;
+    margin: 14px 0 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .courses-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  @media (min-width: 640px) {
+    .courses-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .course-card {
+    display: flex;
+    align-items: stretch;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease;
+    position: relative;
+  }
+  .course-card:active { transform: scale(0.99); }
+  .course-card.approved {
+    border-color: #16a34a;
+    background: #f4fbf6;
+  }
+  .course-card.planned {
+    border-color: #2563eb;
+    background: #f4f8ff;
+  }
+  .course-card.current {
+    border-color: #d97706;
+    background: #fffbeb;
+  }
+  .course-card.locked {
+    opacity: 0.78;
+  }
+  .cred-strip {
+    width: 34px;
+    background: var(--purple-soft);
+    color: var(--purple-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    flex-shrink: 0;
+    border-left: 1px solid var(--border);
+  }
+  .course-card.dark-tone .cred-strip {
+    background: var(--purple-dark);
+    color: #fff;
+  }
+  .course-body {
+    flex: 1;
+    padding: 10px 11px;
+    min-width: 0;
+  }
+  .course-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .course-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--text);
+  }
+  .quick-actions {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .q-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .q-btn.active-plan {
+    background: #2563eb;
+    color: #fff;
+    border-color: #2563eb;
+  }
+  .q-btn.active-app {
+    background: #16a34a;
+    color: #fff;
+    border-color: #16a34a;
+  }
+  .course-meta {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 5px;
+    line-height: 1.3;
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+  .b-app { background: var(--green-bg); color: var(--green); }
+  .b-plan { background: var(--blue-bg); color: var(--blue); }
+  .b-curr { background: var(--amber-bg); color: var(--amber); }
+  .b-lock { background: #f1f5f9; color: #475569; }
+  .b-avail { background: #f3e8ff; color: var(--purple-dark); }
+
+  /* Bottom Nav */
+  nav.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    z-index: 40;
+    padding: 6px 4px 8px;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+  }
+  .nav-btn {
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    padding: 4px 2px;
+    border-radius: 10px;
+  }
+  .nav-btn span.ico { font-size: 18px; }
+  .nav-btn.active {
+    color: var(--purple-dark);
+    background: var(--purple-soft);
+  }
+
+  /* Buttons */
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-primary { background: var(--purple-dark); color: #fff; }
+  .btn-berry { background: var(--berry); color: #fff; }
+  .btn-berry:active { background: var(--berry-dark); }
+  .btn-blue { background: #2563eb; color: #fff; }
+  .btn-green { background: #16a34a; color: #fff; }
+  .btn-amber { background: #d97706; color: #fff; }
+  .btn-red { background: #dc2626; color: #fff; }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+  /* Schedule Grid */
+  .sched-table-wrap { overflow-x: auto; }
+  table.sched {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    min-width: 520px;
+  }
+  table.sched th, table.sched td {
+    border: 1px solid var(--border);
+    padding: 7px 6px;
+    text-align: left;
+    vertical-align: top;
+  }
+  table.sched th {
+    background: var(--purple-dark);
+    color: #fff;
+    font-weight: 700;
+  }
+  .slot-pill {
+    background: var(--purple-soft);
+    border-left: 3px solid var(--purple-dark);
+    padding: 4px 6px;
+    border-radius: 6px;
+    margin-bottom: 4px;
+    font-size: 11px;
+  }
+  .conflict-box {
+    background: var(--red-bg);
+    border: 1px solid #fca5a5;
+    color: var(--red);
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .ok-box {
+    background: var(--green-bg);
+    border: 1px solid #86efac;
+    color: var(--green);
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 10, 30, 0.55);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 60;
+    padding: 0;
+  }
+  @media (min-width: 640px) {
+    .modal-backdrop { align-items: center; padding: 12px; }
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #fff;
+    width: 100%;
+    max-width: 480px;
+    max-height: 92vh;
+    overflow-y: auto;
+    border-radius: 24px 24px 0 0;
+    padding: 14px 18px 24px;
+    box-shadow: 0 20px 45px rgba(0,0,0,0.28);
+  }
+  @media (min-width: 640px) {
+    .modal-card { border-radius: 22px; padding: 18px 22px 22px; }
+  }
+
+  /* Estilo fiel a la captura para el modal de Opciones de Horario */
+  .sheet-handle {
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: #e5c6d4;
+    margin: 0 auto 12px;
+  }
+  .berry-label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #3d2431;
+    margin-bottom: 6px;
+  }
+  .berry-input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1.5px solid var(--berry-border);
+    background: var(--berry-soft);
+    font-size: 14px;
+    color: #24121b;
+    outline: none;
+    margin-bottom: 14px;
+    font-family: inherit;
+  }
+  .berry-input:focus {
+    border-color: var(--berry);
+    background: #fff;
+  }
+  .berry-days-row {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .berry-day-btn {
+    padding: 11px 4px;
+    border-radius: 13px;
+    border: 1.5px solid var(--berry-border);
+    background: var(--berry-soft);
+    color: #5c3a4b;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .berry-day-btn.active {
+    background: var(--berry);
+    color: #fff;
+    border-color: var(--berry);
+    box-shadow: 0 3px 8px rgba(168, 24, 88, 0.25);
+  }
+  .berry-mode-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 14px;
+    border: 1.5px solid var(--berry-border);
+    background: var(--berry-soft);
+    margin-bottom: 14px;
+  }
+  .berry-mode-btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    background: transparent;
+    color: #694557;
+    transition: all 0.14s ease;
+  }
+  .berry-mode-btn.active {
+    background: var(--berry);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(168, 24, 88, 0.22);
+  }
+  .berry-time-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .berry-day-card {
+    background: var(--berry-soft);
+    border: 1.5px solid var(--berry-border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .berry-submit-btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: 14px;
+    border: none;
+    background: var(--berry);
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+  .berry-cancel-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1.5px solid var(--berry-border);
+    background: var(--berry-soft);
+    color: #3d2431;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+
+  .toast {
+    position: fixed;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1f1726;
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    z-index: 80;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .toast.show { opacity: 1; }
+  .row-flex { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .task-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 6px;
+  }
+  .task-item.done { opacity: 0.6; text-decoration: line-through; background: #f8fafc; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <h1 class="header-title">Psicología UACJ (ICSA)</h1>
+      <div class="header-sub">Mapa Curricular • 381 Créditos (Máx. 52/sem)</div>
+    </div>
+    <div class="header-actions">
+      <span id="saveIndicator" class="save-badge">Guardado local</span>
+      <button class="btn-pill" id="installAppBtn" style="display:none;background:rgba(37,99,235,0.65);" onclick="triggerInstallApp()">📲 Instalar</button>
+      <button class="btn-pill" onclick="openBackupModal()">💾 Respaldo / Pasar</button>
+    </div>
+  </div>
+</header>
+
+<main id="appMain"></main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-map" onclick="switchTab('map')">
+    <span class="ico">🗺️</span><span>Mapa</span>
+  </button>
+  <button class="nav-btn" id="nav-planner" onclick="switchTab('planner')">
+    <span class="ico">🗓️</span><span>Planeador</span>
+  </button>
+  <button class="nav-btn" id="nav-current" onclick="switchTab('current')">
+    <span class="ico">📚</span><span>Actual</span>
+  </button>
+  <button class="nav-btn" id="nav-progress" onclick="switchTab('progress')">
+    <span class="ico">📊</span><span>Progreso</span>
+  </button>
+</nav>
+
+<!-- Detail Modal -->
+<div class="modal-backdrop" id="detailModal" onclick="if(event.target===this) closeModal('detailModal')">
+  <div class="modal-card" id="detailModalBody"></div>
+</div>
+
+<!-- Group Schedule Option Modal (Nuevo / Editar igual a la foto) -->
+<div class="modal-backdrop" id="groupModal" onclick="if(event.target===this) closeModal('groupModal')">
+  <div class="modal-card" id="groupModalBody"></div>
+</div>
+
+<!-- Backup / Sync Modal -->
+<div class="modal-backdrop" id="backupModal" onclick="if(event.target===this) closeModal('backupModal')">
+  <div class="modal-card" id="backupModalBody"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const TOTAL_CREDITS_PLAN = 381;
+const OBLIGATORY_CREDITS_PLAN = 333;
+const OPTATIVE_CREDITS_PLAN = 48;
+const MAX_SEMESTER_CREDITS = 52;
+
+const COURSES = [
+  // PRINCIPIANTE - Col 1
+  { id: "psicologia-general", name: "Psicología General", credits: 8, type: "Obligatoria", level: "Principiante", col: 1, dark: true, prereqs: [] },
+  { id: "neuroanatomia", name: "Neuroanatomía", credits: 8, type: "Obligatoria", level: "Principiante", col: 1, dark: false, prereqs: [] },
+  { id: "teoria-conocimiento", name: "Introducción a la Teoría del Conocimiento", credits: 8, type: "Obligatoria", level: "Principiante", col: 1, dark: true, prereqs: [] },
+  { id: "bases-biologicas", name: "Bases Biológicas de la Conducta", credits: 8, type: "Obligatoria", level: "Principiante", col: 1, dark: false, prereqs: [] },
+  { id: "ingles-1", name: "Inglés Comunicativo I", credits: 5, type: "Obligatoria", level: "Principiante", col: 1, dark: true, prereqs: [] },
+  { id: "optativa-1", name: "Optativa I", credits: 8, type: "Optativa", level: "Principiante", col: 1, dark: false, prereqs: [] },
+
+  // PRINCIPIANTE - Col 2
+  { id: "medicion-1", name: "Medición en Psicología I", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, dark: false, prereqs: [] },
+  { id: "sensopercepcion", name: "Sensopercepción", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, dark: true, prereqs: ["neuroanatomia"] },
+  { id: "cultura-sociedad", name: "Cultura y Sociedad Mexicana", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, dark: false, prereqs: [] },
+  { id: "motivacion-emocion", name: "Motivación y Emoción", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, dark: true, prereqs: [] },
+  { id: "ingles-2", name: "Inglés Comunicativo II", credits: 5, type: "Obligatoria", level: "Principiante", col: 2, dark: false, prereqs: ["ingles-1"] },
+  { id: "competencias-comunicativas", name: "Competencias Comunicativas con Enfoque de Género", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, dark: true, prereqs: [] },
+
+  // PRINCIPIANTE - Col 3
+  { id: "medicion-2", name: "Medición en Psicología II", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, dark: true, prereqs: ["medicion-1"] },
+  { id: "desarrollo-psicologico", name: "Desarrollo Psicológico", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, dark: false, prereqs: [] },
+  { id: "corrientes-contemporaneas", name: "Corrientes Contemporáneas de la Psicología", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, dark: true, prereqs: [] },
+  { id: "procesos-aprendizaje", name: "Procesos de Aprendizaje", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, dark: false, prereqs: ["psicologia-general", "bases-biologicas"] },
+  { id: "ingles-3", name: "Inglés Comunicativo III", credits: 5, type: "Obligatoria", level: "Principiante", col: 3, dark: true, prereqs: ["ingles-2"] },
+  { id: "pensamiento-lenguaje", name: "Pensamiento y Lenguaje", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, dark: false, prereqs: ["psicologia-general", "bases-biologicas"] },
+
+  // INTERMEDIO - Col 1
+  { id: "medicion-3", name: "Medición en Psicología III", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, dark: true, prereqs: ["medicion-2"] },
+  { id: "etica", name: "Ética", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, dark: false, prereqs: [] },
+  { id: "psicologia-social", name: "Psicología Social", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, dark: true, prereqs: ["psicologia-general", "medicion-2"] },
+  { id: "competencias-desarrollo", name: "Competencias para el Desarrollo Humano Sustentable", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, dark: false, prereqs: ["competencias-comunicativas"] },
+  { id: "pensamiento-critico", name: "Pensamiento Crítico y Creativo", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, dark: true, prereqs: ["procesos-aprendizaje", "pensamiento-lenguaje"] },
+  { id: "optativa-2", name: "Optativa II", credits: 8, type: "Optativa", level: "Intermedio", col: 1, dark: false, prereqs: [] },
+
+  // INTERMEDIO - Col 2
+  { id: "psicometria", name: "Psicometría", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, dark: false, prereqs: ["medicion-3", "etica"] },
+  { id: "psicopatologia", name: "Psicopatología", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, dark: true, prereqs: ["procesos-aprendizaje", "motivacion-emocion", "pensamiento-lenguaje"] },
+  { id: "entrevista-psicologica", name: "Entrevista Psicológica", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, dark: false, prereqs: ["medicion-3"] },
+  { id: "psicologia-experimental", name: "Psicología Experimental", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, dark: true, prereqs: ["procesos-aprendizaje", "medicion-3"] },
+  { id: "metodologia-cs", name: "Metodología de las Ciencias Sociales", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, dark: false, prereqs: [] },
+  { id: "optativa-3", name: "Optativa III", credits: 8, type: "Optativa", level: "Intermedio", col: 2, dark: true, prereqs: [] },
+
+  // INTERMEDIO - Col 3
+  { id: "psicologia-clinica", name: "Psicología Clínica", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, dark: true, prereqs: ["psicopatologia", "psicometria", "entrevista-psicologica"] },
+  { id: "psicologia-educativa", name: "Psicología Educativa", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, dark: false, prereqs: ["desarrollo-psicologico", "procesos-aprendizaje", "psicometria"] },
+  { id: "psicologia-organizacional", name: "Psicología Organizacional", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, dark: true, prereqs: ["psicologia-social", "entrevista-psicologica"] },
+  { id: "psicologia-transcultural", name: "Psicología Transcultural", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, dark: false, prereqs: ["cultura-sociedad", "psicologia-social"] },
+  { id: "topicos-1", name: "Tópicos en Psicología I", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, dark: true, prereqs: [], minCredits: 200, note: "Mín. 200 Créditos" },
+  { id: "servicio-social", name: "Servicio Social", credits: 6, type: "Obligatoria", level: "Intermedio", col: 3, dark: false, prereqs: [], minCredits: 135, note: "A partir de nivel intermedio (≥135 créd.)" },
+
+  // AVANZADO - Col 1
+  { id: "practicas-1", name: "Prácticas I", credits: 6, type: "Obligatoria", level: "Avanzado", col: 1, dark: true, prereqs: ["psicologia-clinica", "psicologia-educativa", "psicologia-organizacional"] },
+  { id: "topicos-2", name: "Tópicos en Psicología II", credits: 8, type: "Obligatoria", level: "Avanzado", col: 1, dark: false, prereqs: ["topicos-1"] },
+  { id: "psicoterapia", name: "Psicoterapia", credits: 8, type: "Obligatoria", level: "Avanzado", col: 1, dark: true, prereqs: ["psicologia-clinica", "psicologia-experimental", "entrevista-psicologica", "psicologia-educativa", "psicologia-organizacional"] },
+  { id: "competencias-ciudadania", name: "Competencias para el Ejercicio de la Ciudadanía", credits: 8, type: "Obligatoria", level: "Avanzado", col: 1, dark: false, prereqs: ["competencias-desarrollo"] },
+
+  // AVANZADO - Col 2
+  { id: "practicas-2", name: "Prácticas II", credits: 6, type: "Obligatoria", level: "Avanzado", col: 2, dark: false, prereqs: ["practicas-1"] },
+  { id: "modificacion-conducta", name: "Modificación de Conducta", credits: 8, type: "Obligatoria", level: "Avanzado", col: 2, dark: true, prereqs: ["psicologia-clinica"] },
+  { id: "seminario-investigacion-1", name: "Seminario de Investigación I", credits: 10, type: "Obligatoria", level: "Avanzado", col: 2, dark: false, prereqs: ["teoria-conocimiento", "medicion-3", "psicologia-educativa", "metodologia-cs", "competencias-comunicativas", "psicologia-experimental", "psicometria"] },
+  { id: "optativa-4", name: "Optativa IV", credits: 8, type: "Optativa", level: "Avanzado", col: 2, dark: true, prereqs: [] },
+
+  // AVANZADO - Col 3
+  { id: "practicas-3", name: "Prácticas III", credits: 6, type: "Obligatoria", level: "Avanzado", col: 3, dark: true, prereqs: ["practicas-2"] },
+  { id: "intervencion-comunitaria", name: "Intervención Comunitaria", credits: 8, type: "Obligatoria", level: "Avanzado", col: 3, dark: false, prereqs: ["psicologia-social", "psicologia-experimental", "modificacion-conducta"] },
+  { id: "seminario-investigacion-2", name: "Seminario de Investigación II", credits: 10, type: "Obligatoria", level: "Avanzado", col: 3, dark: true, prereqs: ["seminario-investigacion-1"] },
+  { id: "optativa-5", name: "Optativa V", credits: 8, type: "Optativa", level: "Avanzado", col: 3, dark: false, prereqs: [] },
+  { id: "optativa-6", name: "Optativa VI", credits: 8, type: "Optativa", level: "Avanzado", col: 3, dark: true, prereqs: [], note: "Bloque optativo (8 créd.)" }
+];
+
+const DAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+const DAY_SHORT = {
+  "Lunes": "Lun",
+  "Martes": "Mar",
+  "Miércoles": "Mié",
+  "Jueves": "Jue",
+  "Viernes": "Vie",
+  "Sábado": "Sáb"
+};
+
+const STORAGE_KEY = "uacj_psicologia_planner_v1";
+const EMBEDDED_STATE = null;
+
+function defaultState() {
+  return {
+    approvedIds: [],
+    currentIds: [],
+    plannedIds: [],
+    // candidateGroups: { [courseId]: [ { id, teacher, groupName, room, note, sameTimeAllDays, slots: [{ day, start, end }] } ] }
+    candidateGroups: {},
+    // scheduleOptions: [ { id, name, selections: { [courseId]: groupId } } ]
+    scheduleOptions: [{ id: "opt-1", name: "Opción A", selections: {} }],
+    activeOptionId: "opt-1",
+    // currentSchedule: [ { courseId, groupName, room, slots: [{ day, start, end }] } ]
+    currentSchedule: [],
+    // tasks: [ { id, courseId, title, dueDate, done } ]
+    tasks: [],
+    updatedAt: new Date().toISOString()
+  };
+}
+
+let state = loadInitialState();
+let currentTab = "map";
+let mapFilter = "all";
+let mapSearch = "";
+
+function loadInitialState() {
+  try {
+    const hash = window.location.hash;
+    if (hash && hash.startsWith("#data=")) {
+      const decoded = JSON.parse(decodeURIComponent(escape(atob(hash.slice(6)))));
+      if (decoded && Array.isArray(decoded.approvedIds)) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(decoded));
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+        return { ...defaultState(), ...decoded };
+      }
+    }
+  } catch (e) {}
+
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      return { ...defaultState(), ...JSON.parse(raw) };
+    }
+  } catch (e) {}
+
+  if (EMBEDDED_STATE) {
+    return { ...defaultState(), ...EMBEDDED_STATE };
+  }
+  return defaultState();
+}
+
+function saveState() {
+  state.updatedAt = new Date().toISOString();
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    saveToIndexedDB(state);
+    const el = document.getElementById("saveIndicator");
+    if (el) {
+      const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      el.textContent = "Guardado " + t;
+    }
+  } catch (e) {}
+}
+
+function saveToIndexedDB(data) {
+  try {
+    const req = indexedDB.open("UACJPsicoDB", 1);
+    req.onupgradeneeded = () => {
+      req.result.createObjectStore("kv");
+    };
+    req.onsuccess = () => {
+      const tx = req.result.transaction("kv", "readwrite");
+      tx.objectStore("kv").put(data, "state");
+    };
+  } catch (e) {}
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+function getCourse(id) {
+  return COURSES.find(c => c.id === id);
+}
+
+function getApprovedCredits() {
+  return state.approvedIds.reduce((acc, id) => {
+    const c = getCourse(id);
+    return acc + (c ? c.credits : 0);
+  }, 0);
+}
+
+function getCurrentCredits() {
+  return state.currentIds.reduce((acc, id) => {
+    const c = getCourse(id);
+    return acc + (c ? c.credits : 0);
+  }, 0);
+}
+
+function getPlannedCredits() {
+  return state.plannedIds.reduce((acc, id) => {
+    const c = getCourse(id);
+    return acc + (c ? c.credits : 0);
+  }, 0);
+}
+
+function isCourseUnlocked(course) {
+  const appSet = new Set(state.approvedIds);
+  const creditsNow = getApprovedCredits();
+  if (course.minCredits && creditsNow < course.minCredits) return false;
+  return course.prereqs.every(pid => appSet.has(pid));
+}
+
+function getMissingPrereqs(course) {
+  const appSet = new Set(state.approvedIds);
+  const missing = course.prereqs.filter(pid => !appSet.has(pid)).map(pid => getCourse(pid)?.name || pid);
+  if (course.minCredits && getApprovedCredits() < course.minCredits) {
+    missing.push(`Mínimo ${course.minCredits} créditos (tienes ${getApprovedCredits()})`);
+  }
+  return missing;
+}
+
+function getDependents(courseId) {
+  return COURSES.filter(c => c.prereqs.includes(courseId));
+}
+
+function toggleApproved(id, e) {
+  if (e) e.stopPropagation();
+  const idx = state.approvedIds.indexOf(id);
+  if (idx >= 0) {
+    state.approvedIds.splice(idx, 1);
+    showToast("Quitada de aprobadas");
+  } else {
+    state.approvedIds.push(id);
+    state.plannedIds = state.plannedIds.filter(x => x !== id);
+    state.currentIds = state.currentIds.filter(x => x !== id);
+    showToast("Marcada como aprobada ✓");
+  }
+  saveState();
+  render();
+}
+
+function togglePlanned(id, e) {
+  if (e) e.stopPropagation();
+  if (state.approvedIds.includes(id)) {
+    showToast("Ya tienes aprobada esta materia");
+    return;
+  }
+  const idx = state.plannedIds.indexOf(id);
+  if (idx >= 0) {
+    state.plannedIds.splice(idx, 1);
+    showToast("Quitada de planeadas");
+  } else {
+    const c = getCourse(id);
+    const nextTotal = getPlannedCredits() + (c ? c.credits : 0);
+    if (nextTotal > MAX_SEMESTER_CREDITS) {
+      showToast(`Aviso: pasas el límite de ${MAX_SEMESTER_CREDITS} créditos (${nextTotal})`);
+    } else {
+      showToast("Agregada a planeadas 🗓️");
+    }
+    state.plannedIds.push(id);
+  }
+  saveState();
+  render();
+}
+
+function toggleCurrent(id, e) {
+  if (e) e.stopPropagation();
+  if (state.approvedIds.includes(id)) {
+    showToast("Ya está marcada como aprobada");
+    return;
+  }
+  const idx = state.currentIds.indexOf(id);
+  if (idx >= 0) {
+    state.currentIds.splice(idx, 1);
+    state.currentSchedule = state.currentSchedule.filter(s => s.courseId !== id);
+    showToast("Quitada del semestre actual");
+  } else {
+    state.currentIds.push(id);
+    state.plannedIds = state.plannedIds.filter(x => x !== id);
+    showToast("Agregada a semestre actual 📚");
+  }
+  saveState();
+  render();
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  const btn = document.getElementById("nav-" + tab);
+  if (btn) btn.classList.add("active");
+  render();
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add("open");
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+function openCourseDetail(id) {
+  const c = getCourse(id);
+  if (!c) return;
+  const isApp = state.approvedIds.includes(id);
+  const isPlan = state.plannedIds.includes(id);
+  const isCurr = state.currentIds.includes(id);
+  const missing = getMissingPrereqs(c);
+  const unlocks = getDependents(id);
+
+  let html = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+      <div>
+        <span class="badge b-avail">${c.level} • ${c.type} • ${c.credits} créditos</span>
+        <h2 style="margin:6px 0 4px;font-size:18px;color:var(--purple-dark);">${c.name}</h2>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('detailModal')">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--text-muted);margin:6px 0 12px;">
+      <strong>Requisitos:</strong> ${c.prereqs.length ? c.prereqs.map(p => getCourse(p)?.name || p).join(", ") : (c.note || "Ninguno (entrada libre)")}
+    </p>
+  `;
+
+  if (!isApp && missing.length) {
+    html += `<div class="conflict-box">🔒 Requisitos pendientes: ${missing.join(", ")}</div>`;
+  } else if (!isApp) {
+    html += `<div class="ok-box">✅ Disponible para cursar (requisitos cumplidos)</div>`;
+  }
+
+  if (unlocks.length) {
+    html += `<div style="margin-bottom:12px;">
+      <div style="font-size:12.5px;font-weight:700;margin-bottom:4px;">🔑 Materias que destraba al aprobarla (${unlocks.length}):</div>
+      <div style="font-size:12px;color:var(--text-muted);">${unlocks.map(u => u.name).join(" • ")}</div>
+    </div>`;
+  }
+
+  html += `<div class="row-flex" style="margin-top:12px;">
+    <button class="btn ${isApp ? "btn-green" : "btn-outline"}" onclick="toggleApproved('${id}'); openCourseDetail('${id}')">
+      ${isApp ? "✓ Aprobada" : "Marcar Aprobada"}
+    </button>
+    <button class="btn ${isPlan ? "btn-blue" : "btn-outline"}" onclick="togglePlanned('${id}'); openCourseDetail('${id}')">
+      ${isPlan ? "🗓️ Planeada" : "Planear Siguiente"}
+    </button>
+    <button class="btn ${isCurr ? "btn-amber" : "btn-outline"}" onclick="toggleCurrent('${id}'); openCourseDetail('${id}')">
+      ${isCurr ? "📚 Cursando Hoy" : "Cursando Actual"}
+    </button>
+  </div>`;
+
+  document.getElementById("detailModalBody").innerHTML = html;
+  openModal("detailModal");
+}
+
+function renderCourseCard(c) {
+  const isApp = state.approvedIds.includes(c.id);
+  const isPlan = state.plannedIds.includes(c.id);
+  const isCurr = state.currentIds.includes(c.id);
+  const unlocked = isCourseUnlocked(c);
+
+  let cls = "course-card";
+  if (c.dark) cls += " dark-tone";
+  if (isApp) cls += " approved";
+  else if (isCurr) cls += " current";
+  else if (isPlan) cls += " planned";
+  else if (!unlocked) cls += " locked";
+
+  const prereqText = c.prereqs.length
+    ? "Req: " + c.prereqs.map(p => getCourse(p)?.name || p).join(" / ")
+    : (c.note || "Sin seriación");
+
+  let statusBadge = "";
+  if (isApp) statusBadge = `<span class="badge b-app">✓ Aprobada</span>`;
+  else if (isCurr) statusBadge = `<span class="badge b-curr">📚 Cursando</span>`;
+  else if (isPlan) statusBadge = `<span class="badge b-plan">🗓️ Planeada</span>`;
+  else if (unlocked) statusBadge = `<span class="badge b-avail">Disponible</span>`;
+  else statusBadge = `<span class="badge b-lock">🔒 Candado</span>`;
+
+  return `
+    <div class="${cls}" onclick="openCourseDetail('${c.id}')">
+      <div class="body-wrap course-body">
+        <div class="course-top">
+          <div class="course-name">${c.name}</div>
+          <div class="quick-actions">
+            <button class="q-btn ${isPlan ? "active-plan" : ""}" title="Planear siguiente semestre" onclick="togglePlanned('${c.id}', event)">🗓️</button>
+            <button class="q-btn ${isApp ? "active-app" : ""}" title="Marcar aprobada" onclick="toggleApproved('${c.id}', event)">✓</button>
+          </div>
+        </div>
+        <div class="course-meta">${prereqText}</div>
+        <div class="badges">
+          ${statusBadge}
+          ${c.type === "Optativa" ? `<span class="badge b-lock">Optativa</span>` : ""}
+        </div>
+      </div>
+      <div class="cred-strip">${c.credits} Créd</div>
+    </div>
+  `;
+}
+
+function renderMapTab() {
+  const appCreds = getApprovedCredits();
+  const pct = ((appCreds / TOTAL_CREDITS_PLAN) * 100).toFixed(1);
+  const planCreds = getPlannedCredits();
+
+  const filtered = COURSES.filter(c => {
+    const isApp = state.approvedIds.includes(c.id);
+    const isPlan = state.plannedIds.includes(c.id);
+    const unlocked = isCourseUnlocked(c);
+    if (mapFilter === "available" && (isApp || !unlocked)) return false;
+    if (mapFilter === "missing" && isApp) return false;
+    if (mapFilter === "planned" && !isPlan) return false;
+    if (mapFilter === "approved" && !isApp) return false;
+    if (mapSearch.trim()) {
+      const q = mapSearch.toLowerCase();
+      if (!c.name.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  });
+
+  const levels = ["Principiante", "Intermedio", "Avanzado"];
+  let levelsHtml = "";
+  levels.forEach(lvl => {
+    const list = filtered.filter(c => c.level === lvl);
+    if (!list.length) return;
+    const lvlApp = COURSES.filter(c => c.level === lvl && state.approvedIds.includes(c.id)).length;
+    const lvlTot = COURSES.filter(c => c.level === lvl).length;
+    levelsHtml += `
+      <div class="level-banner">
+        <span>Nivel ${lvl}</span>
+        <span style="font-size:12px;font-weight:600;">${lvlApp}/${lvlTot} aprobadas</span>
+      </div>
+      <div class="courses-grid">
+        ${list.map(renderCourseCard).join("")}
+      </div>
+    `;
+  });
+
+  return `
+    <div class="card" style="padding:12px 14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;">
+        <span>Avance: ${appCreds} / ${TOTAL_CREDITS_PLAN} créd. (${pct}%)</span>
+        <span style="color:#2563eb;">Planeadas: ${planCreds}/${MAX_SEMESTER_CREDITS} créd.</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:${Math.min(100, pct)}%"></div></div>
+      <div style="font-size:11.5px;color:var(--text-muted);">
+        Toca <strong>🗓️</strong> para planear el siguiente semestre o <strong>✓</strong> para marcar aprobada. Toca la tarjeta para ver seriación.
+      </div>
+    </div>
+
+    <input class="search-input" type="search" placeholder="Buscar materia por nombre..." value="${mapSearch}" oninput="mapSearch=this.value; render();">
+
+    <div class="filters">
+      <button class="chip ${mapFilter==='all'?'active':''}" onclick="mapFilter='all'; render()">Todas (${COURSES.length})</button>
+      <button class="chip ${mapFilter==='available'?'active':''}" onclick="mapFilter='available'; render()">Disponibles</button>
+      <button class="chip ${mapFilter==='missing'?'active':''}" onclick="mapFilter='missing'; render()">Faltantes (${COURSES.length - state.approvedIds.length})</button>
+      <button class="chip ${mapFilter==='planned'?'active':''}" onclick="mapFilter='planned'; render()">Planeadas (${state.plannedIds.length})</button>
+      <button class="chip ${mapFilter==='approved'?'active':''}" onclick="mapFilter='approved'; render()">Aprobadas (${state.approvedIds.length})</button>
+    </div>
+
+    ${levelsHtml || `<div class="card">No hay materias que coincidan con el filtro.</div>`}
+  `;
+}
+
+// ============================================================================
+// PLANNER & MODAL DE OPCIÓN DE HORARIO (MISMA HORA TODOS LOS DÍAS / DISTINTA)
+// ============================================================================
+function timeToMin(t) {
+  const [h, m] = t.split(":").map(Number);
+  return h * 60 + m;
+}
+
+function formatTime12h(hhmm) {
+  if (!hhmm || !hhmm.includes(":")) return hhmm || "";
+  const [hStr, mStr] = hhmm.split(":");
+  let h = parseInt(hStr, 10);
+  const suffix = h >= 12 ? "p. m." : "a. m.";
+  if (h === 0) h = 12;
+  else if (h > 12) h -= 12;
+  return `${h}:${mStr} ${suffix}`;
+}
+
+function buildTimeOptions(selectedVal) {
+  let html = "";
+  for (let h = 7; h <= 21; h++) {
+    for (let m of [0, 30]) {
+      const val = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+      html += `<option value="${val}" ${val === selectedVal ? "selected" : ""}>${formatTime12h(val)}</option>`;
+    }
+  }
+  // Si el usuario tenía una hora fuera de múltiplos de 30 min, conservarla
+  if (selectedVal && !html.includes(`value="${selectedVal}"`)) {
+    html = `<option value="${selectedVal}" selected>${formatTime12h(selectedVal)}</option>` + html;
+  }
+  return html;
+}
+
+function slotsOverlap(s1, s2) {
+  if (s1.day !== s2.day) return false;
+  const a1 = timeToMin(s1.start), a2 = timeToMin(s1.end);
+  const b1 = timeToMin(s2.start), b2 = timeToMin(s2.end);
+  return a1 < b2 && b1 < a2;
+}
+
+function getGroupDisplayTitle(g) {
+  if (g.teacher && g.groupName) return `${g.teacher} (${g.groupName})`;
+  return g.teacher || g.groupName || "Grupo A";
+}
+
+function formatGroupSlotsSummary(g) {
+  const slots = g.slots || [];
+  if (!slots.length) return "";
+  const allSameTime = slots.every(s => s.start === slots[0].start && s.end === slots[0].end);
+  if (allSameTime) {
+    const daysTxt = slots.map(s => DAY_SHORT[s.day] || s.day).join(" y ");
+    return `${daysTxt} · ${formatTime12h(slots[0].start)} – ${formatTime12h(slots[0].end)}`;
+  }
+  return slots.map(s => `${DAY_SHORT[s.day] || s.day} ${formatTime12h(s.start)}-${formatTime12h(s.end)}`).join(" · ");
+}
+
+function getOptionConflicts(option) {
+  const entries = [];
+  state.plannedIds.forEach(cid => {
+    const gid = option.selections[cid];
+    const groups = state.candidateGroups[cid] || [];
+    const grp = groups.find(g => g.id === gid);
+    if (grp) {
+      grp.slots.forEach(sl => entries.push({ course: getCourse(cid), group: grp, slot: sl }));
+    }
+  });
+  const conflicts = [];
+  for (let i = 0; i < entries.length; i++) {
+    for (let j = i + 1; j < entries.length; j++) {
+      if (slotsOverlap(entries[i].slot, entries[j].slot)) {
+        conflicts.push(`${entries[i].course.name} (${getGroupDisplayTitle(entries[i].group)}) choca con ${entries[j].course.name} (${getGroupDisplayTitle(entries[j].group)}) el ${entries[i].slot.day}`);
+      }
+    }
+  }
+  return { entries, conflicts };
+}
+
+// Estado temporal del modal estilo foto
+let groupModalDraft = null;
+
+function openGroupModal(courseId, editGroupId = null) {
+  const course = getCourse(courseId);
+  if (!course) return;
+
+  const existing = editGroupId
+    ? (state.candidateGroups[courseId] || []).find(g => g.id === editGroupId)
+    : null;
+
+  if (existing) {
+    const slots = existing.slots && existing.slots.length
+      ? existing.slots
+      : [{ day: "Lunes", start: "16:00", end: "18:00" }];
+    const allSame = existing.sameTimeAllDays !== undefined
+      ? existing.sameTimeAllDays
+      : slots.every(s => s.start === slots[0].start && s.end === slots[0].end);
+
+    const perDayTimes = {};
+    slots.forEach(s => {
+      perDayTimes[s.day] = { start: s.start, end: s.end };
+    });
+
+    groupModalDraft = {
+      courseId,
+      editGroupId,
+      teacher: existing.teacher !== undefined ? existing.teacher : (existing.groupName || ""),
+      selectedDays: slots.map(s => s.day),
+      sameTimeAllDays: allSame,
+      sharedStart: slots[0].start || "16:00",
+      sharedEnd: slots[0].end || "18:00",
+      perDayTimes,
+      room: existing.room || "",
+      groupName: existing.teacher !== undefined ? (existing.groupName || "") : "",
+      note: existing.note || ""
+    };
+  } else {
+    groupModalDraft = {
+      courseId,
+      editGroupId: null,
+      teacher: "",
+      selectedDays: ["Lunes", "Miércoles"],
+      sameTimeAllDays: true,
+      sharedStart: "16:00",
+      sharedEnd: "18:00",
+      perDayTimes: {
+        "Lunes": { start: "16:00", end: "18:00" },
+        "Miércoles": { start: "16:00", end: "18:00" }
+      },
+      room: "",
+      groupName: "",
+      note: ""
+    };
+  }
+
+  renderGroupModal();
+  openModal("groupModal");
+}
+
+function toggleDraftDay(dayName) {
+  if (!groupModalDraft) return;
+  const idx = groupModalDraft.selectedDays.indexOf(dayName);
+  if (idx >= 0) {
+    groupModalDraft.selectedDays.splice(idx, 1);
+  } else {
+    groupModalDraft.selectedDays.push(dayName);
+    // Mantener orden natural de Lunes a Sábado
+    groupModalDraft.selectedDays.sort((a, b) => DAYS.indexOf(a) - DAYS.indexOf(b));
+    if (!groupModalDraft.perDayTimes[dayName]) {
+      groupModalDraft.perDayTimes[dayName] = {
+        start: groupModalDraft.sharedStart || "16:00",
+        end: groupModalDraft.sharedEnd || "18:00"
+      };
+    }
+  }
+  renderGroupModal();
+}
+
+function setDraftScheduleMode(isSame) {
+  if (!groupModalDraft) return;
+  groupModalDraft.sameTimeAllDays = isSame;
+  if (!isSame) {
+    // Asegurar que cada día seleccionado tenga sus propias horas inicializadas
+    groupModalDraft.selectedDays.forEach(d => {
+      if (!groupModalDraft.perDayTimes[d]) {
+        groupModalDraft.perDayTimes[d] = {
+          start: groupModalDraft.sharedStart,
+          end: groupModalDraft.sharedEnd
+        };
+      }
+    });
+  }
+  renderGroupModal();
+}
+
+function renderGroupModal() {
+  if (!groupModalDraft) return;
+  const d = groupModalDraft;
+  const course = getCourse(d.courseId);
+  const isEdit = Boolean(d.editGroupId);
+
+  let scheduleFieldsHtml = "";
+  if (d.sameTimeAllDays) {
+    scheduleFieldsHtml = `
+      <div class="berry-time-grid">
+        <div>
+          <label class="berry-label">Hora inicio</label>
+          <select class="berry-input" style="margin-bottom:0;" onchange="groupModalDraft.sharedStart=this.value">
+            ${buildTimeOptions(d.sharedStart)}
+          </select>
+        </div>
+        <div>
+          <label class="berry-label">Hora fin</label>
+          <select class="berry-input" style="margin-bottom:0;" onchange="groupModalDraft.sharedEnd=this.value">
+            ${buildTimeOptions(d.sharedEnd)}
+          </select>
+        </div>
+      </div>
+    `;
+  } else {
+    if (!d.selectedDays.length) {
+      scheduleFieldsHtml = `<div style="font-size:12.5px;color:var(--berry);font-weight:700;margin-bottom:12px;">Selecciona al menos un día arriba para asignar su horario.</div>`;
+    } else {
+      scheduleFieldsHtml = d.selectedDays.map(dayName => {
+        const times = d.perDayTimes[dayName] || { start: d.sharedStart, end: d.sharedEnd };
+        return `
+          <div class="berry-day-card">
+            <div style="font-size:13px;font-weight:800;color:var(--berry);margin-bottom:8px;">📅 ${dayName}</div>
+            <div class="berry-time-grid" style="margin-bottom:0;">
+              <div>
+                <label class="berry-label" style="font-size:11.5px;">Hora inicio</label>
+                <select class="berry-input" style="margin-bottom:0;background:#fff;" onchange="groupModalDraft.perDayTimes['${dayName}'].start=this.value">
+                  ${buildTimeOptions(times.start)}
+                </select>
+              </div>
+              <div>
+                <label class="berry-label" style="font-size:11.5px;">Hora fin</label>
+                <select class="berry-input" style="margin-bottom:0;background:#fff;" onchange="groupModalDraft.perDayTimes['${dayName}'].end=this.value">
+                  ${buildTimeOptions(times.end)}
+                </select>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+  }
+
+  document.getElementById("groupModalBody").innerHTML = `
+    <div class="sheet-handle"></div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px;">
+      <div>
+        <h2 style="margin:0;font-size:19px;font-weight:800;color:#24121b;">
+          ${isEdit ? "Editar opción de horario" : "Nueva opción de horario"}
+        </h2>
+        <div style="font-size:13px;color:#7a5a6a;margin-top:2px;">${course ? course.name : ""}</div>
+      </div>
+      <button onclick="closeModal('groupModal')" style="border:none;background:transparent;font-size:20px;color:#7a5a6a;cursor:pointer;padding:2px 6px;">✕</button>
+    </div>
+
+    <input type="text" class="berry-input" placeholder="Nombre del docente / profesor"
+           value="${escAttr(d.teacher)}" oninput="groupModalDraft.teacher=this.value">
+
+    <label class="berry-label">Días posibles</label>
+    <div class="berry-days-row">
+      ${DAYS.map(dayName => {
+        const active = d.selectedDays.includes(dayName);
+        return `
+          <button type="button" class="berry-day-btn ${active ? "active" : ""}" onclick="toggleDraftDay('${dayName}')">
+            ${DAY_SHORT[dayName]}
+          </button>
+        `;
+      }).join("")}
+    </div>
+
+    <div class="berry-mode-box">
+      <button type="button" class="berry-mode-btn ${d.sameTimeAllDays ? "active" : ""}" onclick="setDraftScheduleMode(true)">
+        Misma hora todos los días
+      </button>
+      <button type="button" class="berry-mode-btn ${!d.sameTimeAllDays ? "active" : ""}" onclick="setDraftScheduleMode(false)">
+        Hora distinta por día
+      </button>
+    </div>
+
+    ${scheduleFieldsHtml}
+
+    <label class="berry-label">Salón / Edificio (opcional)</label>
+    <input type="text" class="berry-input" placeholder="Ej. Edif. X-204"
+           value="${escAttr(d.room)}" oninput="groupModalDraft.room=this.value">
+
+    <label class="berry-label">Grupo / NRC (opcional)</label>
+    <input type="text" class="berry-input" placeholder="Ej. Grupo A"
+           value="${escAttr(d.groupName)}" oninput="groupModalDraft.groupName=this.value">
+
+    <label class="berry-label">Nota / prioridad (opcional)</label>
+    <input type="text" class="berry-input" placeholder="Ej. Opción 1, explica muy bien..."
+           value="${escAttr(d.note)}" oninput="groupModalDraft.note=this.value">
+
+    <button type="button" class="berry-submit-btn" onclick="saveGroupModalDraft()">
+      ${isEdit ? "Actualizar opción" : "Guardar opción"}
+    </button>
+    <button type="button" class="berry-cancel-btn" onclick="closeModal('groupModal')">
+      Cancelar
+    </button>
+  `;
+}
+
+function saveGroupModalDraft() {
+  if (!groupModalDraft) return;
+  const d = groupModalDraft;
+
+  if (!d.selectedDays.length) {
+    showToast("Selecciona al menos un día posible");
+    return;
+  }
+
+  const slots = [];
+  if (d.sameTimeAllDays) {
+    if (!d.sharedStart || !d.sharedEnd || timeToMin(d.sharedStart) >= timeToMin(d.sharedEnd)) {
+      showToast("Verifica que la hora fin sea mayor a la hora inicio");
+      return;
+    }
+    d.selectedDays.forEach(dayName => {
+      slots.push({ day: dayName, start: d.sharedStart, end: d.sharedEnd });
+    });
+  } else {
+    for (const dayName of d.selectedDays) {
+      const t = d.perDayTimes[dayName] || { start: d.sharedStart, end: d.sharedEnd };
+      if (!t.start || !t.end || timeToMin(t.start) >= timeToMin(t.end)) {
+        showToast(`Revisa la hora de inicio y fin del ${dayName}`);
+        return;
+      }
+      slots.push({ day: dayName, start: t.start, end: t.end });
+    }
+  }
+
+  const teacherClean = d.teacher.trim();
+  const groupClean = d.groupName.trim() || (teacherClean ? "" : `Grupo ${(state.candidateGroups[d.courseId]?.length || 0) + 1}`);
+
+  if (!state.candidateGroups[d.courseId]) state.candidateGroups[d.courseId] = [];
+
+  if (d.editGroupId) {
+    const grp = state.candidateGroups[d.courseId].find(g => g.id === d.editGroupId);
+    if (grp) {
+      grp.teacher = teacherClean;
+      grp.groupName = groupClean;
+      grp.room = d.room.trim();
+      grp.note = d.note.trim();
+      grp.sameTimeAllDays = d.sameTimeAllDays;
+      grp.slots = slots;
+    }
+    showToast("Opción actualizada ✓");
+  } else {
+    const newGrp = {
+      id: "g-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+      teacher: teacherClean,
+      groupName: groupClean,
+      room: d.room.trim(),
+      note: d.note.trim(),
+      sameTimeAllDays: d.sameTimeAllDays,
+      slots
+    };
+    state.candidateGroups[d.courseId].push(newGrp);
+
+    const activeOpt = state.scheduleOptions.find(o => o.id === state.activeOptionId);
+    if (activeOpt && !activeOpt.selections[d.courseId]) {
+      activeOpt.selections[d.courseId] = newGrp.id;
+    }
+    showToast("Opción de horario guardada ✓");
+  }
+
+  saveState();
+  closeModal("groupModal");
+  render();
+}
+
+function removeCandidateGroup(courseId, groupId) {
+  state.candidateGroups[courseId] = (state.candidateGroups[courseId] || []).filter(g => g.id !== groupId);
+  state.scheduleOptions.forEach(opt => {
+    if (opt.selections[courseId] === groupId) delete opt.selections[courseId];
+  });
+  saveState();
+  render();
+}
+
+function addScheduleOption() {
+  const idx = state.scheduleOptions.length + 1;
+  const newOpt = { id: "opt-" + Date.now(), name: "Opción " + String.fromCharCode(64 + idx), selections: {} };
+  state.scheduleOptions.push(newOpt);
+  state.activeOptionId = newOpt.id;
+  saveState();
+  render();
+}
+
+function selectGroupForOption(courseId, groupId) {
+  const opt = state.scheduleOptions.find(o => o.id === state.activeOptionId);
+  if (!opt) return;
+  if (!groupId) delete opt.selections[courseId];
+  else opt.selections[courseId] = groupId;
+  saveState();
+  render();
+}
+
+function autoGenerateNonConflictingOptions() {
+  const cids = state.plannedIds.filter(cid => (state.candidateGroups[cid] || []).length > 0);
+  if (!cids.length) {
+    showToast("Agrega primero al menos un grupo de horario a tus materias planeadas");
+    return;
+  }
+  const results = [];
+  function backtrack(idx, currentSel, usedSlots) {
+    if (results.length >= 5) return;
+    if (idx === cids.length) {
+      results.push({ ...currentSel });
+      return;
+    }
+    const cid = cids[idx];
+    for (const grp of state.candidateGroups[cid]) {
+      const clash = grp.slots.some(s1 => usedSlots.some(s2 => slotsOverlap(s1, s2)));
+      if (!clash) {
+        currentSel[cid] = grp.id;
+        backtrack(idx + 1, currentSel, usedSlots.concat(grp.slots));
+        delete currentSel[cid];
+      }
+    }
+  }
+  backtrack(0, {}, []);
+  if (!results.length) {
+    showToast("No se encontró ninguna combinación sin empalmes con los grupos cargados");
+    return;
+  }
+  state.scheduleOptions = results.map((sel, i) => ({
+    id: "opt-auto-" + Date.now() + "-" + i,
+    name: `Sin Empalme #${i + 1}`,
+    selections: sel
+  }));
+  state.activeOptionId = state.scheduleOptions[0].id;
+  saveState();
+  showToast(`Se armaron ${results.length} opciones sin empalmes`);
+  render();
+}
+
+function confirmFinalScheduleOption() {
+  const opt = state.scheduleOptions.find(o => o.id === state.activeOptionId);
+  if (!opt) return;
+  const { conflicts } = getOptionConflicts(opt);
+  if (conflicts.length) {
+    showToast("Resuelve primero los empalmes antes de confirmar");
+    return;
+  }
+  if (!state.plannedIds.length) {
+    showToast("No tienes materias planeadas");
+    return;
+  }
+  const chosenSchedule = [];
+  state.plannedIds.forEach(cid => {
+    const gid = opt.selections[cid];
+    const grp = (state.candidateGroups[cid] || []).find(g => g.id === gid);
+    chosenSchedule.push({
+      courseId: cid,
+      groupName: grp ? getGroupDisplayTitle(grp) : "Sin horario asignado",
+      room: grp ? grp.room : "",
+      slots: grp ? grp.slots : []
+    });
+    if (!state.currentIds.includes(cid)) state.currentIds.push(cid);
+  });
+
+  state.currentSchedule = chosenSchedule;
+  state.plannedIds = [];
+  state.candidateGroups = {};
+  state.scheduleOptions = [{ id: "opt-1", name: "Opción A", selections: {} }];
+  state.activeOptionId = "opt-1";
+  saveState();
+  showToast("¡Horario confirmado! Las demás opciones se borraron.");
+  switchTab("current");
+}
+
+function escAttr(v) {
+  const q = String.fromCharCode(34);
+  return String(v || "").split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;").split(q).join("&quot;");
+}
+
+function renderPlannerTab() {
+  const planCreds = getPlannedCredits();
+  const activeOpt = state.scheduleOptions.find(o => o.id === state.activeOptionId) || state.scheduleOptions[0];
+  if (activeOpt && activeOpt.id !== state.activeOptionId) state.activeOptionId = activeOpt.id;
+
+  let coursesHtml = "";
+  if (!state.plannedIds.length) {
+    coursesHtml = `<div class="card">
+      <p style="margin:0 0 10px;font-size:13.5px;">Aún no tienes materias planeadas para el siguiente semestre.</p>
+      <button class="btn btn-primary" onclick="switchTab('map')">Ir al Mapa y tocar 🗓️ en materias</button>
+    </div>`;
+  } else {
+    coursesHtml = state.plannedIds.map(cid => {
+      const c = getCourse(cid);
+      const groups = state.candidateGroups[cid] || [];
+      return `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <strong style="font-size:14px;color:var(--purple-dark);">${c.name}</strong>
+              <div style="font-size:11.5px;color:var(--text-muted);">${c.credits} créditos • ${c.level}</div>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="togglePlanned('${cid}')">Quitar</button>
+          </div>
+
+          <div style="margin-top:10px;">
+            ${groups.length ? groups.map(g => {
+              const title = getGroupDisplayTitle(g);
+              const scheduleSummary = formatGroupSlotsSummary(g);
+              return `
+                <div style="display:flex;justify-content:space-between;align-items:center;background:var(--berry-soft);border:1px solid var(--berry-border);padding:8px 10px;border-radius:11px;margin-bottom:6px;font-size:12px;gap:8px;">
+                  <div style="min-width:0;">
+                    <div style="font-weight:800;color:#24121b;">
+                      ${title} ${g.room ? `<span style="font-weight:600;color:#7a5a6a;">· ${g.room}</span>` : ""}
+                    </div>
+                    <div style="color:#5c3a4b;margin-top:2px;">${scheduleSummary}</div>
+                    ${g.note ? `<div style="font-size:11px;color:var(--berry);font-weight:600;margin-top:2px;">📝 ${g.note}</div>` : ""}
+                  </div>
+                  <div class="row-flex" style="gap:4px;flex-shrink:0;">
+                    <button class="btn btn-outline btn-sm" style="padding:4px 8px;" title="Editar opción" onclick="openGroupModal('${cid}','${g.id}')">✏️</button>
+                    <button class="btn btn-red btn-sm" style="padding:4px 8px;" title="Eliminar" onclick="removeCandidateGroup('${cid}','${g.id}')">✕</button>
+                  </div>
+                </div>
+              `;
+            }).join("") : `<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Sin opciones de horario cargadas aún.</div>`}
+          </div>
+
+          <button class="btn btn-berry btn-sm" style="width:100%;margin-top:2px;" onclick="openGroupModal('${cid}')">
+            + Agregar opción de horario
+          </button>
+        </div>
+      `;
+    }).join("");
+  }
+
+  let comparatorHtml = "";
+  if (state.plannedIds.length && activeOpt) {
+    const { entries, conflicts } = getOptionConflicts(activeOpt);
+    comparatorHtml = `
+      <div class="card">
+        <div class="section-title">
+          <span>Comparador de Opciones de Horario</span>
+          <div class="row-flex">
+            <button class="btn btn-outline btn-sm" onclick="autoGenerateNonConflictingOptions()">⚡ Auto-combinar</button>
+            <button class="btn btn-primary btn-sm" onclick="addScheduleOption()">+ Nueva Opción</button>
+          </div>
+        </div>
+
+        <div class="filters">
+          ${state.scheduleOptions.map(o => `
+            <button class="chip ${o.id === activeOpt.id ? 'active' : ''}" onclick="state.activeOptionId='${o.id}'; saveState(); render();">
+              ${o.name}
+            </button>
+          `).join("")}
+        </div>
+
+        ${conflicts.length
+          ? `<div class="conflict-box">⚠️ Empalmes detectados en ${activeOpt.name}:<br>• ${conflicts.join("<br>• ")}</div>`
+          : `<div class="ok-box">✅ ${activeOpt.name} no tiene empalmes de horario</div>`
+        }
+
+        <div style="margin-bottom:10px;">
+          ${state.plannedIds.map(cid => {
+            const c = getCourse(cid);
+            const groups = state.candidateGroups[cid] || [];
+            const selGid = activeOpt.selections[cid] || "";
+            return `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                <span style="font-size:12.5px;font-weight:700;flex:1;">${c.name}</span>
+                <select style="flex:1;margin-bottom:0;" onchange="selectGroupForOption('${cid}', this.value)">
+                  <option value="">-- Elegir grupo --</option>
+                  ${groups.map(g => `<option value="${g.id}" ${g.id===selGid?'selected':''}>${getGroupDisplayTitle(g)} (${g.slots.map(s=>DAY_SHORT[s.day]+' '+s.start).join(', ')})</option>`).join("")}
+                </select>
+              </div>
+            `;
+          }).join("")}
+        </div>
+
+        <div class="sched-table-wrap">
+          <table class="sched">
+            <thead>
+              <tr>${DAYS.map(d => `<th>${d}</th>`).join("")}</tr>
+            </thead>
+            <tbody>
+              <tr>
+                ${DAYS.map(d => {
+                  const dayItems = entries
+                    .filter(e => e.slot.day === d)
+                    .sort((a, b) => timeToMin(a.slot.start) - timeToMin(b.slot.start));
+                  return `<td>${dayItems.length ? dayItems.map(it => `
+                    <div class="slot-pill">
+                      <strong>${it.slot.start}-${it.slot.end}</strong><br>
+                      ${it.course.name}<br>
+                      <span style="color:var(--text-muted);">${getGroupDisplayTitle(it.group)}</span>
+                    </div>
+                  `).join("") : `<span style="color:#aaa;font-size:11px;">Libre</span>`}</td>`;
+                }).join("")}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:11.5px;color:var(--text-muted);">Al confirmar, esta opción pasa a <strong>Semestre Actual</strong> y se borran las demás.</span>
+          <button class="btn btn-green" onclick="confirmFinalScheduleOption()">✓ Elegir este horario definitivo</button>
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="card">
+      <div class="section-title">
+        <span>Materias Planeadas (${state.plannedIds.length})</span>
+        <span style="font-size:13px;color:${planCreds > MAX_SEMESTER_CREDITS ? 'var(--red)' : 'var(--purple-dark)'};">
+          ${planCreds} / ${MAX_SEMESTER_CREDITS} créd.
+        </span>
+      </div>
+      ${planCreds > MAX_SEMESTER_CREDITS ? `<div class="conflict-box">⚠️ Excedes el máximo oficial de ${MAX_SEMESTER_CREDITS} créditos por semestre.</div>` : ""}
+      <div style="font-size:12px;color:var(--text-muted);">Agrega los docentes y grupos de cada materia planeada eligiendo <strong>Misma hora todos los días</strong> o <strong>Hora distinta por día</strong>, y arma combinaciones sin empalmes.</div>
+    </div>
+    ${coursesHtml}
+    ${comparatorHtml}
+  `;
+}
+
+// --- CURRENT SEMESTER & TASKS ---
+function addTask() {
+  const title = document.getElementById("newTaskTitle").value.trim();
+  const courseId = document.getElementById("newTaskCourse").value;
+  const dueDate = document.getElementById("newTaskDate").value;
+  if (!title) {
+    showToast("Escribe el título de la tarea");
+    return;
+  }
+  state.tasks.unshift({
+    id: "t-" + Date.now(),
+    courseId,
+    title,
+    dueDate,
+    done: false
+  });
+  saveState();
+  showToast("Tarea agregada");
+  render();
+}
+
+function toggleTask(id) {
+  const t = state.tasks.find(x => x.id === id);
+  if (t) t.done = !t.done;
+  saveState();
+  render();
+}
+
+function deleteTask(id) {
+  state.tasks = state.tasks.filter(x => x.id !== id);
+  saveState();
+  render();
+}
+
+function markCurrentCourseApproved(cid) {
+  toggleApproved(cid);
+}
+
+function renderCurrentTab() {
+  const currCreds = getCurrentCredits();
+  const allEntries = [];
+  state.currentSchedule.forEach(item => {
+    const c = getCourse(item.courseId);
+    if (!c) return;
+    (item.slots || []).forEach(sl => {
+      allEntries.push({ course: c, groupName: item.groupName, room: item.room, slot: sl });
+    });
+  });
+
+  return `
+    <div class="card">
+      <div class="section-title">
+        <span>Semestre Actual (${state.currentIds.length} materias)</span>
+        <span>${currCreds} créditos</span>
+      </div>
+      ${state.currentIds.length ? `
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">
+          ${state.currentIds.map(cid => {
+            const c = getCourse(cid);
+            const sch = state.currentSchedule.find(s => s.courseId === cid);
+            return `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:var(--surface-2);border-radius:10px;">
+                <div>
+                  <strong style="font-size:13px;">${c.name}</strong>
+                  <div style="font-size:11.5px;color:var(--text-muted);">
+                    ${sch ? `${sch.groupName} ${sch.room ? '• ' + sch.room : ''} • ${sch.slots.map(s=>DAY_SHORT[s.day]+' '+s.start+'-'+s.end).join(', ')}` : 'Cursando (sin horario fijo cargado)'}
+                  </div>
+                </div>
+                <div class="row-flex">
+                  <button class="btn btn-green btn-sm" onclick="markCurrentCourseApproved('${cid}')">✓ Aprobar</button>
+                  <button class="btn btn-outline btn-sm" onclick="toggleCurrent('${cid}')">✕</button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      ` : `<p style="font-size:13px;color:var(--text-muted);margin:0;">Aún no tienes materias cargadas en este semestre. Confirma un horario en el <strong>Planeador</strong> o marca una materia como <em>Cursando Actual</em> desde el Mapa.</p>`}
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span>Horario Semanal Definitivo</span></div>
+      <div class="sched-table-wrap">
+        <table class="sched">
+          <thead>
+            <tr>${DAYS.map(d => `<th>${d}</th>`).join("")}</tr>
+          </thead>
+          <tbody>
+            <tr>
+              ${DAYS.map(d => {
+                const dayItems = allEntries
+                  .filter(e => e.slot.day === d)
+                  .sort((a, b) => timeToMin(a.slot.start) - timeToMin(b.slot.start));
+                return `<td>${dayItems.length ? dayItems.map(it => `
+                  <div class="slot-pill">
+                    <strong>${it.slot.start}-${it.slot.end}</strong><br>
+                    ${it.course.name}<br>
+                    <span style="color:var(--text-muted);">${it.groupName} ${it.room ? '('+it.room+')' : ''}</span>
+                  </div>
+                `).join("") : `<span style="color:#aaa;font-size:11px;">Libre</span>`}</td>`;
+              }).join("")}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span>Tareas y Entregas de mis Clases</span></div>
+      <div class="row-flex">
+        <select id="newTaskCourse" style="flex:1;margin-bottom:6px;">
+          <option value="">General / Sin materia</option>
+          ${state.currentIds.map(cid => `<option value="${cid}">${getCourse(cid)?.name}</option>`).join("")}
+        </select>
+        <input type="date" id="newTaskDate" class="input-field" style="flex:1;margin-bottom:6px;">
+      </div>
+      <div class="row-flex">
+        <input type="text" id="newTaskTitle" class="input-field" style="flex:2;margin-bottom:6px;" placeholder="Ej. Ensayo de Psicopatología / Examen parcial">
+        <button class="btn btn-primary" style="margin-bottom:6px;" onclick="addTask()">+ Agregar</button>
+      </div>
+
+      <div style="margin-top:8px;">
+        ${state.tasks.length ? state.tasks.map(t => {
+          const c = getCourse(t.courseId);
+          return `
+            <div class="task-item ${t.done ? 'done' : ''}">
+              <div style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1;" onclick="toggleTask('${t.id}')">
+                <input type="checkbox" ${t.done ? 'checked' : ''} style="width:17px;height:17px;">
+                <div>
+                  <div style="font-size:13px;font-weight:700;">${t.title}</div>
+                  <div style="font-size:11px;color:var(--text-muted);">
+                    ${c ? c.name : 'General'} ${t.dueDate ? '• Entrega: ' + t.dueDate : ''}
+                  </div>
+                </div>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="deleteTask('${t.id}')">🗑️</button>
+            </div>
+          `;
+        }).join("") : `<div style="font-size:12.5px;color:var(--text-muted);">No hay tareas pendientes anotadas.</div>`}
+      </div>
+    </div>
+  `;
+}
+
+// --- PROGRESS & PROJECTION ---
+function renderProgressTab() {
+  const appCount = state.approvedIds.length;
+  const totalCount = COURSES.length;
+  const missingCourses = COURSES.filter(c => !state.approvedIds.includes(c.id));
+  const missingCount = missingCourses.length;
+
+  const appCreds = getApprovedCredits();
+  const currCreds = getCurrentCredits();
+  const planCreds = getPlannedCredits();
+
+  const pctNow = ((appCreds / TOTAL_CREDITS_PLAN) * 100).toFixed(1);
+  const projectedCredsNextSem = Math.min(TOTAL_CREDITS_PLAN, appCreds + currCreds + planCreds);
+  const pctNextSem = ((projectedCredsNextSem / TOTAL_CREDITS_PLAN) * 100).toFixed(1);
+
+  const optAppCreds = state.approvedIds.reduce((acc, id) => {
+    const c = getCourse(id);
+    return acc + (c && c.type === "Optativa" ? c.credits : 0);
+  }, 0);
+  const obligAppCreds = appCreds - optAppCreds;
+
+  return `
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-label">Materias Aprobadas</div>
+        <div class="stat-val">${appCount} / ${totalCount}</div>
+        <div class="stat-sub">${appCreds} de ${TOTAL_CREDITS_PLAN} créd.</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Materias Faltantes</div>
+        <div class="stat-val">${missingCount}</div>
+        <div class="stat-sub">${TOTAL_CREDITS_PLAN - appCreds} créd. restantes</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Avance Actual</div>
+        <div class="stat-val">${pctNow}%</div>
+        <div class="stat-sub">Cursando hoy: ${state.currentIds.length} mat. (${currCreds} cr.)</div>
+      </div>
+      <div class="stat-box" style="border-color:#2563eb;background:#f4f8ff;">
+        <div class="stat-label" style="color:#1d4ed8;">Proyección Siguiente Sem.</div>
+        <div class="stat-val" style="color:#1d4ed8;">${pctNextSem}%</div>
+        <div class="stat-sub">${projectedCredsNextSem} créd. (+${planCreds} planeados)</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span>Desglose de Créditos Oficiales</span></div>
+      <div style="font-size:13px;margin-bottom:6px;">
+        <strong>Obligatorios:</strong> ${obligAppCreds} / ${OBLIGATORY_CREDITS_PLAN} créd.
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:${Math.min(100, (obligAppCreds/OBLIGATORY_CREDITS_PLAN)*100)}%"></div></div>
+
+      <div style="font-size:13px;margin:10px 0 6px;">
+        <strong>Optativos:</strong> ${optAppCreds} / ${OPTATIVE_CREDITS_PLAN} créd.
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:${Math.min(100, (optAppCreds/OPTATIVE_CREDITS_PLAN)*100)}%"></div></div>
+
+      <div style="font-size:12.5px;color:var(--text-muted);margin-top:8px;">
+        Con tus <strong>${state.currentIds.length}</strong> materias actuales (${currCreds} créd.) y las <strong>${state.plannedIds.length}</strong> materias que elegiste planear (${planCreds} créd.), llegarías a <strong>${appCount + state.currentIds.length + state.plannedIds.length} materias aprobadas</strong> y un <strong>${pctNextSem}%</strong> de tu carrera.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span>Materias que te Faltan (${missingCount})</span></div>
+      <div class="courses-grid">
+        ${missingCourses.map(renderCourseCard).join("")}
+      </div>
+    </div>
+  `;
+}
+
+// --- BACKUP & CROSS-DEVICE SYNC ---
+function copyTransferCode() {
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+  navigator.clipboard?.writeText(code);
+  showToast("Código de respaldo copiado al portapapeles");
+}
+
+function importTransferCode() {
+  const raw = document.getElementById("importCodeBox").value.trim();
+  if (!raw) return;
+  try {
+    const clean = raw.includes("#data=") ? raw.split("#data=")[1] : raw;
+    const parsed = JSON.parse(decodeURIComponent(escape(atob(clean))));
+    if (!parsed || !Array.isArray(parsed.approvedIds)) throw new Error("Formato inválido");
+    state = { ...defaultState(), ...parsed };
+    saveState();
+    closeModal("backupModal");
+    showToast("Datos restaurados correctamente");
+    render();
+  } catch (e) {
+    showToast("El código o enlace no es válido");
+  }
+}
+
+function downloadJSONBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `respaldo-psicologia-uacj-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+function importJSONFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (!parsed || !Array.isArray(parsed.approvedIds)) throw new Error("Inválido");
+      state = { ...defaultState(), ...parsed };
+      saveState();
+      closeModal("backupModal");
+      showToast("Respaldo JSON cargado");
+      render();
+    } catch (e) {
+      showToast("Archivo JSON no válido");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function downloadStandaloneHTML() {
+  let docHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  docHtml = docHtml.replace("const EMBEDDED_STATE = null;", "const EMBEDDED_STATE = " + JSON.stringify(state) + ";");
+  const blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `mi-planificador-psicologia-uacj.html`;
+  a.click();
+  showToast("App HTML descargada con tus datos");
+}
+
+function downloadICS() {
+  const dayMap = { "Lunes": "MO", "Martes": "TU", "Miércoles": "WE", "Jueves": "TH", "Viernes": "FR", "Sábado": "SA" };
+  let lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Planificador Psicologia UACJ//ES"
+  ];
+  state.currentSchedule.forEach(item => {
+    const c = getCourse(item.courseId);
+    (item.slots || []).forEach((sl, idx) => {
+      const byday = dayMap[sl.day] || "MO";
+      const dtStart = "20260810T" + sl.start.replace(":", "") + "00";
+      const dtEnd = "20260810T" + sl.end.replace(":", "") + "00";
+      lines.push(
+        "BEGIN:VEVENT",
+        `UID:${item.courseId}-${idx}@uacj-psico`,
+        `SUMMARY:${c ? c.name : item.courseId} (${item.groupName})`,
+        `LOCATION:${item.room || "ICSA UACJ"}`,
+        `DTSTART:${dtStart}`,
+        `DTEND:${dtEnd}`,
+        `RRULE:FREQ=WEEKLY;BYDAY=${byday}`,
+        "END:VEVENT"
+      );
+    });
+  });
+  lines.push("END:VCALENDAR");
+  const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "horario-uacj-psicologia.ics";
+  a.click();
+  showToast("Calendario .ics descargado");
+}
+
+function openBackupModal() {
+  document.getElementById("backupModalBody").innerHTML = `
+    <div class="sheet-handle"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 style="margin:0;font-size:17px;color:var(--purple-dark);">💾 Respaldo y Pasar a otro Dispositivo</h2>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('backupModal')">✕</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--text-muted);margin:8px 0 12px;">
+      Tus cambios se guardan automáticamente en este navegador. Usa cualquiera de estas opciones para llevar tus materias, horarios y tareas a tu compu, tablet o celular:
+    </p>
+
+    <div class="card" style="background:var(--surface-2);box-shadow:none;">
+      <strong style="font-size:13px;">1. Descargar App HTML con tus datos listos</strong>
+      <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;">Descarga este archivo y mándatelo por WhatsApp o Drive; al abrirlo en otro equipo ya trae todo cargado.</p>
+      <button class="btn btn-primary btn-sm" onclick="downloadStandaloneHTML()">⬇️ Descargar App con mis datos (.html)</button>
+    </div>
+
+    <div class="card" style="background:var(--surface-2);box-shadow:none;">
+      <strong style="font-size:13px;">2. Exportar Horario a Google / Apple Calendar</strong>
+      <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;">Pasa tus clases actuales directamente al calendario de tu teléfono o compu.</p>
+      <button class="btn btn-blue btn-sm" onclick="downloadICS()">📅 Descargar Horario (.ics)</button>
+    </div>
+
+    <div class="card" style="background:var(--surface-2);box-shadow:none;">
+      <strong style="font-size:13px;">3. Archivo JSON o Código Rápido</strong>
+      <div class="row-flex" style="margin:8px 0;">
+        <button class="btn btn-outline btn-sm" onclick="downloadJSONBackup()">⬇️ Exportar .JSON</button>
+        <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+          ⬆️ Importar .JSON <input type="file" accept=".json" style="display:none;" onchange="importJSONFile(this)">
+        </label>
+        <button class="btn btn-outline btn-sm" onclick="copyTransferCode()">📋 Copiar Código</button>
+      </div>
+      <textarea id="importCodeBox" rows="2" class="input-field" style="font-size:11px;margin-bottom:6px;" placeholder="Pega aquí un código de respaldo de otro dispositivo..."></textarea>
+      <button class="btn btn-green btn-sm" onclick="importTransferCode()">Restaurar desde código</button>
+    </div>
+  `;
+  openModal("backupModal");
+}
+
+function render() {
+  const main = document.getElementById("appMain");
+  if (currentTab === "map") main.innerHTML = renderMapTab();
+  else if (currentTab === "planner") main.innerHTML = renderPlannerTab();
+  else if (currentTab === "current") main.innerHTML = renderCurrentTab();
+  else if (currentTab === "progress") main.innerHTML = renderProgressTab();
+}
+
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const installBtn = document.getElementById('installAppBtn');
+  if (installBtn) installBtn.style.display = 'inline-flex';
+});
+
+function triggerInstallApp() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then(() => {
+      deferredInstallPrompt = null;
+      const installBtn = document.getElementById('installAppBtn');
+      if (installBtn) installBtn.style.display = 'none';
+    });
+  } else {
+    showToast("Abre el menú del navegador (⋮) y toca 'Agregar a pantalla principal'");
+  }
+}
+
+render();
+</script>
+<script>
+(function registerPWA() {
+  try {
+    const manifestLink = document.createElement('link');
+    manifestLink.rel = 'manifest';
+    manifestLink.href = "data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%20%22Psicolog%C3%ADa%20UACJ%20%28ICSA%29%20%E2%80%94%20Planificador%22%2C%20%22short_name%22%3A%20%22Psico%20UACJ%22%2C%20%22description%22%3A%20%22Mapa%20curricular%2C%20planeador%20de%20horarios%20y%20avance%20de%20Psicolog%C3%ADa%20UACJ%20%28381%20cr%C3%A9ditos%29.%22%2C%20%22start_url%22%3A%20%22./%22%2C%20%22display%22%3A%20%22standalone%22%2C%20%22background_color%22%3A%20%22%23f5f3f7%22%2C%20%22theme_color%22%3A%20%22%234a1564%22%2C%20%22orientation%22%3A%20%22portrait-primary%22%2C%20%22icons%22%3A%20%5B%7B%22src%22%3A%20%22data%3Aimage/svg%2Bxml%3Butf8%2C%253Csvg%2520xmlns%253D%2522http%253A//www.w3.org/2000/svg%2522%2520viewBox%253D%25220%25200%2520512%2520512%2522%253E%250A%2520%2520%253Cdefs%253E%250A%2520%2520%2520%2520%253ClinearGradient%2520id%253D%2522g%2522%2520x1%253D%25220%2522%2520y1%253D%25220%2522%2520x2%253D%25221%2522%2520y2%253D%25221%2522%253E%250A%2520%2520%2520%2520%2520%2520%253Cstop%2520offset%253D%25220%2525%2522%2520stop-color%253D%2522%25234a1564%2522/%253E%250A%2520%2520%2520%2520%2520%2520%253Cstop%2520offset%253D%2522100%2525%2522%2520stop-color%253D%2522%25237e22ce%2522/%253E%250A%2520%2520%2520%2520%253C/linearGradient%253E%250A%2520%2520%253C/defs%253E%250A%2520%2520%253Crect%2520width%253D%2522512%2522%2520height%253D%2522512%2522%2520rx%253D%2522112%2522%2520fill%3D%22url%2528%2523g%2529%2522/%253E%250A%2520%2520%253Ccircle%2520cx%253D%2522256%2522%2520cy%253D%2522210%2522%2520r%253D%252292%2522%2520fill%253D%2522none%2522%2520stroke%253D%2522%2523ffffff%2522%2520stroke-width%253D%252224%2522/%253E%250A%2520%2520%253Cpath%2520d%253D%2522M256%2520302%2520V404%2520M206%2520354%2520H306%2522%2520stroke%253D%2522%2523e9d5ff%2522%2520stroke-width%253D%252224%2522%2520stroke-linecap%253D%2522round%2522/%253E%250A%2520%2520%253Ccircle%2520cx%253D%2522256%2522%2520cy%253D%2522210%2522%2520r%253D%252234%2522%2520fill%253D%2522%2523e9d5ff%2522/%253E%250A%253C/svg%253E%22%2C%20%22sizes%22%3A%20%22192x192%20512x512%22%2C%20%22type%22%3A%20%22image/svg%2Bxml%22%2C%20%22purpose%22%3A%20%22any%20maskable%22%7D%5D%7D";
+    document.head.appendChild(manifestLink);
+
+    const appleIcon = document.createElement('link');
+    appleIcon.rel = 'apple-touch-icon';
+    appleIcon.href = "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%234a1564%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%237e22ce%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%3C/defs%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22url%28%23g%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22256%22%20cy%3D%22210%22%20r%3D%2292%22%20fill%3D%22none%22%20stroke%253D%22%23ffffff%22%20stroke-width%3D%2224%22/%3E%0A%20%20%3Cpath%20d%3D%22M256%20302%20V404%20M206%20354%20H306%22%20stroke%3D%22%23e9d5ff%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Ccircle%20cx%3D%22256%22%20cy%3D%22210%22%20r%3D%2234%22%20fill%3D%22%23e9d5ff%22/%3E%0A%3C/svg%3E";
+    document.head.appendChild(appleIcon);
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      const swBlob = new Blob(["const CACHE_NAME = 'uacj-psico-pwa-v1';\nself.addEventListener('install', (event) => {\n  self.skipWaiting();\n});\nself.addEventListener('activate', (event) => {\n  event.waitUntil(self.clients.claim());\n});\nself.addEventListener('fetch', (event) => {\n  if (event.request.method !== 'GET') return;\n  event.respondWith(\n    caches.match(event.request).then((cached) => {\n      if (cached) return cached;\n      return fetch(event.request).then((resp) => {\n        const clone = resp.clone();\n        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});\n        return resp;\n      }).catch(() => cached);\n    })\n  );\n});"], { type: 'application/javascript' });
+      const swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+  } catch (e) {}
+})();
+</script>
+
+</body>
+</html>
