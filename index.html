@@ -7,24 +7,24 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Psico UACJ">
-<title>Mapa Curricular — Psicología UACJ (ICSA)</title>
+<meta name="apple-mobile-web-app-title" content="Psicología UACJ">
+<title>Mapa Curricular — Psicología UACJ</title>
 <style>
   :root {
-    --bg: #f6f4fa;
-    --bg-gradient: radial-gradient(circle at 12% 8%, rgba(168, 85, 247, 0.09), transparent 40%),
-                   radial-gradient(circle at 88% 15%, rgba(225, 29, 72, 0.07), transparent 42%),
-                   #f6f4fa;
-    --surface: rgba(255, 255, 255, 0.92);
+    --bg: #f6f3fa;
+    --bg-gradient: radial-gradient(circle at 12% 8%, rgba(107, 33, 168, 0.09), transparent 40%),
+                   radial-gradient(circle at 88% 15%, rgba(190, 24, 93, 0.07), transparent 42%),
+                   #f6f3fa;
+    --surface: rgba(255, 255, 255, 0.94);
     --surface-solid: #ffffff;
-    --surface-2: #f1ecf8;
+    --surface-2: #efe9f8;
     --primary: #6b21a8;
-    --primary-2: #be185d;
+    --primary-2: #9333ea;
     --primary-soft: #f3e8ff;
     --primary-border: #d8b4fe;
-    --text: #1c1427;
-    --text-muted: #5d516e;
-    --border: #e4d9f2;
+    --text: #1c1229;
+    --text-muted: #5d4e70;
+    --border: #dfd3ee;
     --green: #059669;
     --green-bg: #d1fae5;
     --blue: #2563eb;
@@ -34,23 +34,23 @@
     --red: #dc2626;
     --red-bg: #fee2e2;
     --radius: 16px;
-    --shadow: 0 8px 24px rgba(88, 28, 135, 0.07);
-    --shadow-hover: 0 12px 30px rgba(88, 28, 135, 0.14);
+    --shadow: 0 8px 24px rgba(107, 33, 168, 0.08);
+    --shadow-hover: 0 12px 30px rgba(107, 33, 168, 0.16);
   }
 
   body.dark-mode {
-    --bg: #0f0b16;
-    --bg-gradient: radial-gradient(circle at 15% 10%, rgba(147, 51, 234, 0.18), transparent 45%),
-                   radial-gradient(circle at 85% 20%, rgba(225, 29, 72, 0.12), transparent 45%),
-                   #0f0b16;
-    --surface: rgba(26, 20, 38, 0.94);
-    --surface-solid: #1a1426;
-    --surface-2: #251c36;
-    --primary-soft: rgba(147, 51, 234, 0.22);
+    --bg: #0f0a17;
+    --bg-gradient: radial-gradient(circle at 15% 10%, rgba(168, 85, 247, 0.16), transparent 45%),
+                   radial-gradient(circle at 85% 20%, rgba(236, 72, 153, 0.12), transparent 45%),
+                   #0f0a17;
+    --surface: rgba(25, 17, 38, 0.94);
+    --surface-solid: #191126;
+    --surface-2: #241936;
+    --primary-soft: rgba(168, 85, 247, 0.22);
     --primary-border: #581c87;
-    --text: #f4effc;
-    --text-muted: #a699ba;
-    --border: #312547;
+    --text: #f3ecfc;
+    --text-muted: #a998c0;
+    --border: #33244a;
     --green: #34d399;
     --green-bg: rgba(16, 185, 129, 0.18);
     --blue: #60a5fa;
@@ -61,6 +61,19 @@
     --red-bg: rgba(239, 68, 68, 0.18);
     --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     --shadow-hover: 0 12px 30px rgba(0, 0, 0, 0.5);
+  }
+
+  body.theme-teal {
+    --primary: #0f766e;
+    --primary-2: #0284c7;
+    --primary-soft: #ccfbf1;
+    --primary-border: #5eead4;
+  }
+  body.dark-mode.theme-teal {
+    --primary: #14b8a6;
+    --primary-2: #38bdf8;
+    --primary-soft: rgba(20, 184, 166, 0.22);
+    --primary-border: #115e59;
   }
 
   body.theme-ocean {
@@ -76,34 +89,17 @@
     --primary-border: #1e40af;
   }
 
-  body.theme-emerald {
-    --primary: #047857;
-    --primary-2: #0d9488;
-    --primary-soft: #d1fae5;
-    --primary-border: #6ee7b7;
-  }
-  body.dark-mode.theme-emerald {
-    --primary: #10b981;
-    --primary-2: #14b8a6;
-    --primary-soft: rgba(16, 185, 129, 0.22);
-    --primary-border: #065f46;
-  }
-
   body.theme-rose {
     --primary: #be123c;
     --primary-2: #e11d48;
     --primary-soft: #ffe4e6;
     --primary-border: #fda4af;
-    --bg-gradient: radial-gradient(circle at 12% 8%, rgba(244, 63, 94, 0.11), transparent 42%),
-                   radial-gradient(circle at 88% 15%, rgba(251, 113, 133, 0.09), transparent 44%),
-                   #fff5f7;
   }
   body.dark-mode.theme-rose {
     --primary: #f43f5e;
     --primary-2: #fb7185;
     --primary-soft: rgba(244, 63, 94, 0.22);
     --primary-border: #9f1239;
-    --bg-gradient: radial-gradient(circle at 15% 10%, rgba(244, 63, 94, 0.2), transparent 45%), #140a0e;
   }
 
   body.theme-pink {
@@ -111,16 +107,12 @@
     --primary-2: #f472b6;
     --primary-soft: #fce7f3;
     --primary-border: #f9a8d4;
-    --bg-gradient: radial-gradient(circle at 10% 10%, rgba(236, 72, 153, 0.13), transparent 42%),
-                   radial-gradient(circle at 90% 18%, rgba(244, 114, 182, 0.12), transparent 45%),
-                   #fdf2f8;
   }
   body.dark-mode.theme-pink {
     --primary: #ec4899;
     --primary-2: #f472b6;
     --primary-soft: rgba(236, 72, 153, 0.22);
     --primary-border: #9d174d;
-    --bg-gradient: radial-gradient(circle at 15% 10%, rgba(236, 72, 153, 0.22), transparent 45%), #150a12;
   }
 
   body.theme-orange {
@@ -128,85 +120,12 @@
     --primary-2: #f97316;
     --primary-soft: #ffedd5;
     --primary-border: #fdba74;
-    --bg-gradient: radial-gradient(circle at 10% 10%, rgba(249, 115, 22, 0.13), transparent 42%),
-                   radial-gradient(circle at 90% 18%, rgba(251, 146, 60, 0.11), transparent 45%),
-                   #fff7ed;
   }
   body.dark-mode.theme-orange {
     --primary: #f97316;
     --primary-2: #fb923c;
     --primary-soft: rgba(249, 115, 22, 0.22);
     --primary-border: #9a3412;
-    --bg-gradient: radial-gradient(circle at 15% 10%, rgba(249, 115, 22, 0.2), transparent 45%), #150d08;
-  }
-
-  body.theme-yellow {
-    --primary: #ca8a04;
-    --primary-2: #eab308;
-    --primary-soft: #fef9c3;
-    --primary-border: #fde047;
-    --bg-gradient: radial-gradient(circle at 10% 10%, rgba(234, 179, 8, 0.14), transparent 42%),
-                   radial-gradient(circle at 90% 18%, rgba(250, 204, 21, 0.12), transparent 45%),
-                   #fefce8;
-  }
-  body.dark-mode.theme-yellow {
-    --primary: #eab308;
-    --primary-2: #facc15;
-    --primary-soft: rgba(234, 179, 8, 0.22);
-    --primary-border: #854d0e;
-    --bg-gradient: radial-gradient(circle at 15% 10%, rgba(234, 179, 8, 0.18), transparent 45%), #141108;
-  }
-
-  body.theme-sunset {
-    --primary: #e11d48;
-    --primary-2: #f59e0b;
-    --primary-soft: #ffedd5;
-    --primary-border: #fda4af;
-    --bg-gradient: radial-gradient(circle at 10% 10%, rgba(225, 29, 72, 0.12), transparent 42%),
-                   radial-gradient(circle at 90% 18%, rgba(245, 158, 11, 0.14), transparent 45%),
-                   #fff8f5;
-  }
-  body.dark-mode.theme-sunset {
-    --primary: #fb7185;
-    --primary-2: #fbbf24;
-    --primary-soft: rgba(251, 113, 133, 0.22);
-    --primary-border: #9f1239;
-    --bg-gradient: radial-gradient(circle at 15% 10%, rgba(225, 29, 72, 0.2), transparent 45%),
-                   radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.16), transparent 45%), #140b0e;
-  }
-
-  body.theme-berry {
-    --primary: #9333ea;
-    --primary-2: #ec4899;
-    --primary-soft: #fae8ff;
-    --primary-border: #f0abfc;
-    --bg-gradient: radial-gradient(circle at 10% 10%, rgba(147, 51, 234, 0.12), transparent 42%),
-                   radial-gradient(circle at 90% 18%, rgba(236, 72, 153, 0.12), transparent 45%),
-                   #fdf4ff;
-  }
-  body.dark-mode.theme-berry {
-    --primary: #c084fc;
-    --primary-2: #f472b6;
-    --primary-soft: rgba(192, 132, 252, 0.22);
-    --primary-border: #6b21a8;
-    --bg-gradient: radial-gradient(circle at 15% 10%, rgba(192, 132, 252, 0.22), transparent 45%), #120a18;
-  }
-
-  body.theme-tropical {
-    --primary: #0284c7;
-    --primary-2: #10b981;
-    --primary-soft: #e0f2fe;
-    --primary-border: #7dd3fc;
-    --bg-gradient: radial-gradient(circle at 10% 10%, rgba(2, 132, 199, 0.12), transparent 42%),
-                   radial-gradient(circle at 90% 18%, rgba(16, 185, 129, 0.12), transparent 45%),
-                   #f0f9ff;
-  }
-  body.dark-mode.theme-tropical {
-    --primary: #38bdf8;
-    --primary-2: #34d399;
-    --primary-soft: rgba(56, 189, 248, 0.22);
-    --primary-border: #0369a1;
-    --bg-gradient: radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.2), transparent 45%), #091318;
   }
 
   body.theme-gold {
@@ -214,16 +133,12 @@
     --primary-2: #f59e0b;
     --primary-soft: #fef3c7;
     --primary-border: #fcd34d;
-    --bg-gradient: radial-gradient(circle at 10% 10%, rgba(217, 119, 6, 0.13), transparent 42%),
-                   radial-gradient(circle at 90% 18%, rgba(251, 191, 36, 0.12), transparent 45%),
-                   #fffbeb;
   }
   body.dark-mode.theme-gold {
     --primary: #f59e0b;
     --primary-2: #fbbf24;
     --primary-soft: rgba(245, 158, 11, 0.22);
     --primary-border: #92400e;
-    --bg-gradient: radial-gradient(circle at 15% 10%, rgba(245, 158, 11, 0.2), transparent 45%), #140f08;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -336,7 +251,7 @@
 
   .header-sub {
     font-size: 11px;
-    opacity: 0.9;
+    opacity: 0.92;
     margin-top: 1px;
     white-space: nowrap;
     overflow: hidden;
@@ -562,7 +477,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    box-shadow: 0 4px 12px rgba(88, 28, 135, 0.16);
+    box-shadow: 0 4px 12px rgba(107, 33, 168, 0.16);
   }
 
   .courses-grid {
@@ -653,6 +568,15 @@
     word-break: break-word;
   }
 
+  .course-code {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--primary);
+    opacity: 0.85;
+    margin-top: 2px;
+    letter-spacing: 0.2px;
+  }
+
   .quick-actions {
     display: flex;
     gap: 5px;
@@ -740,9 +664,9 @@
     background: var(--surface-solid);
     border-top: 1px solid var(--border);
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     z-index: 40;
-    padding: 6px 6px 9px;
+    padding: 6px 4px 9px;
     box-shadow: 0 -4px 16px rgba(0,0,0,0.07);
   }
   @media (min-width: 840px) {
@@ -752,7 +676,7 @@
     border: none;
     background: none;
     color: var(--text-muted);
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
     display: flex;
     flex-direction: column;
@@ -762,13 +686,38 @@
     padding: 5px 2px;
     border-radius: 11px;
     transition: all 0.15s ease;
+    position: relative;
+  }
+  .nav-pill-count {
+    position: absolute;
+    top: 2px;
+    right: 12%;
+    background: #ef4444;
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 800;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .d-nav-count {
+    background: #ef4444;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
   }
   .nav-btn.active {
     color: var(--primary);
     background: var(--primary-soft);
   }
 
-  /* Buttons - Fresh, tactile gradients & glows */
+  /* Buttons */
   .btn {
     border: none;
     border-radius: 13px;
@@ -825,7 +774,7 @@
   }
   .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 10px; }
 
-  /* Visual Progress Ring & Level Bars */
+  /* Visual Progress Ring & Hero Banner */
   .hero-banner {
     background: linear-gradient(135deg, var(--primary), var(--primary-2));
     color: #fff;
@@ -933,7 +882,7 @@
     margin-bottom: 10px;
   }
 
-  /* Day selector pills (from reference screenshot) */
+  /* Day selector pills */
   .days-pill-grid {
     display: grid;
     grid-template-columns: repeat(6, 1fr);
@@ -989,7 +938,7 @@
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(12, 8, 22, 0.58);
+    background: rgba(15, 10, 23, 0.58);
     backdrop-filter: blur(4px);
     display: none;
     align-items: flex-end;
@@ -1023,7 +972,7 @@
   .drawer-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(12, 8, 22, 0.55);
+    background: rgba(15, 10, 23, 0.55);
     backdrop-filter: blur(3px);
     display: none;
     z-index: 70;
@@ -1092,7 +1041,7 @@
     top: 74px;
     left: 50%;
     transform: translateX(-50%);
-    background: #181024;
+    background: #1b1129;
     color: #fff;
     padding: 9px 16px;
     border-radius: 999px;
@@ -1165,13 +1114,17 @@
       <div class="logo-box" title="Psicología UACJ">
         <svg width="26" height="26" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <linearGradient id="psiGradHdr" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#e11d48"/>
-              <stop offset="52%" stop-color="#86198f"/>
-              <stop offset="100%" stop-color="#3b0764"/>
+            <linearGradient id="psyGradHdr" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#6b21a8"/>
+              <stop offset="55%" stop-color="#9333ea"/>
+              <stop offset="100%" stop-color="#be185d"/>
             </linearGradient>
           </defs>
-          <path d="M44 14 H76 V20 C70 20 67 23 67 29 V68 C81 66 90 56 91 36 C91 26 88 21 82 19 V14 C96 15 104 24 103 40 C102 64 89 76 67 78 V95 C67 101 70 104 76 104 V110 H44 V104 C50 104 53 101 53 95 V78 C31 76 18 64 17 40 C16 24 24 15 38 14 V19 C32 21 29 26 29 36 C30 56 39 66 53 68 V29 C53 23 50 20 44 20 Z" fill="url(#psiGradHdr)"/>
+          <!-- Símbolo Psi (Ψ) estilizado -->
+          <circle cx="60" cy="60" r="46" fill="url(#psyGradHdr)" opacity="0.14"/>
+          <line x1="60" y1="20" x2="60" y2="100" stroke="url(#psyGradHdr)" stroke-width="9" stroke-linecap="round"/>
+          <path d="M32 34 C32 62 44 74 60 74 C76 74 88 62 88 34" fill="none" stroke="url(#psyGradHdr)" stroke-width="9" stroke-linecap="round"/>
+          <line x1="46" y1="100" x2="74" y2="100" stroke="url(#psyGradHdr)" stroke-width="8" stroke-linecap="round"/>
         </svg>
       </div>
 
@@ -1193,6 +1146,11 @@
       <button class="d-nav-btn" id="dnav-current" onclick="switchTab('current')">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
         Actual
+      </button>
+      <button class="d-nav-btn" id="dnav-tasks" onclick="switchTab('tasks')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Tareas
+        <span id="dnavTaskCount" class="d-nav-count" style="display:none;">0</span>
       </button>
       <button class="d-nav-btn" id="dnav-progress" onclick="switchTab('progress')">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
@@ -1229,6 +1187,11 @@
     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
     <span>Actual</span>
   </button>
+  <button class="nav-btn" id="nav-tasks" onclick="switchTab('tasks')">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    <span>Tareas</span>
+    <span id="navTaskCount" class="nav-pill-count" style="display:none;">0</span>
+  </button>
   <button class="nav-btn" id="nav-progress" onclick="switchTab('progress')">
     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
     <span>Progreso</span>
@@ -1242,7 +1205,10 @@
     <div style="display:flex;align-items:center;gap:9px;">
       <div class="logo-box" style="width:32px;height:32px;">
         <svg width="21" height="21" viewBox="0 0 120 120">
-          <path d="M44 14 H76 V20 C70 20 67 23 67 29 V68 C81 66 90 56 91 36 C91 26 88 21 82 19 V14 C96 15 104 24 103 40 C102 64 89 76 67 78 V95 C67 101 70 104 76 104 V110 H44 V104 C50 104 53 101 53 95 V78 C31 76 18 64 17 40 C16 24 24 15 38 14 V19 C32 21 29 26 29 36 C30 56 39 66 53 68 V29 C53 23 50 20 44 20 Z" fill="url(#psiGradHdr)"/>
+          <circle cx="60" cy="60" r="46" fill="url(#psyGradHdr)" opacity="0.14"/>
+          <line x1="60" y1="20" x2="60" y2="100" stroke="url(#psyGradHdr)" stroke-width="9" stroke-linecap="round"/>
+          <path d="M32 34 C32 62 44 74 60 74 C76 74 88 62 88 34" fill="none" stroke="url(#psyGradHdr)" stroke-width="9" stroke-linecap="round"/>
+          <line x1="46" y1="100" x2="74" y2="100" stroke="url(#psyGradHdr)" stroke-width="8" stroke-linecap="round"/>
         </svg>
       </div>
       <div>
@@ -1253,8 +1219,8 @@
     <button class="btn btn-outline btn-sm" onclick="closeDrawer()">✕</button>
   </div>
 
-  <button class="drawer-menu-item" id="dmenu-tasks" onclick="openDrawerSection('tasks')">
-    <span>Tareas y Recordatorios</span>
+  <button class="drawer-menu-item" id="dmenu-tasks" onclick="closeDrawer(); switchTab('tasks');">
+    <span>Ir a Página de Tareas</span>
     <span id="drawerMenuTaskCount" class="badge b-avail">0</span>
   </button>
   <button class="drawer-menu-item" id="dmenu-settings" onclick="openDrawerSection('settings')">
@@ -1288,75 +1254,80 @@ const OPTATIVE_CREDITS_PLAN = 48;
 const MAX_SEMESTER_CREDITS = 52;
 
 const COURSES = [
-  // PRINCIPIANTE - Col 1
-  { id: "psicologia-general", name: "Psicología General", credits: 8, type: "Obligatoria", level: "Principiante", col: 1, dark: true, prereqs: [] },
-  { id: "neuroanatomia", name: "Neuroanatomía", credits: 8, type: "Obligatoria", level: "Principiante", col: 1, dark: false, prereqs: [] },
-  { id: "teoria-conocimiento", name: "Introducción a la Teoría del Conocimiento", credits: 8, type: "Obligatoria", level: "Principiante", col: 1, dark: true, prereqs: [] },
-  { id: "bases-biologicas", name: "Bases Biológicas de la Conducta", credits: 8, type: "Obligatoria", level: "Principiante", col: 1, dark: false, prereqs: [] },
-  { id: "ingles-1", name: "Inglés Comunicativo I", credits: 5, type: "Obligatoria", level: "Principiante", col: 1, dark: true, prereqs: [] },
-  { id: "optativa-1", name: "Optativa I", credits: 8, type: "Optativa", level: "Principiante", col: 1, dark: false, prereqs: [] },
+  // ================= NIVEL PRINCIPIANTE =================
+  // Semestre 1
+  { id: "psicologia-general", code: "PSI-P101", name: "Psicología General", credits: 8, type: "Obligatoria", level: "Principiante", col: 1, dark: true, prereqs: [] },
+  { id: "neuroanatomia", code: "PSI-P102", name: "Neuroanatomía", credits: 8, type: "Obligatoria", level: "Principiante", col: 1, dark: false, prereqs: [] },
+  { id: "teoria-conocimiento", code: "PSI-P103", name: "Introducción a la Teoría del Conocimiento", credits: 8, type: "Obligatoria", level: "Principiante", col: 1, dark: true, prereqs: [] },
+  { id: "bases-biologicas", code: "PSI-P104", name: "Bases Biológicas de la Conducta", credits: 8, type: "Obligatoria", level: "Principiante", col: 1, dark: false, prereqs: [] },
+  { id: "ingles-1", code: "ING-101", name: "Inglés Comunicativo I", credits: 5, type: "Obligatoria", level: "Principiante", col: 1, dark: true, prereqs: [] },
 
-  // PRINCIPIANTE - Col 2
-  { id: "medicion-1", name: "Medición en Psicología I", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, dark: false, prereqs: [] },
-  { id: "sensopercepcion", name: "Sensopercepción", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, dark: true, prereqs: ["neuroanatomia"] },
-  { id: "cultura-sociedad", name: "Cultura y Sociedad Mexicana", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, dark: false, prereqs: [] },
-  { id: "motivacion-emocion", name: "Motivación y Emoción", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, dark: true, prereqs: [] },
-  { id: "ingles-2", name: "Inglés Comunicativo II", credits: 5, type: "Obligatoria", level: "Principiante", col: 2, dark: false, prereqs: ["ingles-1"] },
-  { id: "competencias-comunicativas", name: "Competencias Comunicativas con Enfoque de Género", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, dark: true, prereqs: [] },
+  // Semestre 2
+  { id: "medicion-1", code: "PSI-P201", name: "Medición en Psicología I", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, dark: false, prereqs: [] },
+  { id: "sensopercepcion", code: "PSI-P202", name: "Sensopercepción", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, dark: true, prereqs: ["neuroanatomia"] },
+  { id: "cultura-sociedad", code: "PSI-P203", name: "Cultura y Sociedad Mexicana", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, dark: false, prereqs: [] },
+  { id: "motivacion-emocion", code: "PSI-P204", name: "Motivación y Emoción", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, dark: true, prereqs: [] },
+  { id: "ingles-2", code: "ING-102", name: "Inglés Comunicativo II", credits: 5, type: "Obligatoria", level: "Principiante", col: 2, dark: false, prereqs: ["ingles-1"] },
+  { id: "competencias-comunicativas", code: "HUM-201", name: "Competencias Comunicativas con Enfoque de Género", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, dark: true, prereqs: [] },
 
-  // PRINCIPIANTE - Col 3
-  { id: "medicion-2", name: "Medición en Psicología II", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, dark: true, prereqs: ["medicion-1"] },
-  { id: "desarrollo-psicologico", name: "Desarrollo Psicológico", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, dark: false, prereqs: [] },
-  { id: "corrientes-contemporaneas", name: "Corrientes Contemporáneas de la Psicología", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, dark: true, prereqs: [] },
-  { id: "procesos-aprendizaje", name: "Procesos de Aprendizaje", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, dark: false, prereqs: ["psicologia-general", "bases-biologicas"] },
-  { id: "ingles-3", name: "Inglés Comunicativo III", credits: 5, type: "Obligatoria", level: "Principiante", col: 3, dark: true, prereqs: ["ingles-2"] },
-  { id: "pensamiento-lenguaje", name: "Pensamiento y Lenguaje", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, dark: false, prereqs: ["psicologia-general", "bases-biologicas"] },
+  // Semestre 3
+  { id: "medicion-2", code: "PSI-P301", name: "Medición en Psicología II", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, dark: true, prereqs: ["medicion-1"] },
+  { id: "desarrollo-psicologico", code: "PSI-P302", name: "Desarrollo Psicológico", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, dark: false, prereqs: [] },
+  { id: "corrientes-contemporaneas", code: "PSI-P303", name: "Corrientes Contemporáneas de la Psicología", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, dark: true, prereqs: [] },
+  { id: "procesos-aprendizaje", code: "PSI-P304", name: "Procesos de Aprendizaje", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, dark: false, prereqs: ["psicologia-general", "bases-biologicas"] },
+  { id: "ingles-3", code: "ING-103", name: "Inglés Comunicativo III", credits: 5, type: "Obligatoria", level: "Principiante", col: 3, dark: true, prereqs: ["ingles-2"] },
+  { id: "pensamiento-lenguaje", code: "PSI-P305", name: "Pensamiento y Lenguaje", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, dark: false, prereqs: ["psicologia-general", "bases-biologicas"] },
 
-  // INTERMEDIO - Col 1
-  { id: "medicion-3", name: "Medición en Psicología III", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, dark: true, prereqs: ["medicion-2"] },
-  { id: "etica", name: "Ética", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, dark: false, prereqs: [] },
-  { id: "psicologia-social", name: "Psicología Social", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, dark: true, prereqs: ["psicologia-general", "medicion-2"] },
-  { id: "competencias-desarrollo", name: "Competencias para el Desarrollo Humano Sustentable", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, dark: false, prereqs: ["competencias-comunicativas"] },
-  { id: "pensamiento-critico", name: "Pensamiento Crítico y Creativo", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, dark: true, prereqs: ["procesos-aprendizaje", "pensamiento-lenguaje"] },
-  { id: "optativa-2", name: "Optativa II", credits: 8, type: "Optativa", level: "Intermedio", col: 1, dark: false, prereqs: [] },
+  // ================= NIVEL INTERMEDIO =================
+  // Semestre 4
+  { id: "medicion-3", code: "PSI-I401", name: "Medición en Psicología III", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, dark: true, prereqs: ["medicion-2"] },
+  { id: "etica", code: "PSI-I402", name: "Ética", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, dark: false, prereqs: [] },
+  { id: "psicologia-social", code: "PSI-I403", name: "Psicología Social", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, dark: true, prereqs: ["psicologia-general", "medicion-2"] },
+  { id: "competencias-desarrollo", code: "HUM-401", name: "Competencias para el Desarrollo Humano Sustentable", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, dark: false, prereqs: ["competencias-comunicativas"] },
+  { id: "pensamiento-critico", code: "PSI-I404", name: "Pensamiento Crítico y Creativo", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, dark: true, prereqs: ["procesos-aprendizaje", "pensamiento-lenguaje"] },
 
-  // INTERMEDIO - Col 2
-  { id: "psicometria", name: "Psicometría", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, dark: false, prereqs: ["medicion-3", "etica"] },
-  { id: "psicopatologia", name: "Psicopatología", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, dark: true, prereqs: ["procesos-aprendizaje", "motivacion-emocion", "pensamiento-lenguaje"] },
-  { id: "entrevista-psicologica", name: "Entrevista Psicológica", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, dark: false, prereqs: ["medicion-3"] },
-  { id: "psicologia-experimental", name: "Psicología Experimental", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, dark: true, prereqs: ["procesos-aprendizaje", "medicion-3"] },
-  { id: "metodologia-cs", name: "Metodología de las Ciencias Sociales", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, dark: false, prereqs: [] },
-  { id: "optativa-3", name: "Optativa III", credits: 8, type: "Optativa", level: "Intermedio", col: 2, dark: true, prereqs: [] },
+  // Semestre 5
+  { id: "psicometria", code: "PSI-I501", name: "Psicometría", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, dark: false, prereqs: ["medicion-3", "etica"] },
+  { id: "psicopatologia", code: "PSI-I502", name: "Psicopatología", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, dark: true, prereqs: ["procesos-aprendizaje", "motivacion-emocion", "pensamiento-lenguaje"] },
+  { id: "entrevista-psicologica", code: "PSI-I503", name: "Entrevista Psicológica", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, dark: false, prereqs: ["medicion-3"] },
+  { id: "psicologia-experimental", code: "PSI-I504", name: "Psicología Experimental", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, dark: true, prereqs: ["procesos-aprendizaje", "medicion-3"] },
+  { id: "metodologia-ciencias-sociales", code: "PSI-I505", name: "Metodología de las Ciencias Sociales", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, dark: false, prereqs: [] },
 
-  // INTERMEDIO - Col 3
-  { id: "psicologia-clinica", name: "Psicología Clínica", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, dark: true, prereqs: ["psicopatologia", "psicometria", "entrevista-psicologica"] },
-  { id: "psicologia-educativa", name: "Psicología Educativa", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, dark: false, prereqs: ["desarrollo-psicologico", "procesos-aprendizaje", "psicometria"] },
-  { id: "psicologia-organizacional", name: "Psicología Organizacional", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, dark: true, prereqs: ["psicologia-social", "entrevista-psicologica"] },
-  { id: "psicologia-transcultural", name: "Psicología Transcultural", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, dark: false, prereqs: ["cultura-sociedad", "psicologia-social"] },
-  { id: "topicos-1", name: "Tópicos en Psicología I", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, dark: true, prereqs: [], minCredits: 200, note: "Mín. 200 Créditos" },
-  { id: "servicio-social", name: "Servicio Social", credits: 6, type: "Obligatoria", level: "Intermedio", col: 3, dark: false, prereqs: [], minCredits: 135, note: "A partir de nivel intermedio (≥135 créd.)" },
+  // Semestre 6
+  { id: "psicologia-clinica", code: "PSI-I601", name: "Psicología Clínica", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, dark: true, prereqs: ["psicopatologia", "psicometria", "entrevista-psicologica"] },
+  { id: "psicologia-educativa", code: "PSI-I602", name: "Psicología Educativa", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, dark: false, prereqs: ["desarrollo-psicologico", "procesos-aprendizaje", "psicometria"] },
+  { id: "psicologia-organizacional", code: "PSI-I603", name: "Psicología Organizacional", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, dark: true, prereqs: ["psicologia-social", "entrevista-psicologica"] },
+  { id: "psicologia-transcultural", code: "PSI-I604", name: "Psicología Transcultural", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, dark: false, prereqs: ["cultura-sociedad", "psicologia-social"] },
+  { id: "topicos-psicologia-1", code: "PSI-I605", name: "Tópicos en Psicología I", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, dark: true, prereqs: [], minCredits: 200, note: "Mínimo 200 créditos" },
+  { id: "servicio-social", code: "PSI-I606", name: "Servicio Social", credits: 6, type: "Obligatoria", level: "Intermedio", col: 3, dark: false, prereqs: [], minLevel: "Intermedio", note: "A partir de nivel intermedio" },
 
-  // AVANZADO - Col 1
-  { id: "practicas-1", name: "Prácticas I", credits: 6, type: "Obligatoria", level: "Avanzado", col: 1, dark: true, prereqs: ["psicologia-clinica", "psicologia-educativa", "psicologia-organizacional"] },
-  { id: "topicos-2", name: "Tópicos en Psicología II", credits: 8, type: "Obligatoria", level: "Avanzado", col: 1, dark: false, prereqs: ["topicos-1"] },
-  { id: "psicoterapia", name: "Psicoterapia", credits: 8, type: "Obligatoria", level: "Avanzado", col: 1, dark: true, prereqs: ["psicologia-clinica", "psicologia-experimental", "entrevista-psicologica", "psicologia-educativa", "psicologia-organizacional"] },
-  { id: "competencias-ciudadania", name: "Competencias para el Ejercicio de la Ciudadanía", credits: 8, type: "Obligatoria", level: "Avanzado", col: 1, dark: false, prereqs: ["competencias-desarrollo"] },
+  // ================= NIVEL AVANZADO =================
+  // Semestre 7
+  { id: "practicas-1", code: "PSI-A701", name: "Prácticas I", credits: 6, type: "Obligatoria", level: "Avanzado", col: 1, dark: true, prereqs: ["psicologia-clinica", "psicologia-educativa", "psicologia-organizacional"] },
+  { id: "topicos-psicologia-2", code: "PSI-A702", name: "Tópicos en Psicología II", credits: 8, type: "Obligatoria", level: "Avanzado", col: 1, dark: false, prereqs: ["topicos-psicologia-1"] },
+  { id: "psicoterapia", code: "PSI-A703", name: "Psicoterapia", credits: 8, type: "Obligatoria", level: "Avanzado", col: 1, dark: true, prereqs: ["psicologia-clinica", "psicologia-experimental", "entrevista-psicologica", "psicologia-educativa", "psicologia-organizacional"] },
+  { id: "competencias-ciudadania", code: "HUM-701", name: "Competencias para el Ejercicio de la Ciudadanía", credits: 8, type: "Obligatoria", level: "Avanzado", col: 1, dark: false, prereqs: ["competencias-desarrollo"] },
 
-  // AVANZADO - Col 2
-  { id: "practicas-2", name: "Prácticas II", credits: 6, type: "Obligatoria", level: "Avanzado", col: 2, dark: false, prereqs: ["practicas-1"] },
-  { id: "modificacion-conducta", name: "Modificación de Conducta", credits: 8, type: "Obligatoria", level: "Avanzado", col: 2, dark: true, prereqs: ["psicologia-clinica"] },
-  { id: "seminario-investigacion-1", name: "Seminario de Investigación I", credits: 10, type: "Obligatoria", level: "Avanzado", col: 2, dark: false, prereqs: ["teoria-conocimiento", "medicion-3", "psicologia-educativa", "metodologia-cs", "competencias-comunicativas", "psicologia-experimental", "psicometria"] },
-  { id: "optativa-4", name: "Optativa IV", credits: 8, type: "Optativa", level: "Avanzado", col: 2, dark: true, prereqs: [] },
+  // Semestre 8
+  { id: "practicas-2", code: "PSI-A801", name: "Prácticas II", credits: 6, type: "Obligatoria", level: "Avanzado", col: 2, dark: false, prereqs: ["practicas-1"] },
+  { id: "modificacion-conducta", code: "PSI-A802", name: "Modificación de Conducta", credits: 8, type: "Obligatoria", level: "Avanzado", col: 2, dark: true, prereqs: ["psicologia-clinica"] },
+  { id: "seminario-investigacion-1", code: "PSI-A803", name: "Seminario de Investigación I", credits: 10, type: "Obligatoria", level: "Avanzado", col: 2, dark: false, prereqs: ["teoria-conocimiento", "medicion-3", "psicologia-educativa", "metodologia-ciencias-sociales", "competencias-comunicativas", "psicologia-experimental", "psicometria"] },
 
-  // AVANZADO - Col 3
-  { id: "practicas-3", name: "Prácticas III", credits: 6, type: "Obligatoria", level: "Avanzado", col: 3, dark: true, prereqs: ["practicas-2"] },
-  { id: "intervencion-comunitaria", name: "Intervención Comunitaria", credits: 8, type: "Obligatoria", level: "Avanzado", col: 3, dark: false, prereqs: ["psicologia-social", "psicologia-experimental", "modificacion-conducta"] },
-  { id: "seminario-investigacion-2", name: "Seminario de Investigación II", credits: 10, type: "Obligatoria", level: "Avanzado", col: 3, dark: true, prereqs: ["seminario-investigacion-1"] },
-  { id: "optativa-5", name: "Optativa V", credits: 8, type: "Optativa", level: "Avanzado", col: 3, dark: false, prereqs: [] },
-  { id: "optativa-6", name: "Optativa VI", credits: 8, type: "Optativa", level: "Avanzado", col: 3, dark: true, prereqs: [], note: "Bloque optativo (8 créd.)" }
+  // Semestre 9
+  { id: "practicas-3", code: "PSI-A901", name: "Prácticas III", credits: 6, type: "Obligatoria", level: "Avanzado", col: 3, dark: true, prereqs: ["practicas-2"] },
+  { id: "intervencion-comunitaria", code: "PSI-A902", name: "Intervención Comunitaria", credits: 8, type: "Obligatoria", level: "Avanzado", col: 3, dark: false, prereqs: ["psicologia-social", "psicologia-experimental", "modificacion-conducta"] },
+  { id: "seminario-investigacion-2", code: "PSI-A903", name: "Seminario de Investigación II", credits: 10, type: "Obligatoria", level: "Avanzado", col: 3, dark: true, prereqs: ["seminario-investigacion-1"] },
+
+  // ================= ESPACIOS OPTATIVOS (48 CRÉDITOS = 6 x 8 CRÉD.) =================
+  { id: "optativa-1", code: "OPT-01", name: "Optativa I (Nivel Principiante)", credits: 8, type: "Optativa", level: "Optativas", col: 1, dark: false, prereqs: [], note: "Bloque optativo 1 de 6 (48 créd. totales)" },
+  { id: "optativa-2", code: "OPT-02", name: "Optativa II (Nivel Intermedio)", credits: 8, type: "Optativa", level: "Optativas", col: 1, dark: true, prereqs: [], note: "Bloque optativo 2 de 6 (48 créd. totales)" },
+  { id: "optativa-3", code: "OPT-03", name: "Optativa III (Nivel Intermedio)", credits: 8, type: "Optativa", level: "Optativas", col: 2, dark: false, prereqs: [], note: "Bloque optativo 3 de 6 (48 créd. totales)" },
+  { id: "optativa-4", code: "OPT-04", name: "Optativa IV (Nivel Avanzado)", credits: 8, type: "Optativa", level: "Optativas", col: 2, dark: true, prereqs: [], note: "Bloque optativo 4 de 6 (48 créd. totales)" },
+  { id: "optativa-5", code: "OPT-05", name: "Optativa V (Nivel Avanzado)", credits: 8, type: "Optativa", level: "Optativas", col: 3, dark: false, prereqs: [], note: "Bloque optativo 5 de 6 (48 créd. totales)" },
+  { id: "optativa-6", code: "OPT-06", name: "Optativa VI (Complementaria)", credits: 8, type: "Optativa", level: "Optativas", col: 3, dark: true, prereqs: [], note: "Bloque optativo 6 de 6 (48 créd. totales)" }
 ];
 
-const STORAGE_KEY = "uacj_psicologia_planner_v2";
+const STORAGE_KEY = "uacj_psicologia_planner_v1";
 const EMBEDDED_STATE = null;
 const DAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 const DAYS_SHORT = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
@@ -1384,9 +1355,10 @@ let state = loadInitialState();
 let currentTab = "map";
 let mapFilter = "all";
 let mapSearch = "";
-let drawerSection = "tasks";
-let editingGroupKey = null;
-let groupFormDrafts = {}; // { [courseId]: { days: ['Lunes','Miércoles'], sameMode: true, start: '16:00', end: '18:00', perDay: {} } }
+let taskFilter = "pending";
+let taskCourseFilter = "all";
+let drawerSection = "settings";
+let groupFormDrafts = {};
 
 function loadInitialState() {
   try {
@@ -1431,7 +1403,7 @@ function saveState() {
 
 function saveToIndexedDB(data) {
   try {
-    const req = indexedDB.open("UACJPsicoDB", 1);
+    const req = indexedDB.open("UACJPsicologiaDB", 1);
     req.onupgradeneeded = () => {
       if (!req.result.objectStoreNames.contains("kv")) req.result.createObjectStore("kv");
     };
@@ -1453,18 +1425,13 @@ function saveToIndexedDB(data) {
 function applyAppearance() {
   const s = state.settings || {};
   document.body.classList.toggle("dark-mode", !!s.darkMode);
-  document.body.classList.remove(
-    "theme-ocean", "theme-emerald", "theme-rose",
-    "theme-pink", "theme-orange", "theme-yellow",
-    "theme-sunset", "theme-berry", "theme-tropical", "theme-gold"
-  );
+  document.body.classList.remove("theme-teal", "theme-ocean", "theme-rose", "theme-pink", "theme-orange", "theme-gold");
   if (s.theme && s.theme !== "default") {
     document.body.classList.add("theme-" + s.theme);
   }
   const themeColors = {
-    default: "#6b21a8", ocean: "#1d4ed8", emerald: "#047857", rose: "#be123c",
-    pink: "#db2777", orange: "#ea580c", yellow: "#ca8a04",
-    sunset: "#e11d48", berry: "#9333ea", tropical: "#0284c7", gold: "#d97706"
+    default: "#6b21a8", teal: "#0f766e", ocean: "#1d4ed8",
+    rose: "#be123c", pink: "#db2777", orange: "#ea580c", gold: "#d97706"
   };
   const meta = document.getElementById("metaThemeColor");
   if (meta) meta.setAttribute("content", themeColors[s.theme] || "#6b21a8");
@@ -1492,9 +1459,17 @@ function getPlannedCredits() {
   return state.plannedIds.reduce((acc, id) => acc + (getCourse(id)?.credits || 0), 0);
 }
 
+function hasReachedIntermediate() {
+  const appSet = new Set(state.approvedIds);
+  const prinCourses = COURSES.filter(c => c.level === "Principiante");
+  const prinApprovedCount = prinCourses.filter(c => appSet.has(c.id)).length;
+  return getApprovedCredits() >= 110 || prinApprovedCount >= 12;
+}
+
 function isCourseUnlocked(course) {
   const appSet = new Set(state.approvedIds);
   if (course.minCredits && getApprovedCredits() < course.minCredits) return false;
+  if (course.minLevel === "Intermedio" && !hasReachedIntermediate()) return false;
   return course.prereqs.every(pid => appSet.has(pid));
 }
 
@@ -1503,6 +1478,9 @@ function getMissingPrereqs(course) {
   const missing = course.prereqs.filter(pid => !appSet.has(pid)).map(pid => getCourse(pid)?.name || pid);
   if (course.minCredits && getApprovedCredits() < course.minCredits) {
     missing.push(`Mínimo ${course.minCredits} créditos (tienes ${getApprovedCredits()})`);
+  }
+  if (course.minLevel === "Intermedio" && !hasReachedIntermediate()) {
+    missing.push("Haber alcanzado nivel Intermedio (≥ 110 créditos)");
   }
   return missing;
 }
@@ -1595,8 +1573,8 @@ function showCardTooltip(e, id) {
   const missing = getMissingPrereqs(c);
 
   tip.innerHTML = `
-    <div style="font-weight:800;color:var(--primary);font-size:13px;margin-bottom:3px;">${c.name}</div>
-    <div style="color:var(--text-muted);margin-bottom:6px;">${c.level} • ${c.type} • <strong>${c.credits} créditos</strong></div>
+    <div style="font-weight:800;color:var(--primary);font-size:13px;margin-bottom:2px;">${c.name}</div>
+    <div style="font-size:10.5px;font-weight:700;color:var(--text-muted);margin-bottom:5px;">Clave: ${c.code} • ${c.level} • ${c.type} • <strong>${c.credits} cr.</strong></div>
     <div style="margin-bottom:5px;">
       <strong>Estado:</strong> ${isApp ? "Aprobada" : (unlocked ? "Disponible para cursar" : "Bloqueada (" + missing.join(", ") + ")")}
     </div>
@@ -1639,13 +1617,14 @@ function openCourseDetail(id) {
   let html = `
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
       <div>
-        <span class="badge b-avail">${c.level} • ${c.type} • ${c.credits} créditos</span>
+        <span class="badge b-avail">${c.code} • ${c.level} • ${c.type} • ${c.credits} créditos</span>
         <h2 style="margin:6px 0 4px;font-size:18px;color:var(--primary);">${c.name}</h2>
       </div>
       <button class="btn btn-outline btn-sm" onclick="closeModal('detailModal')">✕</button>
     </div>
     <p style="font-size:13px;color:var(--text-muted);margin:6px 0 12px;">
       <strong>Requisitos:</strong> ${c.prereqs.length ? c.prereqs.map(p => getCourse(p)?.name || p).join(", ") : (c.note || "Ninguno (entrada libre)")}
+      ${c.prereqs.length && c.note ? `<br><span style="font-size:12px;">(${c.note})</span>` : ""}
     </p>
   `;
 
@@ -1675,9 +1654,9 @@ function openCourseDetail(id) {
   </div>
 
   <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
-    <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;color:var(--primary);">Tareas de esta materia (${courseTasks.length})</div>
+    <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;color:var(--primary);">Tareas y prácticas de esta materia (${courseTasks.length})</div>
     <div class="row-flex">
-      <input type="text" id="modalQuickTaskTitle" class="input-field" style="flex:2;margin-bottom:4px;" placeholder="Nueva tarea o entrega...">
+      <input type="text" id="modalQuickTaskTitle" class="input-field" style="flex:2;margin-bottom:4px;" placeholder="Ej. Reporte de observación, entrevista, ensayo...">
       <input type="datetime-local" id="modalQuickTaskDue" class="input-field" style="flex:1.4;margin-bottom:4px;">
       <button class="btn btn-primary btn-sm" style="margin-bottom:4px;" onclick="addQuickTaskForCourse('${id}')">+ Añadir</button>
     </div>
@@ -1714,7 +1693,7 @@ function renderCourseCard(c) {
   else if (!unlocked) cls += " locked";
 
   const prereqText = c.prereqs.length
-    ? "Req: " + c.prereqs.map(p => getCourse(p)?.name || p).join(" / ")
+    ? "Req: " + c.prereqs.map(p => getCourse(p)?.name || p).join(" / ") + (c.minCredits ? ` (+${c.minCredits} cr.)` : "")
     : (c.note || "Sin seriación");
 
   let statusBadge = "";
@@ -1733,7 +1712,10 @@ function renderCourseCard(c) {
       <div class="cred-strip">${c.credits} Créd</div>
       <div class="course-body">
         <div class="course-top">
-          <div class="course-name">${c.name}</div>
+          <div style="min-width:0;">
+            <div class="course-name">${c.name}</div>
+            <div class="course-code">${c.code}</div>
+          </div>
           <div class="quick-actions">
             <button class="q-btn ${isPlan ? "active-plan" : ""}" title="Planear siguiente semestre" onclick="togglePlanned('${c.id}', event)">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -1767,23 +1749,25 @@ function renderMapTab() {
     if (mapFilter === "missing" && isApp) return false;
     if (mapFilter === "planned" && !isPlan) return false;
     if (mapFilter === "approved" && !isApp) return false;
+    if (mapFilter === "optativas" && c.type !== "Optativa") return false;
     if (mapSearch.trim()) {
       const q = mapSearch.toLowerCase();
-      if (!c.name.toLowerCase().includes(q)) return false;
+      if (!c.name.toLowerCase().includes(q) && !c.code.toLowerCase().includes(q)) return false;
     }
     return true;
   });
 
-  const levels = ["Principiante", "Intermedio", "Avanzado"];
+  const levels = ["Principiante", "Intermedio", "Avanzado", "Optativas"];
   let levelsHtml = "";
   levels.forEach(lvl => {
     const list = filtered.filter(c => c.level === lvl);
     if (!list.length) return;
     const lvlApp = COURSES.filter(c => c.level === lvl && state.approvedIds.includes(c.id)).length;
     const lvlTot = COURSES.filter(c => c.level === lvl).length;
+    const titleText = lvl === "Optativas" ? "Bloques Optativos (48 créd. requeridos)" : `Nivel ${lvl}`;
     levelsHtml += `
       <div class="level-banner">
-        <span>Nivel ${lvl}</span>
+        <span>${titleText}</span>
         <span style="font-size:12px;font-weight:700;">${lvlApp}/${lvlTot} aprobadas</span>
       </div>
       <div class="courses-grid">
@@ -1811,15 +1795,15 @@ function renderMapTab() {
         <div style="min-width:0;">
           <div style="font-size:15.5px;font-weight:800;">${appCreds} / ${TOTAL_CREDITS_PLAN} créditos aprobados</div>
           <div style="font-size:12px;opacity:0.92;margin-top:2px;">
-            ${state.approvedIds.length} de ${COURSES.length} materias • Planeadas: <strong>${planCreds}/${MAX_SEMESTER_CREDITS} cr.</strong>
+            ${state.approvedIds.length} materias aprobadas • Planeadas: <strong>${planCreds}/${MAX_SEMESTER_CREDITS} cr.</strong>
           </div>
           <div style="font-size:11px;opacity:0.85;margin-top:4px;">
-            Toca una materia para ver requisitos, destrabes y sus tareas.
+            Busca por nombre o clave (ej. Psicometría, PSI-I501) o toca una materia para ver seriación.
           </div>
         </div>
       </div>
       <div style="display:flex;gap:7px;flex-wrap:wrap;">
-        <button class="btn btn-sm" style="background:rgba(255,255,255,0.22);color:#fff;border:1px solid rgba(255,255,255,0.35);box-shadow:none;" onclick="openDrawer('tasks')">
+        <button class="btn btn-sm" style="background:rgba(255,255,255,0.22);color:#fff;border:1px solid rgba(255,255,255,0.35);box-shadow:none;" onclick="switchTab('tasks')">
           Tareas (${pendingTasks.length})
         </button>
         <button class="btn btn-sm" style="background:#fff;color:var(--primary);box-shadow:0 3px 10px rgba(0,0,0,0.14);" onclick="openDrawer('settings')">
@@ -1828,7 +1812,7 @@ function renderMapTab() {
       </div>
     </div>
 
-    <input class="search-input" type="search" placeholder="Buscar materia por nombre..." value="${mapSearch}" oninput="mapSearch=this.value; render();">
+    <input class="search-input" type="search" placeholder="Buscar materia por nombre o clave (ej. Psicología Clínica, Prácticas)..." value="${mapSearch}" oninput="mapSearch=this.value; render();">
 
     <div class="filters">
       <button class="chip ${mapFilter==='all'?'active':''}" onclick="mapFilter='all'; render()">Todas (${COURSES.length})</button>
@@ -1836,13 +1820,14 @@ function renderMapTab() {
       <button class="chip ${mapFilter==='missing'?'active':''}" onclick="mapFilter='missing'; render()">Faltantes (${COURSES.length - state.approvedIds.length})</button>
       <button class="chip ${mapFilter==='planned'?'active':''}" onclick="mapFilter='planned'; render()">Planeadas (${state.plannedIds.length})</button>
       <button class="chip ${mapFilter==='approved'?'active':''}" onclick="mapFilter='approved'; render()">Aprobadas (${state.approvedIds.length})</button>
+      <button class="chip ${mapFilter==='optativas'?'active':''}" onclick="mapFilter='optativas'; render()">Optativas (6)</button>
     </div>
 
     ${levelsHtml || `<div class="card">No hay materias que coincidan con el filtro.</div>`}
   `;
 }
 
-// --- PLANNER & SCHEDULE OPTIONS (WITH SAME / DIFFERENT DAY HOURS) ---
+// --- PLANNER & SCHEDULE OPTIONS ---
 function timeToMin(t) {
   const [h, m] = t.split(":").map(Number);
   return h * 60 + m;
@@ -1890,8 +1875,8 @@ function getDraft(cid) {
       teacher: "",
       days: ["Lunes", "Miércoles"],
       sameMode: true,
-      start: "16:00",
-      end: "18:00",
+      start: "08:00",
+      end: "10:00",
       perDay: {},
       room: "",
       groupName: "",
@@ -1908,8 +1893,8 @@ function openNewGroupForm(cid) {
     teacher: "",
     days: ["Lunes", "Miércoles"],
     sameMode: true,
-    start: "16:00",
-    end: "18:00",
+    start: "08:00",
+    end: "10:00",
     perDay: {},
     room: "",
     groupName: "",
@@ -1922,7 +1907,7 @@ function openEditGroupForm(cid, gid) {
   const grp = (state.candidateGroups[cid] || []).find(g => g.id === gid);
   if (!grp) return;
   const days = grp.slots.map(s => s.day);
-  const first = grp.slots[0] || { start: "16:00", end: "18:00" };
+  const first = grp.slots[0] || { start: "08:00", end: "10:00" };
   const isSame = grp.sameScheduleMode !== undefined
     ? grp.sameScheduleMode
     : grp.slots.every(s => s.start === first.start && s.end === first.end);
@@ -2196,14 +2181,14 @@ function renderPlannerTab() {
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <div>
               <div style="font-size:14px;font-weight:800;color:var(--primary);">${d.editGroupId ? 'Editar opción de horario' : 'Nueva opción de horario'}</div>
-              <div style="font-size:11.5px;color:var(--text-muted);">${c.name}</div>
+              <div style="font-size:11.5px;color:var(--text-muted);">${c.name} (${c.code})</div>
             </div>
             <button class="btn btn-outline btn-sm" onclick="closeGroupForm('${cid}')">✕</button>
           </div>
 
-          <input class="input-field" id="dfTeacher_${cid}" value="${d.teacher.replace(/"/g, '&quot;')}" placeholder="Nombre del docente (Ej. Diana Karina Chaparro Baeza)">
+          <input class="input-field" id="dfTeacher_${cid}" value="${d.teacher.replace(/"/g, '&quot;')}" placeholder="Nombre del docente / sede de prácticas">
 
-          <div style="font-size:12px;font-weight:800;margin-bottom:6px;">Días posibles</div>
+          <div style="font-size:12px;font-weight:800;margin-bottom:6px;">Días de sesión / práctica</div>
           <div class="days-pill-grid">
             ${DAYS.map((day, idx) => `
               <button type="button" class="day-pill-btn ${d.days.includes(day) ? 'active' : ''}" onclick="toggleDraftDay('${cid}', '${day}')">
@@ -2217,7 +2202,7 @@ function renderPlannerTab() {
               Misma hora todos los días
             </button>
             <button type="button" class="mode-switch-btn ${!d.sameMode ? 'active' : ''}" onclick="setDraftSameMode('${cid}', false)">
-              Hora distinta por día
+              Hora distinta por día (Teoría/Práctica)
             </button>
           </div>
 
@@ -2247,14 +2232,14 @@ function renderPlannerTab() {
             </div>
           `}
 
-          <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;">Salón / Edificio (opcional)</label>
-          <input class="input-field" id="dfRoom_${cid}" value="${d.room.replace(/"/g, '&quot;')}" placeholder="Ej. Edif. X-204">
+          <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;">Aula / Cámara de Gesell / Sede (opcional)</label>
+          <input class="input-field" id="dfRoom_${cid}" value="${d.room.replace(/"/g, '&quot;')}" placeholder="Ej. Edif. X-204, Cámara de Gesell, Centro Comunitario">
 
           <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;">Grupo / NRC (opcional)</label>
           <input class="input-field" id="dfGroup_${cid}" value="${d.groupName.replace(/"/g, '&quot;')}" placeholder="Ej. Grupo A">
 
           <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;">Nota / prioridad (opcional)</label>
-          <input class="input-field" id="dfNote_${cid}" value="${d.note.replace(/"/g, '&quot;')}" placeholder="Ej. Opción 1, explica muy bien...">
+          <input class="input-field" id="dfNote_${cid}" value="${d.note.replace(/"/g, '&quot;')}" placeholder="Ej. Opción 1, incluye práctica en campo">
 
           <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
             <button type="button" class="btn btn-primary" onclick="saveDraftGroup('${cid}')">
@@ -2271,7 +2256,7 @@ function renderPlannerTab() {
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
           <div style="min-width:0;">
             <strong style="font-size:14px;color:var(--primary);">${c.name}</strong>
-            <div style="font-size:11.5px;color:var(--text-muted);">${c.credits} créditos • ${c.level}</div>
+            <div style="font-size:11.5px;color:var(--text-muted);">${c.code} • ${c.credits} créditos • ${c.level}</div>
           </div>
           <button class="btn btn-outline btn-sm" onclick="togglePlanned('${cid}')">Quitar</button>
         </div>
@@ -2310,8 +2295,8 @@ function renderPlannerTab() {
           ${planCreds} / ${MAX_SEMESTER_CREDITS} créd.
         </span>
       </div>
-      ${planCreds > MAX_SEMESTER_CREDITS ? `<div class="conflict-box">Excedes el máximo oficial de ${MAX_SEMESTER_CREDITS} créditos por semestre.</div>` : ""}
-      <div style="font-size:12px;color:var(--text-muted);">Carga las opciones de cada materia eligiendo los días de sesión y si llevan la misma hora o distinta por día.</div>
+      ${planCreds > MAX_SEMESTER_CREDITS ? `<div class="conflict-box">Excedes el límite oficial de ${MAX_SEMESTER_CREDITS} créditos por semestre para Psicología.</div>` : ""}
+      <div style="font-size:12px;color:var(--text-muted);">Carga las opciones de cada materia eligiendo los días de teoría, laboratorio o práctica.</div>
     </div>
 
     <div class="split-layout">
@@ -2408,117 +2393,311 @@ function renderCurrentTab() {
   return `
     <div class="card">
       <div class="section-title">
-        <span>Tareas y Entregas Pendientes (${pendingAll.length})</span>
-        <button class="btn btn-primary btn-sm" onclick="openDrawer('tasks')">+ Nueva tarea</button>
+        <span>Tareas, Entrevistas y Prácticas Pendientes (${pendingAll.length})</span>
+        <button class="btn btn-primary btn-sm" onclick="switchTab('tasks')">Ver todas / + Nueva</button>
       </div>
       ${pendingAll.length ? `
         <div class="quick-task-strip">
-          ${pendingAll.map(t => {
+          ${pendingAll.slice(0, 6).map(t => {
             const c = getCourse(t.courseId);
-            const isHigh = t.priority === "alta";
+            const isUrgent = t.priority === "alta" || (t.due && new Date(t.due).getTime() - Date.now() < 86400000);
             return `
-              <div class="mini-task-card ${isHigh ? 'urgent' : 'soon'}">
+              <div class="mini-task-card ${isUrgent ? 'urgent' : 'soon'}">
                 <div>
-                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
-                    <strong style="font-size:12.5px;line-height:1.25;">${t.title}</strong>
-                    <input type="checkbox" style="cursor:pointer;flex-shrink:0;" title="Completar tarea" onchange="toggleTask('${t.id}')">
-                  </div>
-                  <div style="font-size:11px;color:var(--primary);font-weight:700;margin-top:3px;">${c ? c.name : 'General'}</div>
+                  <div style="font-size:12.5px;font-weight:800;line-height:1.25;">${t.title}</div>
+                  <div style="font-size:11px;color:var(--primary);font-weight:700;margin-top:2px;">${c ? c.name : 'General'}</div>
                 </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:4px;">
-                  <span class="badge ${isHigh ? 'b-curr' : 'b-plan'}">${(t.priority || 'media').toUpperCase()}</span>
-                  ${t.due ? `<span style="font-size:10.5px;color:var(--text-muted);font-weight:700;">${formatDateTime(t.due)}</span>` : ''}
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px;">
+                  <span style="font-size:10.5px;color:var(--text-muted);">${t.due ? formatDateTime(t.due) : 'Sin fecha'}</span>
+                  <button class="btn btn-green btn-sm" style="padding:3px 8px;font-size:11px;" onclick="toggleTask('${t.id}')">Listo</button>
                 </div>
               </div>
             `;
           }).join("")}
         </div>
-      ` : `<div style="font-size:12.5px;color:var(--text-muted);">No tienes entregas pendientes. Agrega tareas desde cualquier materia o desde el botón superior.</div>`}
+      ` : `<div style="font-size:12.5px;color:var(--text-muted);">No tienes tareas pendientes. Agrega una desde la pestaña <strong>Tareas</strong>.</div>`}
     </div>
 
     <div class="split-layout">
       <div class="card">
         <div class="section-title">
           <span>Semestre Actual (${state.currentIds.length} materias)</span>
-          <span>${currCreds} créditos</span>
+          <span>${currCreds} / ${MAX_SEMESTER_CREDITS} créd.</span>
         </div>
-        ${state.currentIds.length ? `
-          <div style="display:flex;flex-direction:column;gap:9px;">
-            ${state.currentIds.map(cid => {
-              const c = getCourse(cid);
-              const sch = state.currentSchedule.find(s => s.courseId === cid);
-              const cTasks = state.tasks.filter(t => t.courseId === cid && !t.done);
-              return `
-                <div style="padding:11px 13px;background:var(--surface-2);border-radius:14px;border:1px solid var(--border);">
-                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-                    <div style="min-width:0;">
-                      <strong style="font-size:13.5px;color:var(--primary);">${c.name}</strong>
-                      <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">
-                        ${sch ? `${sch.groupName} ${sch.room ? '• ' + sch.room : ''} • ${sch.slots.map(s=>s.day.slice(0,3)+' '+format12h(s.start)+'-'+format12h(s.end)).join(', ')}` : 'Cursando (sin horario fijo cargado)'}
-                      </div>
-                    </div>
-                    <div class="row-flex" style="flex-shrink:0;">
-                      <button class="btn btn-outline btn-sm" onclick="openCourseDetail('${cid}')">+ Tarea</button>
-                      <button class="btn btn-green btn-sm" onclick="toggleApproved('${cid}')">Aprobar</button>
-                      <button class="btn btn-outline btn-sm" onclick="toggleCurrent('${cid}')">✕</button>
-                    </div>
-                  </div>
-                  ${cTasks.length ? `
-                    <div style="margin-top:8px;padding-top:7px;border-top:1px dashed var(--border);display:flex;flex-direction:column;gap:4px;">
-                      ${cTasks.map(t => `
-                        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;background:var(--surface-solid);padding:5px 8px;border-radius:8px;">
-                          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;flex:1;min-width:0;">
-                            <input type="checkbox" onchange="toggleTask('${t.id}')">
-                            <span style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${t.title}</span>
-                          </label>
-                          ${t.due ? `<span style="color:var(--text-muted);font-size:10.5px;flex-shrink:0;margin-left:6px;">${formatDateTime(t.due)}</span>` : ''}
-                        </div>
-                      `).join("")}
-                    </div>
-                  ` : ""}
+        ${state.currentIds.length ? state.currentIds.map(cid => {
+          const c = getCourse(cid);
+          const sched = state.currentSchedule.find(s => s.courseId === cid);
+          return `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--border);">
+              <div style="min-width:0;">
+                <strong style="font-size:13.5px;">${c.name}</strong>
+                <div style="font-size:11.5px;color:var(--text-muted);">
+                  ${c.code} • ${c.credits} cr. ${sched ? `• ${sched.groupName} (${sched.slots.map(s=>s.day.slice(0,3)+' '+s.start).join(', ')})` : ""}
                 </div>
-              `;
-            }).join("")}
-          </div>
-        ` : `<p style="font-size:13px;color:var(--text-muted);margin:0;">Aún no tienes materias cargadas en este semestre. Confirma un horario en el <strong>Planeador</strong> o marca una materia como <em>Cursando Actual</em> desde el Mapa.</p>`}
+              </div>
+              <div class="row-flex" style="flex-shrink:0;">
+                <button class="btn btn-green btn-sm" onclick="toggleApproved('${cid}')">Aprobar</button>
+                <button class="btn btn-outline btn-sm" onclick="toggleCurrent('${cid}')">Quitar</button>
+              </div>
+            </div>
+          `;
+        }).join("") : `<p style="font-size:13px;color:var(--text-muted);margin:0;">Aún no tienes materias cargadas en el semestre actual. Confirma una opción en el <strong>Planeador</strong> o márcalas desde el detalle de cada materia.</p>`}
       </div>
 
       <div class="card sticky-col">
-        <div class="section-title"><span>Horario Semanal Definitivo</span></div>
-        <div class="sched-table-wrap">
-          <table class="sched">
-            <thead>
-              <tr>${DAYS.map(d => `<th>${d.slice(0,3)}</th>`).join("")}</tr>
-            </thead>
-            <tbody>
-              <tr>
-                ${DAYS.map(d => {
-                  const dayItems = allEntries
-                    .filter(e => e.slot.day === d)
-                    .sort((a, b) => timeToMin(a.slot.start) - timeToMin(b.slot.start));
-                  return `<td>${dayItems.length ? dayItems.map(it => `
-                    <div class="slot-pill">
-                      <strong>${it.slot.start}-${it.slot.end}</strong><br>
-                      ${it.course.name}<br>
-                      <span style="color:var(--text-muted);">${it.groupName} ${it.room ? '('+it.room+')' : ''}</span>
-                    </div>
-                  `).join("") : `<span style="color:var(--text-muted);font-size:10.5px;">Libre</span>`}</td>`;
-                }).join("")}
-              </tr>
-            </tbody>
-          </table>
+        <div class="section-title">
+          <span>Horario Semanal Confirmado</span>
+          ${allEntries.length ? `<button class="btn btn-blue btn-sm" onclick="downloadICS()">Exportar .ICS</button>` : ""}
         </div>
+        ${allEntries.length ? `
+          <div class="sched-table-wrap">
+            <table class="sched">
+              <thead><tr>${DAYS.map(d => `<th>${d.slice(0,3)}</th>`).join("")}</tr></thead>
+              <tbody>
+                <tr>
+                  ${DAYS.map(d => {
+                    const dayItems = allEntries
+                      .filter(e => e.slot.day === d)
+                      .sort((a, b) => timeToMin(a.slot.start) - timeToMin(b.slot.start));
+                    return `<td>${dayItems.length ? dayItems.map(it => `
+                      <div class="slot-pill">
+                        <strong>${it.slot.start}-${it.slot.end}</strong><br>
+                        ${it.course.name}<br>
+                        <span style="color:var(--text-muted);">${it.groupName}${it.room ? ' • ' + it.room : ''}</span>
+                      </div>
+                    `).join("") : `<span style="color:var(--text-muted);font-size:10.5px;">Libre</span>`}</td>`;
+                  }).join("")}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        ` : `<p style="font-size:13px;color:var(--text-muted);margin:0;">Aquí aparecerá tu horario definitivo cuando confirmes una opción en el Planeador.</p>`}
       </div>
     </div>
   `;
 }
 
+// --- TASKS & NOTIFICATIONS PAGE ---
+function renderTasksTab() {
+  const notifStatus = ("Notification" in window) ? Notification.permission : "unsupported";
+  const pendingCount = state.tasks.filter(t => !t.done).length;
+  const doneCount = state.tasks.filter(t => t.done).length;
+  const urgentCount = state.tasks.filter(t => !t.done && t.priority === "alta").length;
+
+  const filteredTasks = state.tasks.filter(t => {
+    if (taskFilter === "pending" && t.done) return false;
+    if (taskFilter === "done" && !t.done) return false;
+    if (taskFilter === "high" && (t.done || t.priority !== "alta")) return false;
+    if (taskCourseFilter !== "all" && (t.courseId || "") !== taskCourseFilter) return false;
+    return true;
+  }).sort((a, b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    return (a.due || "9999").localeCompare(b.due || "9999");
+  });
+
+  const prioBadge = { alta: "b-curr", media: "b-plan", baja: "b-lock" };
+  const leadOptions = [
+    { val: 15, label: "15 min antes" },
+    { val: 30, label: "30 min antes" },
+    { val: 60, label: "1 hora antes" },
+    { val: 180, label: "3 horas antes" },
+    { val: 720, label: "12 horas antes" },
+    { val: 1440, label: "1 día antes" }
+  ];
+
+  return `
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-label">Pendientes</div>
+        <div class="stat-val">${pendingCount}</div>
+        <div class="stat-sub">Trabajos y prácticas activas</div>
+      </div>
+      <div class="stat-box" style="border-color:var(--amber);">
+        <div class="stat-label" style="color:var(--amber);">Prioridad Alta</div>
+        <div class="stat-val" style="color:var(--amber);">${urgentCount}</div>
+        <div class="stat-sub">Entregas urgentes</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Completadas</div>
+        <div class="stat-val" style="color:var(--green);">${doneCount}</div>
+        <div class="stat-sub">Historial terminado</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Alertas Push</div>
+        <div class="stat-val" style="font-size:16px;margin-top:6px;">
+          ${notifStatus === "granted" ? "Activas" : (notifStatus === "denied" ? "Bloqueadas" : "Inactivas")}
+        </div>
+        <div class="stat-sub">Aviso: ${leadOptions.find(o => o.val === (state.settings.notifyBeforeMin || 60))?.label || "1 hora antes"}</div>
+      </div>
+    </div>
+
+    <div class="card" style="background:linear-gradient(135deg, var(--surface), var(--primary-soft));border-color:var(--primary-border);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:14px;font-weight:800;color:var(--primary);">Centro de Notificaciones de Tareas</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">
+            Recibe avisos automáticos en tu dispositivo antes de que venza cada trabajo, examen o sesión práctica.
+          </div>
+        </div>
+        <div class="row-flex">
+          <select style="width:auto;margin-bottom:0;font-size:12px;padding:7px 10px;" onchange="updateNotifyLead(this.value)">
+            ${leadOptions.map(o => `<option value="${o.val}" ${(state.settings.notifyBeforeMin || 60) === o.val ? "selected" : ""}>Avisar ${o.label}</option>`).join("")}
+          </select>
+          ${notifStatus !== "granted"
+            ? `<button class="btn btn-primary btn-sm" onclick="requestNotificationsPermission()">Activar avisos</button>`
+            : `<button class="btn btn-outline btn-sm" onclick="sendTestTaskNotification()">Probar notificación</button>`
+          }
+        </div>
+      </div>
+      ${notifStatus === "denied" ? `<div class="conflict-box" style="margin-top:8px;margin-bottom:0;">Tu navegador bloqueó las notificaciones. Habilítalas en el candado junto a la barra de direcciones para recibir alertas.</div>` : ""}
+    </div>
+
+    <div class="split-layout">
+      <div class="card sticky-col">
+        <div class="section-title"><span>Nueva Tarea o Trabajo</span></div>
+        <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;">Materia asociada</label>
+        <select id="pageTaskCourse">
+          <option value="">General / Sin materia</option>
+          ${state.currentIds.length ? `<optgroup label="Cursando Actual">${state.currentIds.map(id => `<option value="${id}">${getCourse(id)?.name}</option>`).join("")}</optgroup>` : ""}
+          <optgroup label="Todas las materias">
+            ${COURSES.map(c => `<option value="${c.id}">${c.name}</option>`).join("")}
+          </optgroup>
+        </select>
+
+        <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;">Título del trabajo / examen / práctica</label>
+        <input type="text" id="pageTaskTitle" class="input-field" placeholder="Ej. Informe psicométrico, análisis de caso, ensayo...">
+
+        <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;">Notas o detalles (opcional)</label>
+        <input type="text" id="pageTaskNotes" class="input-field" placeholder="Ej. Formato APA 7, subir a Campus Virtual...">
+
+        <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;">
+          <div>
+            <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;">Fecha y hora de entrega</label>
+            <input type="datetime-local" id="pageTaskDue" class="input-field">
+          </div>
+          <div>
+            <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;">Prioridad</label>
+            <select id="pageTaskPrio">
+              <option value="media">Media</option>
+              <option value="alta">Alta</option>
+              <option value="baja">Baja</option>
+            </select>
+          </div>
+        </div>
+
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;margin-bottom:12px;cursor:pointer;">
+          <input type="checkbox" id="pageTaskRemind" checked>
+          <span>Notificarme antes de la entrega</span>
+        </label>
+
+        <button class="btn btn-primary" style="width:100%;" onclick="addPageTask()">+ Guardar tarea y programar aviso</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>Mis Tareas (${filteredTasks.length})</span>
+          ${doneCount > 0 ? `<button class="btn btn-outline btn-sm" onclick="state.tasks=state.tasks.filter(t=>!t.done); saveState(); render();">Limpiar completadas (${doneCount})</button>` : ""}
+        </div>
+
+        <div class="filters">
+          <button class="chip ${taskFilter==='pending'?'active':''}" onclick="taskFilter='pending'; render()">Pendientes (${pendingCount})</button>
+          <button class="chip ${taskFilter==='high'?'active':''}" onclick="taskFilter='high'; render()">Urgentes (${urgentCount})</button>
+          <button class="chip ${taskFilter==='all'?'active':''}" onclick="taskFilter='all'; render()">Todas (${state.tasks.length})</button>
+          <button class="chip ${taskFilter==='done'?'active':''}" onclick="taskFilter='done'; render()">Completadas (${doneCount})</button>
+        </div>
+
+        <select style="margin-bottom:12px;" onchange="taskCourseFilter=this.value; render()">
+          <option value="all" ${taskCourseFilter==='all'?'selected':''}>Filtrar por materia: Todas</option>
+          <option value="" ${taskCourseFilter===''?'selected':''}>General / Sin materia</option>
+          ${COURSES.filter(c => state.tasks.some(t => t.courseId === c.id)).map(c => `
+            <option value="${c.id}" ${taskCourseFilter===c.id?'selected':''}>${c.name}</option>
+          `).join("")}
+        </select>
+
+        ${filteredTasks.length ? filteredTasks.map(t => {
+          const c = getCourse(t.courseId);
+          const isOverdue = !t.done && t.due && new Date(t.due).getTime() < Date.now();
+          return `
+            <div class="task-item ${t.done ? 'done' : ''}" style="${isOverdue ? 'border-color:var(--red);background:var(--red-bg);' : ''}">
+              <div style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;flex:1;min-width:0;" onclick="toggleTask('${t.id}')">
+                <input type="checkbox" ${t.done ? 'checked' : ''} style="margin-top:3px;width:17px;height:17px;">
+                <div style="min-width:0;">
+                  <div style="font-size:13.5px;font-weight:700;word-break:break-word;">${t.title}</div>
+                  <div style="font-size:11.5px;color:var(--primary);font-weight:700;margin-top:1px;">${c ? c.name : 'General'}</div>
+                  ${t.notes ? `<div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${t.notes}</div>` : ""}
+                  <div class="badges" style="margin-top:6px;">
+                    <span class="badge ${prioBadge[t.priority || 'media']}">${(t.priority || 'media').toUpperCase()}</span>
+                    ${t.due ? `<span class="badge ${isOverdue ? 'b-curr' : 'b-avail'}">${isOverdue ? 'Vencida: ' : 'Entrega: '}${formatDateTime(t.due)}</span>` : ""}
+                    ${t.remind && t.due && !t.done ? `<span class="badge b-plan">Aviso activo</span>` : ""}
+                  </div>
+                </div>
+              </div>
+              <button class="btn btn-outline btn-sm" title="Eliminar" onclick="deleteTask('${t.id}')">✕</button>
+            </div>
+          `;
+        }).join("") : `<div style="font-size:13px;color:var(--text-muted);padding:12px 0;">No hay tareas en esta vista. Agrega una desde el formulario.</div>`}
+      </div>
+    </div>
+  `;
+}
+
+function addPageTask() {
+  const title = document.getElementById("pageTaskTitle").value.trim();
+  const courseId = document.getElementById("pageTaskCourse").value;
+  const notes = document.getElementById("pageTaskNotes").value.trim();
+  const due = document.getElementById("pageTaskDue").value;
+  const priority = document.getElementById("pageTaskPrio").value;
+  const remind = document.getElementById("pageTaskRemind").checked;
+
+  if (!title) {
+    showToast("Escribe el título de la tarea");
+    return;
+  }
+
+  state.tasks.unshift({
+    id: "t-" + Date.now(),
+    courseId,
+    title,
+    notes,
+    due,
+    priority,
+    remind,
+    notified: false,
+    done: false
+  });
+  saveState();
+  showToast("Tarea agregada");
+
+  if (remind && due && "Notification" in window && Notification.permission === "default") {
+    Notification.requestPermission().then(() => render());
+  } else {
+    render();
+  }
+}
+
+function updateNotifyLead(mins) {
+  state.settings.notifyBeforeMin = parseInt(mins, 10) || 60;
+  saveState();
+  showToast("Tiempo de aviso actualizado");
+  render();
+}
+
+function sendTestTaskNotification() {
+  const pending = state.tasks.filter(t => !t.done);
+  const body = pending.length
+    ? `Tienes ${pending.length} tarea(s) pendiente(s). Próxima: ${pending[0].title}`
+    : "Las notificaciones de tareas y prácticas están funcionando correctamente.";
+  showToast("Notificación de prueba enviada");
+  if ("Notification" in window && Notification.permission === "granted") {
+    new Notification("Psicología UACJ — Recordatorio", { body });
+  }
+}
+
 // --- PROGRESS & PROJECTION ---
 function renderProgressTab() {
-  const appCount = state.approvedIds.length;
-  const totalCount = COURSES.length;
-  const missingCourses = COURSES.filter(c => !state.approvedIds.includes(c.id));
-  const missingCount = missingCourses.length;
+  const obligatoryCourses = COURSES.filter(c => c.type === "Obligatoria");
+  const appObligCount = obligatoryCourses.filter(c => state.approvedIds.includes(c.id)).length;
+  const missingOblig = obligatoryCourses.filter(c => !state.approvedIds.includes(c.id));
 
   const appCreds = getApprovedCredits();
   const currCreds = getCurrentCredits();
@@ -2537,17 +2716,17 @@ function renderProgressTab() {
   return `
     <div class="stats-grid">
       <div class="stat-box">
-        <div class="stat-label">Materias Aprobadas</div>
-        <div class="stat-val">${appCount} / ${totalCount}</div>
-        <div class="stat-sub">${appCreds} de ${TOTAL_CREDITS_PLAN} créd.</div>
+        <div class="stat-label">Obligatorias Aprobadas</div>
+        <div class="stat-val">${appObligCount} / ${obligatoryCourses.length}</div>
+        <div class="stat-sub">${obligAppCreds} de ${OBLIGATORY_CREDITS_PLAN} créd.</div>
       </div>
       <div class="stat-box">
-        <div class="stat-label">Materias Faltantes</div>
-        <div class="stat-val">${missingCount}</div>
-        <div class="stat-sub">${TOTAL_CREDITS_PLAN - appCreds} créd. restantes</div>
+        <div class="stat-label">Créditos Restantes</div>
+        <div class="stat-val">${Math.max(0, TOTAL_CREDITS_PLAN - appCreds)}</div>
+        <div class="stat-sub">${missingOblig.length} obligatorias pendientes</div>
       </div>
       <div class="stat-box">
-        <div class="stat-label">Avance Actual</div>
+        <div class="stat-label">Avance Total</div>
         <div class="stat-val">${pctNow}%</div>
         <div class="stat-sub">Cursando hoy: ${state.currentIds.length} mat. (${currCreds} cr.)</div>
       </div>
@@ -2577,7 +2756,7 @@ function renderProgressTab() {
     </div>
 
     <div class="card">
-      <div class="section-title"><span>Desglose de Créditos Oficiales</span></div>
+      <div class="section-title"><span>Desglose de Créditos Oficiales (Psicología)</span></div>
       <div style="font-size:13px;margin-bottom:6px;">
         <strong>Obligatorios:</strong> ${obligAppCreds} / ${OBLIGATORY_CREDITS_PLAN} créd.
       </div>
@@ -2589,14 +2768,14 @@ function renderProgressTab() {
       <div class="progress-wrap"><div class="progress-bar" style="width:${Math.min(100, (optAppCreds/OPTATIVE_CREDITS_PLAN)*100)}%"></div></div>
 
       <div style="font-size:12.5px;color:var(--text-muted);margin-top:8px;">
-        Con tus <strong>${state.currentIds.length}</strong> materias actuales (${currCreds} créd.) y las <strong>${state.plannedIds.length}</strong> materias planeadas (${planCreds} créd.), llegarías a <strong>${appCount + state.currentIds.length + state.plannedIds.length} materias aprobadas</strong> (${pctNextSem}%).
+        Con tus <strong>${state.currentIds.length}</strong> materias actuales (${currCreds} créd.) y las <strong>${state.plannedIds.length}</strong> materias planeadas (${planCreds} créd.), llegarías a <strong>${projectedCredsNextSem} créditos</strong> (${pctNextSem}%).
       </div>
     </div>
 
     <div class="card">
-      <div class="section-title"><span>Materias que te Faltan (${missingCount})</span></div>
+      <div class="section-title"><span>Materias Obligatorias Faltantes (${missingOblig.length})</span></div>
       <div class="courses-grid">
-        ${missingCourses.map(renderCourseCard).join("")}
+        ${missingOblig.map(renderCourseCard).join("")}
       </div>
     </div>
   `;
@@ -2632,38 +2811,13 @@ function updateTaskBadges() {
   const pending = state.tasks.filter(t => !t.done).length;
   const b1 = document.getElementById("drawerPendingBadge");
   const b2 = document.getElementById("drawerMenuTaskCount");
-  if (b1) {
-    b1.textContent = pending;
-    b1.style.display = pending > 0 ? "flex" : "none";
-  }
-  if (b2) b2.textContent = pending;
-}
-
-function addDrawerTask() {
-  const title = document.getElementById("drTaskTitle").value.trim();
-  const courseId = document.getElementById("drTaskCourse").value;
-  const due = document.getElementById("drTaskDue").value;
-  const priority = document.getElementById("drTaskPrio").value;
-  const remind = document.getElementById("drTaskRemind").checked;
-
-  if (!title) {
-    showToast("Escribe el nombre de la tarea");
-    return;
-  }
-  state.tasks.unshift({
-    id: "t-" + Date.now(),
-    courseId,
-    title,
-    due,
-    priority,
-    remind,
-    notified: false,
-    done: false
+  const b3 = document.getElementById("dnavTaskCount");
+  const b4 = document.getElementById("navTaskCount");
+  [b1, b2, b3, b4].forEach(el => {
+    if (!el) return;
+    el.textContent = pending;
+    el.style.display = pending > 0 ? "inline-flex" : "none";
   });
-  saveState();
-  showToast("Tarea agregada");
-  renderDrawerContent();
-  render();
 }
 
 function addQuickTaskForCourse(courseId) {
@@ -2711,34 +2865,39 @@ function requestNotificationsPermission() {
   Notification.requestPermission().then(perm => {
     if (perm === "granted") {
       showToast("Avisos de tareas activados");
-      new Notification("Psicología UACJ", { body: "Te avisaremos antes de tus entregas pendientes." });
+      new Notification("Psicología UACJ", { body: "Te avisaremos antes de tus entregas y prácticas pendientes." });
     } else {
       showToast("Permiso de notificaciones denegado");
     }
     renderDrawerContent();
+    render();
   });
 }
 
-setInterval(() => {
+function checkDueTaskNotifications() {
   const now = Date.now();
   const leadMs = ((state.settings?.notifyBeforeMin) || 60) * 60000;
   let changed = false;
   state.tasks.forEach(t => {
     if (!t.done && t.remind && t.due && !t.notified) {
       const dueMs = new Date(t.due).getTime();
-      if (!isNaN(dueMs) && dueMs - now <= leadMs && dueMs - now > -3600000) {
+      if (!isNaN(dueMs) && dueMs - now <= leadMs && dueMs - now > -86400000) {
         t.notified = true;
         changed = true;
         const cName = getCourse(t.courseId)?.name || "General";
-        showToast(`Recordatorio: ${t.title} (${cName})`);
+        const isLate = dueMs < now;
+        const prefix = isLate ? "Entrega vencida" : "Entrega próxima";
+        showToast(`${prefix}: ${t.title} (${cName})`);
         if ("Notification" in window && Notification.permission === "granted") {
-          new Notification(`Entrega próxima: ${t.title}`, { body: `Materia: ${cName}` });
+          new Notification(`${prefix}: ${t.title}`, { body: `Materia: ${cName} • ${formatDateTime(t.due)}` });
         }
       }
     }
   });
   if (changed) saveState();
-}, 30000);
+}
+
+setInterval(checkDueTaskNotifications, 20000);
 
 function setThemeOption(theme) {
   state.settings.theme = theme;
@@ -2755,72 +2914,21 @@ function toggleDarkMode(val) {
 }
 
 function renderDrawerContent() {
-  document.getElementById("dmenu-tasks")?.classList.toggle("active", drawerSection === "tasks");
-  document.getElementById("dmenu-settings")?.classList.toggle("active", drawerSection === "settings");
+  document.getElementById("dmenu-tasks")?.classList.toggle("active", currentTab === "tasks");
+  document.getElementById("dmenu-settings")?.classList.toggle("active", true);
 
   const body = document.getElementById("drawerDynamicBody");
   if (!body) return;
 
-  if (drawerSection === "tasks") {
-    const prioBadge = { alta: "b-curr", media: "b-plan", baja: "b-lock" };
-    body.innerHTML = `
-      <div style="font-size:14px;font-weight:800;color:var(--primary);margin-bottom:8px;">Nueva Tarea / Entrega</div>
-      <select id="drTaskCourse">
-        <option value="">General / Sin materia</option>
-        ${state.currentIds.length ? `<optgroup label="Cursando Actual">${state.currentIds.map(id => `<option value="${id}">${getCourse(id)?.name}</option>`).join("")}</optgroup>` : ""}
-        <optgroup label="Todas las materias">
-          ${COURSES.map(c => `<option value="${c.id}">${c.name}</option>`).join("")}
-        </optgroup>
-      </select>
-      <input type="text" id="drTaskTitle" class="input-field" placeholder="Ej. Ensayo de Psicopatología">
-      <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:6px;">
-        <input type="datetime-local" id="drTaskDue" class="input-field">
-        <select id="drTaskPrio">
-          <option value="media">Prioridad Media</option>
-          <option value="alta">Prioridad Alta</option>
-          <option value="baja">Prioridad Baja</option>
-        </select>
-      </div>
-      <label style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;margin-bottom:10px;cursor:pointer;">
-        <input type="checkbox" id="drTaskRemind" checked>
-        <span>Avisarme antes de la entrega</span>
-      </label>
-      <button class="btn btn-primary" style="width:100%;margin-bottom:14px;" onclick="addDrawerTask()">+ Agregar tarea</button>
-
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span style="font-size:13px;font-weight:800;">Lista de Tareas (${state.tasks.length})</span>
-        ${state.tasks.some(t => t.done) ? `<button class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:11px;" onclick="state.tasks=state.tasks.filter(t=>!t.done); saveState(); renderDrawerContent(); render();">Limpiar hechas</button>` : ""}
-      </div>
-      ${state.tasks.length ? state.tasks.map(t => {
-        const c = getCourse(t.courseId);
-        return `
-          <div class="task-item ${t.done ? 'done' : ''}">
-            <div style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;flex:1;min-width:0;" onclick="toggleTask('${t.id}')">
-              <input type="checkbox" ${t.done ? 'checked' : ''} style="margin-top:3px;">
-              <div style="min-width:0;">
-                <div style="font-size:12.5px;font-weight:700;word-break:break-word;">${t.title}</div>
-                <div style="font-size:11px;color:var(--text-muted);">${c ? c.name : 'General'}</div>
-                <div class="badges" style="margin-top:4px;">
-                  <span class="badge ${prioBadge[t.priority || 'media']}">${(t.priority || 'media').toUpperCase()}</span>
-                  ${t.due ? `<span class="badge b-avail">${formatDateTime(t.due)}</span>` : ""}
-                </div>
-              </div>
-            </div>
-            <button class="btn btn-outline btn-sm" onclick="deleteTask('${t.id}')">✕</button>
-          </div>
-        `;
-      }).join("") : `<div style="font-size:12px;color:var(--text-muted);">No tienes tareas registradas aún.</div>`}
-    `;
-  } else {
-    const s = state.settings;
-    const notifStatus = ("Notification" in window) ? Notification.permission : "unsupported";
-    body.innerHTML = `
+  const s = state.settings;
+  const notifStatus = ("Notification" in window) ? Notification.permission : "unsupported";
+  body.innerHTML = `
       <div style="font-size:14px;font-weight:800;color:var(--primary);margin-bottom:10px;">Apariencia y Tema</div>
 
       <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--surface-2);border-radius:12px;margin-bottom:12px;">
         <div>
           <div style="font-size:13px;font-weight:700;">Modo Oscuro</div>
-          <div style="font-size:11px;color:var(--text-muted);">Fondo nocturno descansado</div>
+          <div style="font-size:11px;color:var(--text-muted);">Ideal para lectura y estudio nocturno</div>
         </div>
         <input type="checkbox" ${s.darkMode ? 'checked' : ''} onchange="toggleDarkMode(this.checked)" style="width:19px;height:19px;cursor:pointer;">
       </div>
@@ -2828,37 +2936,25 @@ function renderDrawerContent() {
       <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;">Colores y Degradados</div>
       <div class="swatch-grid">
         <button class="swatch-btn ${s.theme==='default'?'active':''}" onclick="setThemeOption('default')">
-          <span class="swatch-dot" style="background:linear-gradient(135deg,#6b21a8,#be185d);"></span> Psico UACJ
-        </button>
-        <button class="swatch-btn ${s.theme==='sunset'?'active':''}" onclick="setThemeOption('sunset')">
-          <span class="swatch-dot" style="background:linear-gradient(135deg,#e11d48,#f59e0b);"></span> Atardecer
-        </button>
-        <button class="swatch-btn ${s.theme==='pink'?'active':''}" onclick="setThemeOption('pink')">
-          <span class="swatch-dot" style="background:linear-gradient(135deg,#db2777,#f472b6);"></span> Rosa Vibrante
-        </button>
-        <button class="swatch-btn ${s.theme==='orange'?'active':''}" onclick="setThemeOption('orange')">
-          <span class="swatch-dot" style="background:linear-gradient(135deg,#ea580c,#fb923c);"></span> Naranja
-        </button>
-        <button class="swatch-btn ${s.theme==='yellow'?'active':''}" onclick="setThemeOption('yellow')">
-          <span class="swatch-dot" style="background:linear-gradient(135deg,#ca8a04,#facc15);"></span> Amarillo Solar
-        </button>
-        <button class="swatch-btn ${s.theme==='gold'?'active':''}" onclick="setThemeOption('gold')">
-          <span class="swatch-dot" style="background:linear-gradient(135deg,#d97706,#fbbf24);"></span> Ámbar Dorado
-        </button>
-        <button class="swatch-btn ${s.theme==='berry'?'active':''}" onclick="setThemeOption('berry')">
-          <span class="swatch-dot" style="background:linear-gradient(135deg,#9333ea,#ec4899);"></span> Mora Rosa
-        </button>
-        <button class="swatch-btn ${s.theme==='rose'?'active':''}" onclick="setThemeOption('rose')">
-          <span class="swatch-dot" style="background:linear-gradient(135deg,#be123c,#fb7185);"></span> Carmesí
+          <span class="swatch-dot" style="background:linear-gradient(135deg,#6b21a8,#9333ea);"></span> Púrpura Psi
         </button>
         <button class="swatch-btn ${s.theme==='ocean'?'active':''}" onclick="setThemeOption('ocean')">
-          <span class="swatch-dot" style="background:linear-gradient(135deg,#1d4ed8,#0284c7);"></span> Océano
+          <span class="swatch-dot" style="background:linear-gradient(135deg,#1d4ed8,#0284c7);"></span> Azul UACJ
         </button>
-        <button class="swatch-btn ${s.theme==='tropical'?'active':''}" onclick="setThemeOption('tropical')">
-          <span class="swatch-dot" style="background:linear-gradient(135deg,#0284c7,#10b981);"></span> Tropical
+        <button class="swatch-btn ${s.theme==='teal'?'active':''}" onclick="setThemeOption('teal')">
+          <span class="swatch-dot" style="background:linear-gradient(135deg,#0f766e,#0284c7);"></span> Esmeralda
         </button>
-        <button class="swatch-btn ${s.theme==='emerald'?'active':''}" onclick="setThemeOption('emerald')">
-          <span class="swatch-dot" style="background:linear-gradient(135deg,#047857,#0d9488);"></span> Esmeralda
+        <button class="swatch-btn ${s.theme==='gold'?'active':''}" onclick="setThemeOption('gold')">
+          <span class="swatch-dot" style="background:linear-gradient(135deg,#d97706,#f59e0b);"></span> Ámbar Dorado
+        </button>
+        <button class="swatch-btn ${s.theme==='rose'?'active':''}" onclick="setThemeOption('rose')">
+          <span class="swatch-dot" style="background:linear-gradient(135deg,#be123c,#e11d48);"></span> Carmesí
+        </button>
+        <button class="swatch-btn ${s.theme==='pink'?'active':''}" onclick="setThemeOption('pink')">
+          <span class="swatch-dot" style="background:linear-gradient(135deg,#db2777,#f472b6);"></span> Rosa
+        </button>
+        <button class="swatch-btn ${s.theme==='orange'?'active':''}" onclick="setThemeOption('orange')">
+          <span class="swatch-dot" style="background:linear-gradient(135deg,#ea580c,#f97316);"></span> Naranja
         </button>
       </div>
 
@@ -2870,13 +2966,21 @@ function renderDrawerContent() {
         <button class="btn btn-primary btn-sm" onclick="requestNotificationsPermission()">Activar notificaciones del navegador</button>
       </div>
     `;
-  }
 }
 
 // --- BACKUP & CROSS-DEVICE SYNC ---
 function copyTransferCode() {
   const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
-  navigator.clipboard?.writeText(code);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(code).catch(() => {});
+  } else {
+    const tmp = document.createElement("textarea");
+    tmp.value = code;
+    document.body.appendChild(tmp);
+    tmp.select();
+    document.execCommand("copy");
+    document.body.removeChild(tmp);
+  }
   showToast("Código de respaldo copiado");
 }
 
@@ -2949,7 +3053,7 @@ function downloadICS() {
       const dtEnd = "20260810T" + sl.end.replace(":", "") + "00";
       lines.push(
         "BEGIN:VEVENT",
-        `UID:${item.courseId}-${idx}@uacj-psico`,
+        `UID:${item.courseId}-${idx}@uacj-psi`,
         `SUMMARY:${c ? c.name : item.courseId} (${item.groupName})`,
         `LOCATION:${item.room || "ICSA UACJ"}`,
         `DTSTART:${dtStart}`,
@@ -2986,7 +3090,7 @@ function openBackupModal() {
 
     <div class="card" style="background:var(--surface-2);box-shadow:none;">
       <strong style="font-size:13px;">2. Exportar Horario a Calendario</strong>
-      <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;">Importa tus clases actuales en Google Calendar o Apple Calendar.</p>
+      <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;">Importa tus clases y prácticas actuales en Google Calendar o Apple Calendar.</p>
       <button class="btn btn-blue btn-sm" onclick="downloadICS()">Descargar Horario (.ics)</button>
     </div>
 
@@ -3011,6 +3115,7 @@ function render() {
   if (currentTab === "map") main.innerHTML = renderMapTab();
   else if (currentTab === "planner") main.innerHTML = renderPlannerTab();
   else if (currentTab === "current") main.innerHTML = renderCurrentTab();
+  else if (currentTab === "tasks") main.innerHTML = renderTasksTab();
   else if (currentTab === "progress") main.innerHTML = renderProgressTab();
 }
 
@@ -3046,7 +3151,7 @@ function triggerInstallApp() {
 
 (function registerPWAWithPNG() {
   try {
-    function makePsiPng(size) {
+    function makePsyPng(size) {
       const c = document.createElement("canvas");
       c.width = size; c.height = size;
       const ctx = c.getContext("2d");
@@ -3055,23 +3160,35 @@ function triggerInstallApp() {
       ctx.roundRect(0, 0, size, size, size * 0.22);
       ctx.fill();
 
-      const grad = ctx.createLinearGradient(0, size * 0.1, 0, size * 0.9);
-      grad.addColorStop(0, "#e11d48");
-      grad.addColorStop(0.52, "#86198f");
-      grad.addColorStop(1, "#3b0764");
+      const grad = ctx.createLinearGradient(0, size * 0.1, size, size * 0.9);
+      grad.addColorStop(0, "#6b21a8");
+      grad.addColorStop(1, "#be185d");
 
       ctx.save();
       const s = size / 120;
       ctx.scale(s, s);
-      const p = new Path2D("M44 14 H76 V20 C70 20 67 23 67 29 V68 C81 66 90 56 91 36 C91 26 88 21 82 19 V14 C96 15 104 24 103 40 C102 64 89 76 67 78 V95 C67 101 70 104 76 104 V110 H44 V104 C50 104 53 101 53 95 V78 C31 76 18 64 17 40 C16 24 24 15 38 14 V19 C32 21 29 26 29 36 C30 56 39 66 53 68 V29 C53 23 50 20 44 20 Z");
+      ctx.globalAlpha = 0.14;
       ctx.fillStyle = grad;
-      ctx.fill(p);
+      ctx.beginPath(); ctx.arc(60, 60, 46, 0, Math.PI * 2); ctx.fill();
+
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 9;
+      ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(60, 20); ctx.lineTo(60, 100); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(32, 34);
+      ctx.bezierCurveTo(32, 62, 44, 74, 60, 74);
+      ctx.bezierCurveTo(76, 74, 88, 62, 88, 34);
+      ctx.stroke();
+      ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(46, 100); ctx.lineTo(74, 100); ctx.stroke();
       ctx.restore();
       return c.toDataURL("image/png");
     }
 
-    const png192 = makePsiPng(192);
-    const png512 = makePsiPng(512);
+    const png192 = makePsyPng(192);
+    const png512 = makePsyPng(512);
 
     const fav = document.createElement("link");
     fav.rel = "icon";
@@ -3085,12 +3202,12 @@ function triggerInstallApp() {
     document.head.appendChild(apple);
 
     const manifest = {
-      name: "Psicología UACJ (ICSA) — Planificador",
-      short_name: "Psico UACJ",
-      description: "Mapa curricular, planeador de horarios, tareas y avance de Psicología UACJ.",
+      name: "Psicología UACJ — Planificador Curricular",
+      short_name: "Psicología UACJ",
+      description: "Mapa curricular, planeador de horarios, tareas y avance de Licenciatura en Psicología UACJ.",
       start_url: "./",
       display: "standalone",
-      background_color: "#f6f4fa",
+      background_color: "#f6f3fa",
       theme_color: "#6b21a8",
       icons: [
         { src: png192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
@@ -3103,7 +3220,7 @@ function triggerInstallApp() {
     document.head.appendChild(mLink);
 
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-      const swCode = "const C='psico-uacj-v2';self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(resp=>{const cl=resp.clone();caches.open(C).then(c=>c.put(e.request,cl)).catch(()=>{});return resp;}).catch(()=>r)));});";
+      const swCode = "const C='psi-uacj-v1';self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(resp=>{const cl=resp.clone();caches.open(C).then(c=>c.put(e.request,cl)).catch(()=>{});return resp;}).catch(()=>r)));});";
       const swUrl = URL.createObjectURL(new Blob([swCode], { type: "application/javascript" }));
       navigator.serviceWorker.register(swUrl).catch(() => {});
     }
@@ -3113,6 +3230,7 @@ function triggerInstallApp() {
 applyAppearance();
 updateTaskBadges();
 render();
+setTimeout(checkDueTaskNotifications, 1500);
 </script>
 </body>
 </html>
