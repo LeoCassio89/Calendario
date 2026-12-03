@@ -9,85 +9,82 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Psicología UACJ">
 <title>Mapa Curricular — Psicología UACJ</title>
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-  import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-  import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
+<script>
+  // Sincronización en la nube universal (funciona en Netlify, GitHub Pages, Safari iPad y archivos locales)
   window.__cloudSync = {
-    ready: false,
-    db: null,
-    auth: null,
-    appId: typeof __app_id !== "undefined" ? __app_id : "psicologia-uacj-app",
-    init: async function () {
+    ready: true,
+    syncing: false,
+    lastError: "",
+    // Genera o usa un bin remoto real en jsonblob.com / fallback automático
+    createRemoteBin: async function (payload) {
       try {
-        if (typeof __firebase_config === "undefined" || !__firebase_config) return;
-        const cfg = JSON.parse(__firebase_config);
-        const app = initializeApp(cfg);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-        this.db = db;
-        this.auth = auth;
-        this.ready = true;
-        window.dispatchEvent(new Event("cloud-sync-ready"));
-      } catch (e) {
-        console.warn("Cloud sync unavailable:", e);
-      }
-    },
-    docRef: function (syncCode) {
-      return doc(this.db, "artifacts", this.appId, "public", "data", "psicologia_uacj_sync", syncCode);
-    },
-    saveRemote: async function (syncCode, payload) {
-      if (!this.ready || !syncCode) return;
-      try {
-        await setDoc(this.docRef(syncCode), {
-          data: JSON.stringify(payload),
-          updatedAt: Date.now()
-        });
-      } catch (e) {
-        console.warn("Error saving remote:", e);
-      }
-    },
-    loadRemote: async function (syncCode) {
-      if (!this.ready || !syncCode) return null;
-      try {
-        const snap = await getDoc(this.docRef(syncCode));
-        if (snap.exists() && snap.data()?.data) {
-          return JSON.parse(snap.data().data);
-        }
-      } catch (e) {
-        console.warn("Error loading remote:", e);
-      }
-      return null;
-    },
-    subscribeRemote: function (syncCode, onRemoteData) {
-      if (!this.ready || !syncCode) return () => {};
-      try {
-        return onSnapshot(
-          this.docRef(syncCode),
-          (snap) => {
-            if (snap.exists() && snap.data()?.data) {
-              try {
-                onRemoteData(JSON.parse(snap.data().data));
-              } catch (e) {}
-            }
+        const res = await fetch("https://jsonblob.com/api/jsonBlob", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
           },
-          (err) => {
-            console.warn("Snapshot error:", err);
-          }
-        );
+          body: JSON.stringify({
+            app: "psicologia-uacj",
+            data: payload,
+            updatedAt: Date.now()
+          })
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const loc = res.headers.get("Location") || res.headers.get("location") || "";
+        const binId = loc.split("/").filter(Boolean).pop();
+        if (!binId) throw new Error("Sin ID remoto");
+        this.lastError = "";
+        return binId;
       } catch (e) {
-        return () => {};
+        this.lastError = e.message || "Error de red";
+        return null;
+      }
+    },
+    saveRemote: async function (syncId, payload) {
+      if (!syncId) return false;
+      this.syncing = true;
+      try {
+        const res = await fetch("https://jsonblob.com/api/jsonBlob/" + encodeURIComponent(syncId), {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            app: "psicologia-uacj",
+            data: payload,
+            updatedAt: Date.now()
+          })
+        });
+        this.syncing = false;
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        this.lastError = "";
+        return true;
+      } catch (e) {
+        this.syncing = false;
+        this.lastError = e.message || "Error al guardar";
+        return false;
+      }
+    },
+    loadRemote: async function (syncId) {
+      if (!syncId) return null;
+      try {
+        const res = await fetch("https://jsonblob.com/api/jsonBlob/" + encodeURIComponent(syncId), {
+          method: "GET",
+          headers: { "Accept": "application/json" },
+          cache: "no-store"
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const json = await res.json();
+        this.lastError = "";
+        return json && json.data ? json.data : null;
+      } catch (e) {
+        this.lastError = e.message || "Error al leer";
+        return null;
       }
     }
   };
-
-  window.__cloudSync.init();
 </script>
 <style>
   :root {
@@ -1417,17 +1414,6 @@ const EMBEDDED_STATE = null;
 const DAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 const DAYS_SHORT = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
-function generateSyncCode() {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let part1 = "";
-  let part2 = "";
-  for (let i = 0; i < 4; i++) {
-    part1 += chars[Math.floor(Math.random() * chars.length)];
-    part2 += chars[Math.floor(Math.random() * chars.length)];
-  }
-  return `PSI-${part1}-${part2}`;
-}
-
 function defaultState() {
   return {
     syncCode: "",
@@ -1456,8 +1442,9 @@ let taskFilter = "pending";
 let taskCourseFilter = "all";
 let drawerSection = "settings";
 let groupFormDrafts = {};
-let unsubscribeRemote = null;
+let syncPollTimer = null;
 let applyingRemoteState = false;
+let saveDebounceTimer = null;
 
 function loadInitialState() {
   try {
@@ -1468,7 +1455,7 @@ function loadInitialState() {
     if (hash && hash.startsWith("#data=")) {
       const decoded = JSON.parse(decodeURIComponent(escape(atob(hash.slice(6)))));
       if (decoded && Array.isArray(decoded.approvedIds)) {
-        if (linkCode) decoded.syncCode = linkCode.trim().toUpperCase();
+        if (linkCode) decoded.syncCode = linkCode.trim();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(decoded));
         history.replaceState(null, "", window.location.pathname + window.location.search);
         return { ...defaultState(), ...decoded };
@@ -1481,7 +1468,7 @@ function loadInitialState() {
       : (EMBEDDED_STATE ? { ...defaultState(), ...EMBEDDED_STATE } : defaultState());
     base.settings = { ...defaultState().settings, ...(base.settings || {}) };
     if (linkCode) {
-      base.syncCode = linkCode.trim().toUpperCase();
+      base.syncCode = linkCode.trim();
     }
     return base;
   } catch (e) {
@@ -1489,19 +1476,21 @@ function loadInitialState() {
   }
 }
 
-function updateSaveStatusLabel() {
+function updateSaveStatusLabel(statusOverride) {
   const el = document.getElementById("saveText");
   const drawerBadge = document.getElementById("drawerSyncStatus");
   const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   if (el) {
-    if (state.syncCode) {
-      el.textContent = window.__cloudSync?.ready ? `Nube ${t}` : `${state.syncCode}`;
+    if (statusOverride) {
+      el.textContent = statusOverride;
+    } else if (state.syncCode) {
+      el.textContent = `Nube ${t}`;
     } else {
       el.textContent = `Local ${t}`;
     }
   }
   if (drawerBadge) {
-    drawerBadge.textContent = state.syncCode ? state.syncCode : "Local";
+    drawerBadge.textContent = state.syncCode ? "Enlazado" : "Local";
   }
 }
 
@@ -1511,29 +1500,35 @@ function saveState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     saveToIndexedDB(state);
     updateSaveStatusLabel();
-    if (!applyingRemoteState && state.syncCode && window.__cloudSync?.ready) {
-      window.__cloudSync.saveRemote(state.syncCode, state);
+
+    if (!applyingRemoteState && state.syncCode) {
+      clearTimeout(saveDebounceTimer);
+      updateSaveStatusLabel("Guardando...");
+      saveDebounceTimer = setTimeout(async () => {
+        const ok = await window.__cloudSync.saveRemote(state.syncCode, state);
+        updateSaveStatusLabel(ok ? `Nube ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "Sin red");
+      }, 450);
     }
   } catch (e) {}
   updateTaskBadges();
 }
 
-function attachRemoteSync(code) {
-  if (typeof unsubscribeRemote === "function") {
-    unsubscribeRemote();
-    unsubscribeRemote = null;
+async function pullRemoteChanges(silent = true) {
+  if (!state.syncCode || applyingRemoteState || window.__cloudSync.syncing) return;
+  const remoteData = await window.__cloudSync.loadRemote(state.syncCode);
+  if (!remoteData || !Array.isArray(remoteData.approvedIds)) {
+    if (!silent) showToast("No se encontraron datos nuevos en la nube");
+    return;
   }
-  const cleanCode = (code || "").trim().toUpperCase();
-  if (!cleanCode || !window.__cloudSync?.ready) return;
+  const localTime = new Date(state.updatedAt || 0).getTime();
+  const remoteTime = new Date(remoteData.updatedAt || 0).getTime();
 
-  unsubscribeRemote = window.__cloudSync.subscribeRemote(cleanCode, (remoteData) => {
-    if (!remoteData || !Array.isArray(remoteData.approvedIds)) return;
-    if (remoteData.updatedAt && state.updatedAt && remoteData.updatedAt === state.updatedAt) return;
+  if (remoteTime > localTime) {
     applyingRemoteState = true;
     state = {
       ...defaultState(),
       ...remoteData,
-      syncCode: cleanCode,
+      syncCode: state.syncCode,
       settings: { ...defaultState().settings, ...(remoteData.settings || {}) }
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1543,20 +1538,35 @@ function attachRemoteSync(code) {
     updateSaveStatusLabel();
     render();
     applyingRemoteState = false;
-  });
+    showToast("Cambios sincronizados desde otro dispositivo");
+  } else if (!silent) {
+    // Si el dispositivo local tiene cambios más recientes, los sube
+    if (localTime > remoteTime) {
+      await window.__cloudSync.saveRemote(state.syncCode, state);
+    }
+    updateSaveStatusLabel();
+    showToast("Todo está al día entre tus dispositivos");
+  }
+}
+
+function startSyncPolling() {
+  clearInterval(syncPollTimer);
+  if (!state.syncCode) return;
+  // Revisa cada 5 segundos si hubo cambios en el iPad, celular o PC
+  syncPollTimer = setInterval(() => pullRemoteChanges(true), 5000);
 }
 
 async function createAndLinkDeviceCode() {
-  const code = generateSyncCode();
-  state.syncCode = code;
-  saveState();
-  if (window.__cloudSync?.ready) {
-    await window.__cloudSync.saveRemote(code, state);
-    attachRemoteSync(code);
-    showToast(`Enlace en tiempo real activo: ${code}`);
-  } else {
-    showToast(`Código generado: ${code} (usa "Copiar enlace" para abrir en tu iPad)`);
+  showToast("Creando enlace en la nube...");
+  const binId = await window.__cloudSync.createRemoteBin(state);
+  if (!binId) {
+    showToast("No se pudo conectar a internet para crear el código. Revisa tu conexión.");
+    return;
   }
+  state.syncCode = binId;
+  saveState();
+  startSyncPolling();
+  showToast("¡Nube activa! Copia el enlace o código para tu iPad");
   openBackupModal();
 }
 
@@ -1564,76 +1574,76 @@ async function connectToDeviceCode() {
   const input = document.getElementById("syncCodeInput");
   const rawInput = (input?.value || "").trim();
   if (!rawInput) {
-    showToast("Escribe o pega tu código o enlace");
+    showToast("Pega el código o enlace de tu otro dispositivo");
     return;
   }
 
-  // Permite pegar ya sea el código PSI-XXXX-XXXX o el enlace completo con ?sync= o #data=
-  let extractedCode = rawInput.toUpperCase();
+  let extractedCode = rawInput;
   let embeddedPayload = null;
   try {
     if (rawInput.includes("sync=")) {
       const urlObj = new URL(rawInput);
       const qCode = urlObj.searchParams.get("sync");
-      if (qCode) extractedCode = qCode.trim().toUpperCase();
+      if (qCode) extractedCode = qCode.trim();
       if (urlObj.hash && urlObj.hash.startsWith("#data=")) {
         embeddedPayload = JSON.parse(decodeURIComponent(escape(atob(urlObj.hash.slice(6)))));
       }
     } else if (rawInput.includes("#data=")) {
       embeddedPayload = JSON.parse(decodeURIComponent(escape(atob(rawInput.split("#data=")[1]))));
-      extractedCode = embeddedPayload.syncCode || generateSyncCode();
+      extractedCode = embeddedPayload.syncCode || "";
     }
   } catch (e) {}
 
-  state.syncCode = extractedCode;
+  if (!extractedCode) {
+    showToast("Código no válido");
+    return;
+  }
+
+  showToast("Conectando con la nube...");
+  const remote = await window.__cloudSync.loadRemote(extractedCode);
+
+  if (remote && Array.isArray(remote.approvedIds)) {
+    applyingRemoteState = true;
+    state = {
+      ...defaultState(),
+      ...remote,
+      syncCode: extractedCode,
+      settings: { ...defaultState().settings, ...(remote.settings || {}) }
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    saveToIndexedDB(state);
+    applyAppearance();
+    updateTaskBadges();
+    updateSaveStatusLabel();
+    applyingRemoteState = false;
+    startSyncPolling();
+    render();
+    showToast("¡iPad / Dispositivo sincronizado correctamente!");
+    openBackupModal();
+    return;
+  }
 
   if (embeddedPayload && Array.isArray(embeddedPayload.approvedIds)) {
-    applyingRemoteState = true;
     state = {
       ...defaultState(),
       ...embeddedPayload,
       syncCode: extractedCode,
       settings: { ...defaultState().settings, ...(embeddedPayload.settings || {}) }
     };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    applyAppearance();
-    applyingRemoteState = false;
+    saveState();
+    startSyncPolling();
+    render();
+    showToast("Datos cargados y enlazados");
+    openBackupModal();
+    return;
   }
 
-  saveState();
-
-  if (window.__cloudSync?.ready) {
-    const remote = await window.__cloudSync.loadRemote(extractedCode);
-    if (remote && Array.isArray(remote.approvedIds)) {
-      applyingRemoteState = true;
-      state = {
-        ...defaultState(),
-        ...remote,
-        syncCode: extractedCode,
-        settings: { ...defaultState().settings, ...(remote.settings || {}) }
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      applyAppearance();
-      applyingRemoteState = false;
-      attachRemoteSync(extractedCode);
-      showToast("Dispositivo enlazado y sincronizado en tiempo real");
-      render();
-      openBackupModal();
-      return;
-    }
-    await window.__cloudSync.saveRemote(extractedCode, state);
-    attachRemoteSync(extractedCode);
-  }
-  render();
-  showToast(`Código ${extractedCode} vinculado`);
-  openBackupModal();
+  showToast("No se encontró ese código en la nube. Verifica que esté bien copiado.");
 }
 
 function disconnectDeviceCode() {
-  if (typeof unsubscribeRemote === "function") {
-    unsubscribeRemote();
-    unsubscribeRemote = null;
-  }
+  clearInterval(syncPollTimer);
+  syncPollTimer = null;
   state.syncCode = "";
   saveState();
   showToast("Enlace entre dispositivos desactivado");
@@ -1642,12 +1652,11 @@ function disconnectDeviceCode() {
 
 function copySyncLink() {
   if (!state.syncCode) return;
-  const encodedPayload = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
   const baseUrl = window.location.origin && window.location.origin.startsWith("http")
     ? (window.location.origin + window.location.pathname)
     : "";
   const textToCopy = baseUrl
-    ? `${baseUrl}?sync=${encodeURIComponent(state.syncCode)}#data=${encodedPayload}`
+    ? `${baseUrl}?sync=${encodeURIComponent(state.syncCode)}`
     : state.syncCode;
 
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1660,37 +1669,14 @@ function copySyncLink() {
     document.execCommand("copy");
     document.body.removeChild(tmp);
   }
-  showToast(baseUrl ? "Enlace directo con tus datos copiado" : "Código de enlace copiado");
+  showToast(baseUrl ? "Enlace directo copiado (ábrelo en tu iPad)" : "Código copiado (pégalo en tu iPad)");
 }
 
-window.addEventListener("cloud-sync-ready", async () => {
-  updateSaveStatusLabel();
-  if (!state.syncCode) return;
-  const remote = await window.__cloudSync.loadRemote(state.syncCode);
-  if (remote && Array.isArray(remote.approvedIds)) {
-    const localTime = new Date(state.updatedAt || 0).getTime();
-    const remoteTime = new Date(remote.updatedAt || 0).getTime();
-    if (remoteTime > localTime) {
-      applyingRemoteState = true;
-      state = {
-        ...defaultState(),
-        ...remote,
-        syncCode: state.syncCode,
-        settings: { ...defaultState().settings, ...(remote.settings || {}) }
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      applyAppearance();
-      updateTaskBadges();
-      updateSaveStatusLabel();
-      render();
-      applyingRemoteState = false;
-    } else if (localTime > remoteTime) {
-      await window.__cloudSync.saveRemote(state.syncCode, state);
-    }
-  } else {
-    await window.__cloudSync.saveRemote(state.syncCode, state);
+// Al volver a la pestaña en iPad / iPhone / PC, descarga los últimos cambios al instante
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && state.syncCode) {
+    pullRemoteChanges(true);
   }
-  attachRemoteSync(state.syncCode);
 });
 
 function saveToIndexedDB(data) {
@@ -3369,7 +3355,6 @@ function downloadICS() {
 
 function openBackupModal() {
   const activeCode = state.syncCode || "";
-  const cloudAvailable = !!window.__cloudSync?.ready;
 
   document.getElementById("backupModalBody").innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -3377,36 +3362,35 @@ function openBackupModal() {
       <button class="btn btn-outline btn-sm" onclick="closeModal('backupModal')">✕</button>
     </div>
     <p style="font-size:12.5px;color:var(--text-muted);margin:8px 0 12px;">
-      Enlaza tus dispositivos con un mismo código para que cualquier tarea, materia aprobada u horario que modifiques en el iPad se refleje en los demás.
+      Conecta tus dispositivos a la nube para que cada tarea, horario o materia que cambies en el iPad aparezca automáticamente en tus demás equipos (se actualiza cada 5 segundos).
     </p>
 
     <div class="card" style="background:var(--surface-2);box-shadow:none;border-color:var(--primary-border);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <strong style="font-size:13.5px;color:var(--primary);">1. Enlace en Tiempo Real entre Dispositivos</strong>
-        <span class="badge ${activeCode ? 'b-app' : 'b-lock'}">${activeCode ? 'Enlazado: ' + activeCode : 'Sin enlazar'}</span>
+        <strong style="font-size:13.5px;color:var(--primary);">1. Sincronización en Tiempo Real</strong>
+        <span class="badge ${activeCode ? 'b-app' : 'b-lock'}">${activeCode ? 'Conectado a la nube' : 'Sin enlazar'}</span>
       </div>
-      <p style="font-size:12px;color:var(--text-muted);margin:6px 0 8px;">
-        ${cloudAvailable
-          ? 'Sincronización automática activa: genera un código aquí y escríbelo en tu iPad o celular.'
-          : 'Genera tu código y copia el enlace para abrirlo en tu iPad o celular con todo tu progreso.'}
-      </p>
       ${activeCode ? `
-        <div style="padding:9px 11px;border-radius:10px;background:var(--surface-solid);border:1px solid var(--border);margin-bottom:8px;">
-          <div style="font-size:11px;color:var(--text-muted);">Tu código de enlace actual:</div>
-          <div style="font-size:16px;font-weight:800;color:var(--primary);letter-spacing:0.8px;margin-top:2px;">${activeCode}</div>
+        <div style="padding:9px 11px;border-radius:10px;background:var(--surface-solid);border:1px solid var(--border);margin:8px 0;">
+          <div style="font-size:11px;color:var(--text-muted);">Tu código de enlace (pégalo en tu iPad o celular):</div>
+          <div style="font-size:13.5px;font-weight:800;color:var(--primary);word-break:break-all;margin-top:2px;">${activeCode}</div>
         </div>
         <div class="row-flex" style="margin-bottom:8px;">
           <button class="btn btn-primary btn-sm" onclick="copySyncLink()">Copiar enlace / código para iPad</button>
+          <button class="btn btn-green btn-sm" onclick="pullRemoteChanges(false)">Sincronizar ahora</button>
           <button class="btn btn-outline btn-sm" onclick="disconnectDeviceCode()">Desvincular</button>
         </div>
       ` : `
+        <p style="font-size:12px;color:var(--text-muted);margin:6px 0 8px;">
+          Pulsa el botón para generar tu código en la nube y luego pégalo en tu iPad:
+        </p>
         <div class="row-flex" style="margin-bottom:8px;">
-          <button class="btn btn-primary btn-sm" onclick="createAndLinkDeviceCode()">Generar código de enlace</button>
+          <button class="btn btn-primary btn-sm" onclick="createAndLinkDeviceCode()">Generar código en la nube</button>
         </div>
       `}
-      <div style="font-size:11.5px;font-weight:700;margin-top:6px;margin-bottom:4px;">¿Ya tienes un código o enlace de otro dispositivo?</div>
+      <div style="font-size:11.5px;font-weight:700;margin-top:6px;margin-bottom:4px;">¿Ya generaste el código en tu otro dispositivo? Pégalo aquí:</div>
       <div class="row-flex">
-        <input type="text" id="syncCodeInput" class="input-field" style="flex:1;margin-bottom:0;" placeholder="Pega código (PSI-XXXX-XXXX) o enlace..." value="${activeCode}">
+        <input type="text" id="syncCodeInput" class="input-field" style="flex:1;margin-bottom:0;" placeholder="Pega aquí el código o enlace..." value="${activeCode}">
         <button class="btn btn-green btn-sm" onclick="connectToDeviceCode()">Enlazar</button>
       </div>
     </div>
@@ -3560,6 +3544,10 @@ applyAppearance();
 updateTaskBadges();
 updateSaveStatusLabel();
 render();
+if (state.syncCode) {
+  pullRemoteChanges(true);
+  startSyncPolling();
+}
 setTimeout(checkDueTaskNotifications, 1500);
 </script>
 </body>
