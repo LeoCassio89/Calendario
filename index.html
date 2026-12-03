@@ -792,6 +792,40 @@ function loadInitialState() {
   return defaultState();
 }
 
+// Recuperar desde IndexedDB si localStorage fue limpiado por el sistema
+function restoreFromIndexedDBIfNeeded() {
+  try {
+    if (localStorage.getItem(STORAGE_KEY)) return;
+    const req = indexedDB.open("UACJPsicoDB", 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains("kv")) {
+        req.result.createObjectStore("kv");
+      }
+    };
+    req.onsuccess = () => {
+      const tx = req.result.transaction("kv", "readonly");
+      const getReq = tx.objectStore("kv").get("state");
+      getReq.onsuccess = () => {
+        if (getReq.result && Array.isArray(getReq.result.approvedIds)) {
+          state = { ...defaultState(), ...getReq.result };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          render();
+          showToast("Datos recuperados de la memoria local ✓");
+        }
+      };
+    };
+  } catch (e) {}
+}
+
+// Solicitar almacenamiento persistente al navegador móvil para evitar borrado automático
+async function requestPersistentStorage() {
+  try {
+    if (navigator.storage && navigator.storage.persist) {
+      await navigator.storage.persist();
+    }
+  } catch (e) {}
+}
+
 function saveState() {
   state.updatedAt = new Date().toISOString();
   try {
@@ -2027,12 +2061,22 @@ function openBackupModal() {
   document.getElementById("backupModalBody").innerHTML = `
     <div class="sheet-handle"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <h2 style="margin:0;font-size:17px;color:var(--purple-dark);">💾 Respaldo y Pasar a otro Dispositivo</h2>
+      <h2 style="margin:0;font-size:17px;color:var(--purple-dark);">💾 App Instalable y Respaldo Local</h2>
       <button class="btn btn-outline btn-sm" onclick="closeModal('backupModal')">✕</button>
     </div>
     <p style="font-size:12.5px;color:var(--text-muted);margin:8px 0 12px;">
-      Tus cambios se guardan automáticamente en este navegador. Usa cualquiera de estas opciones para llevar tus materias, horarios y tareas a tu compu, tablet o celular:
+      Tus materias, horarios y tareas se guardan automáticamente en la memoria interna de tu celular (<strong>localStorage + IndexedDB persistente</strong>) incluso sin internet.
     </p>
+
+    <div class="card" style="background:#f4f8ff;border-color:#bfdbfe;box-shadow:none;">
+      <strong style="font-size:13.5px;color:#1e3a8a;">📲 Instalar como App en tu Celular</strong>
+      <div style="font-size:12px;color:#1e40af;margin:6px 0 8px;line-height:1.45;">
+        • <strong>Android (Chrome):</strong> Toca el menú <strong>⋮</strong> arriba a la derecha y selecciona <strong>"Agregar a la pantalla principal"</strong> o <strong>"Instalar aplicación"</strong>.<br>
+        • <strong>iPhone / iPad (Safari):</strong> Toca el botón <strong>Compartir ⬆️</strong> abajo y elige <strong>"Agregar a inicio"</strong>.<br>
+        • <em>Nota importante:</em> Para que conserve siempre sus datos, ábrela desde un enlace web (HTTPS) o desde el ícono instalado en tu pantalla de inicio.
+      </div>
+      <button class="btn btn-blue btn-sm" onclick="triggerInstallApp()">📲 Instalar App Ahora</button>
+    </div>
 
     <div class="card" style="background:var(--surface-2);box-shadow:none;">
       <strong style="font-size:13px;">1. Descargar App HTML con tus datos listos</strong>
@@ -2071,6 +2115,14 @@ function render() {
 }
 
 let deferredInstallPrompt = null;
+const isStandaloneMode = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+// Mostrar botón Instalar en el encabezado si aún no está instalada como app
+const initialInstallBtn = document.getElementById('installAppBtn');
+if (initialInstallBtn && !isStandaloneMode) {
+  initialInstallBtn.style.display = 'inline-flex';
+}
+
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredInstallPrompt = e;
@@ -2078,19 +2130,28 @@ window.addEventListener('beforeinstallprompt', (e) => {
   if (installBtn) installBtn.style.display = 'inline-flex';
 });
 
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  const installBtn = document.getElementById('installAppBtn');
+  if (installBtn) installBtn.style.display = 'none';
+  requestPersistentStorage();
+  showToast("¡App instalada en tu celular! Tus datos se guardarán localmente ✓");
+});
+
 function triggerInstallApp() {
   if (deferredInstallPrompt) {
     deferredInstallPrompt.prompt();
     deferredInstallPrompt.userChoice.then(() => {
       deferredInstallPrompt = null;
-      const installBtn = document.getElementById('installAppBtn');
-      if (installBtn) installBtn.style.display = 'none';
     });
   } else {
-    showToast("Abre el menú del navegador (⋮) y toca 'Agregar a pantalla principal'");
+    openBackupModal();
+    showToast("Sigue los pasos azules para agregarla a tu pantalla de inicio");
   }
 }
 
+restoreFromIndexedDBIfNeeded();
+requestPersistentStorage();
 render();
 </script>
 <script>
