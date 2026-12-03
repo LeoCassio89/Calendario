@@ -9,6 +9,86 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Psicología UACJ">
 <title>Mapa Curricular — Psicología UACJ</title>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+  window.__cloudSync = {
+    ready: false,
+    db: null,
+    auth: null,
+    appId: typeof __app_id !== "undefined" ? __app_id : "psicologia-uacj-app",
+    init: async function () {
+      try {
+        if (typeof __firebase_config === "undefined" || !__firebase_config) return;
+        const cfg = JSON.parse(__firebase_config);
+        const app = initializeApp(cfg);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        this.db = db;
+        this.auth = auth;
+        this.ready = true;
+        window.dispatchEvent(new Event("cloud-sync-ready"));
+      } catch (e) {
+        console.warn("Cloud sync unavailable:", e);
+      }
+    },
+    docRef: function (syncCode) {
+      return doc(this.db, "artifacts", this.appId, "public", "data", "psicologia_uacj_sync", syncCode);
+    },
+    saveRemote: async function (syncCode, payload) {
+      if (!this.ready || !syncCode) return;
+      try {
+        await setDoc(this.docRef(syncCode), {
+          data: JSON.stringify(payload),
+          updatedAt: Date.now()
+        });
+      } catch (e) {
+        console.warn("Error saving remote:", e);
+      }
+    },
+    loadRemote: async function (syncCode) {
+      if (!this.ready || !syncCode) return null;
+      try {
+        const snap = await getDoc(this.docRef(syncCode));
+        if (snap.exists() && snap.data()?.data) {
+          return JSON.parse(snap.data().data);
+        }
+      } catch (e) {
+        console.warn("Error loading remote:", e);
+      }
+      return null;
+    },
+    subscribeRemote: function (syncCode, onRemoteData) {
+      if (!this.ready || !syncCode) return () => {};
+      try {
+        return onSnapshot(
+          this.docRef(syncCode),
+          (snap) => {
+            if (snap.exists() && snap.data()?.data) {
+              try {
+                onRemoteData(JSON.parse(snap.data().data));
+              } catch (e) {}
+            }
+          },
+          (err) => {
+            console.warn("Snapshot error:", err);
+          }
+        );
+      } catch (e) {
+        return () => {};
+      }
+    }
+  };
+
+  window.__cloudSync.init();
+</script>
 <style>
   :root {
     --bg: #f6f3fa;
@@ -325,6 +405,7 @@
     color: #ecfdf5;
     align-items: center;
     gap: 5px;
+    cursor: pointer;
   }
   @media (min-width: 540px) {
     .save-badge { display: inline-flex; }
@@ -1159,14 +1240,14 @@
     </nav>
 
     <div class="header-actions">
-      <span id="saveIndicator" class="save-badge"><span class="pulse-dot"></span><span id="saveText">Local</span></span>
+      <span id="saveIndicator" class="save-badge" onclick="openBackupModal()" title="Estado de sincronización"><span class="pulse-dot"></span><span id="saveText">Local</span></span>
       <button class="btn-pill" id="installAppBtn" onclick="triggerInstallApp()">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         Instalar
       </button>
       <button class="btn-pill" onclick="openBackupModal()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-        Respaldo
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M17 2.1l4 4-4 4"/><path d="M3 12.2v-2a4 4 0 0 1 4-4h14"/><path d="M7 21.9l-4-4 4-4"/><path d="M21 11.8v2a4 4 0 0 1-4 4H3"/></svg>
+        Sincronizar
       </button>
     </div>
   </div>
@@ -1222,6 +1303,10 @@
   <button class="drawer-menu-item" id="dmenu-tasks" onclick="closeDrawer(); switchTab('tasks');">
     <span>Ir a Página de Tareas</span>
     <span id="drawerMenuTaskCount" class="badge b-avail">0</span>
+  </button>
+  <button class="drawer-menu-item" id="dmenu-sync" onclick="closeDrawer(); openBackupModal();">
+    <span>Enlazar iPad / Celular / PC</span>
+    <span id="drawerSyncStatus" class="badge b-avail">Sync</span>
   </button>
   <button class="drawer-menu-item" id="dmenu-settings" onclick="openDrawerSection('settings')">
     <span>Ajustes y Apariencia</span>
@@ -1332,8 +1417,20 @@ const EMBEDDED_STATE = null;
 const DAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 const DAYS_SHORT = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
+function generateSyncCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let part1 = "";
+  let part2 = "";
+  for (let i = 0; i < 4; i++) {
+    part1 += chars[Math.floor(Math.random() * chars.length)];
+    part2 += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return `PSI-${part1}-${part2}`;
+}
+
 function defaultState() {
   return {
+    syncCode: "",
     approvedIds: [],
     currentIds: [],
     plannedIds: [],
@@ -1359,32 +1456,53 @@ let taskFilter = "pending";
 let taskCourseFilter = "all";
 let drawerSection = "settings";
 let groupFormDrafts = {};
+let unsubscribeRemote = null;
+let applyingRemoteState = false;
 
 function loadInitialState() {
   try {
+    const params = new URLSearchParams(window.location.search);
+    const linkCode = params.get("sync");
+
     const hash = window.location.hash;
     if (hash && hash.startsWith("#data=")) {
       const decoded = JSON.parse(decodeURIComponent(escape(atob(hash.slice(6)))));
       if (decoded && Array.isArray(decoded.approvedIds)) {
+        if (linkCode) decoded.syncCode = linkCode.trim().toUpperCase();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(decoded));
         history.replaceState(null, "", window.location.pathname + window.location.search);
         return { ...defaultState(), ...decoded };
       }
     }
-  } catch (e) {}
 
-  try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      return { ...defaultState(), ...parsed, settings: { ...defaultState().settings, ...(parsed.settings || {}) } };
+    const base = raw
+      ? { ...defaultState(), ...JSON.parse(raw) }
+      : (EMBEDDED_STATE ? { ...defaultState(), ...EMBEDDED_STATE } : defaultState());
+    base.settings = { ...defaultState().settings, ...(base.settings || {}) };
+    if (linkCode) {
+      base.syncCode = linkCode.trim().toUpperCase();
     }
-  } catch (e) {}
-
-  if (EMBEDDED_STATE) {
-    return { ...defaultState(), ...EMBEDDED_STATE };
+    return base;
+  } catch (e) {
+    return defaultState();
   }
-  return defaultState();
+}
+
+function updateSaveStatusLabel() {
+  const el = document.getElementById("saveText");
+  const drawerBadge = document.getElementById("drawerSyncStatus");
+  const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  if (el) {
+    if (state.syncCode) {
+      el.textContent = window.__cloudSync?.ready ? `Nube ${t}` : `${state.syncCode}`;
+    } else {
+      el.textContent = `Local ${t}`;
+    }
+  }
+  if (drawerBadge) {
+    drawerBadge.textContent = state.syncCode ? state.syncCode : "Local";
+  }
 }
 
 function saveState() {
@@ -1392,14 +1510,188 @@ function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     saveToIndexedDB(state);
-    const el = document.getElementById("saveText");
-    if (el) {
-      const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      el.textContent = t;
+    updateSaveStatusLabel();
+    if (!applyingRemoteState && state.syncCode && window.__cloudSync?.ready) {
+      window.__cloudSync.saveRemote(state.syncCode, state);
     }
   } catch (e) {}
   updateTaskBadges();
 }
+
+function attachRemoteSync(code) {
+  if (typeof unsubscribeRemote === "function") {
+    unsubscribeRemote();
+    unsubscribeRemote = null;
+  }
+  const cleanCode = (code || "").trim().toUpperCase();
+  if (!cleanCode || !window.__cloudSync?.ready) return;
+
+  unsubscribeRemote = window.__cloudSync.subscribeRemote(cleanCode, (remoteData) => {
+    if (!remoteData || !Array.isArray(remoteData.approvedIds)) return;
+    if (remoteData.updatedAt && state.updatedAt && remoteData.updatedAt === state.updatedAt) return;
+    applyingRemoteState = true;
+    state = {
+      ...defaultState(),
+      ...remoteData,
+      syncCode: cleanCode,
+      settings: { ...defaultState().settings, ...(remoteData.settings || {}) }
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    saveToIndexedDB(state);
+    applyAppearance();
+    updateTaskBadges();
+    updateSaveStatusLabel();
+    render();
+    applyingRemoteState = false;
+  });
+}
+
+async function createAndLinkDeviceCode() {
+  const code = generateSyncCode();
+  state.syncCode = code;
+  saveState();
+  if (window.__cloudSync?.ready) {
+    await window.__cloudSync.saveRemote(code, state);
+    attachRemoteSync(code);
+    showToast(`Enlace en tiempo real activo: ${code}`);
+  } else {
+    showToast(`Código generado: ${code} (usa "Copiar enlace" para abrir en tu iPad)`);
+  }
+  openBackupModal();
+}
+
+async function connectToDeviceCode() {
+  const input = document.getElementById("syncCodeInput");
+  const rawInput = (input?.value || "").trim();
+  if (!rawInput) {
+    showToast("Escribe o pega tu código o enlace");
+    return;
+  }
+
+  // Permite pegar ya sea el código PSI-XXXX-XXXX o el enlace completo con ?sync= o #data=
+  let extractedCode = rawInput.toUpperCase();
+  let embeddedPayload = null;
+  try {
+    if (rawInput.includes("sync=")) {
+      const urlObj = new URL(rawInput);
+      const qCode = urlObj.searchParams.get("sync");
+      if (qCode) extractedCode = qCode.trim().toUpperCase();
+      if (urlObj.hash && urlObj.hash.startsWith("#data=")) {
+        embeddedPayload = JSON.parse(decodeURIComponent(escape(atob(urlObj.hash.slice(6)))));
+      }
+    } else if (rawInput.includes("#data=")) {
+      embeddedPayload = JSON.parse(decodeURIComponent(escape(atob(rawInput.split("#data=")[1]))));
+      extractedCode = embeddedPayload.syncCode || generateSyncCode();
+    }
+  } catch (e) {}
+
+  state.syncCode = extractedCode;
+
+  if (embeddedPayload && Array.isArray(embeddedPayload.approvedIds)) {
+    applyingRemoteState = true;
+    state = {
+      ...defaultState(),
+      ...embeddedPayload,
+      syncCode: extractedCode,
+      settings: { ...defaultState().settings, ...(embeddedPayload.settings || {}) }
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    applyAppearance();
+    applyingRemoteState = false;
+  }
+
+  saveState();
+
+  if (window.__cloudSync?.ready) {
+    const remote = await window.__cloudSync.loadRemote(extractedCode);
+    if (remote && Array.isArray(remote.approvedIds)) {
+      applyingRemoteState = true;
+      state = {
+        ...defaultState(),
+        ...remote,
+        syncCode: extractedCode,
+        settings: { ...defaultState().settings, ...(remote.settings || {}) }
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      applyAppearance();
+      applyingRemoteState = false;
+      attachRemoteSync(extractedCode);
+      showToast("Dispositivo enlazado y sincronizado en tiempo real");
+      render();
+      openBackupModal();
+      return;
+    }
+    await window.__cloudSync.saveRemote(extractedCode, state);
+    attachRemoteSync(extractedCode);
+  }
+  render();
+  showToast(`Código ${extractedCode} vinculado`);
+  openBackupModal();
+}
+
+function disconnectDeviceCode() {
+  if (typeof unsubscribeRemote === "function") {
+    unsubscribeRemote();
+    unsubscribeRemote = null;
+  }
+  state.syncCode = "";
+  saveState();
+  showToast("Enlace entre dispositivos desactivado");
+  openBackupModal();
+}
+
+function copySyncLink() {
+  if (!state.syncCode) return;
+  const encodedPayload = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+  const baseUrl = window.location.origin && window.location.origin.startsWith("http")
+    ? (window.location.origin + window.location.pathname)
+    : "";
+  const textToCopy = baseUrl
+    ? `${baseUrl}?sync=${encodeURIComponent(state.syncCode)}#data=${encodedPayload}`
+    : state.syncCode;
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(textToCopy).catch(() => {});
+  } else {
+    const tmp = document.createElement("textarea");
+    tmp.value = textToCopy;
+    document.body.appendChild(tmp);
+    tmp.select();
+    document.execCommand("copy");
+    document.body.removeChild(tmp);
+  }
+  showToast(baseUrl ? "Enlace directo con tus datos copiado" : "Código de enlace copiado");
+}
+
+window.addEventListener("cloud-sync-ready", async () => {
+  updateSaveStatusLabel();
+  if (!state.syncCode) return;
+  const remote = await window.__cloudSync.loadRemote(state.syncCode);
+  if (remote && Array.isArray(remote.approvedIds)) {
+    const localTime = new Date(state.updatedAt || 0).getTime();
+    const remoteTime = new Date(remote.updatedAt || 0).getTime();
+    if (remoteTime > localTime) {
+      applyingRemoteState = true;
+      state = {
+        ...defaultState(),
+        ...remote,
+        syncCode: state.syncCode,
+        settings: { ...defaultState().settings, ...(remote.settings || {}) }
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      applyAppearance();
+      updateTaskBadges();
+      updateSaveStatusLabel();
+      render();
+      applyingRemoteState = false;
+    } else if (localTime > remoteTime) {
+      await window.__cloudSync.saveRemote(state.syncCode, state);
+    }
+  } else {
+    await window.__cloudSync.saveRemote(state.syncCode, state);
+  }
+  attachRemoteSync(state.syncCode);
+});
 
 function saveToIndexedDB(data) {
   try {
@@ -1442,7 +1734,7 @@ function showToast(msg) {
   t.textContent = msg;
   t.classList.add("show");
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2500);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
 }
 
 function getCourse(id) {
@@ -1798,7 +2090,9 @@ function renderMapTab() {
             ${state.approvedIds.length} materias aprobadas • Planeadas: <strong>${planCreds}/${MAX_SEMESTER_CREDITS} cr.</strong>
           </div>
           <div style="font-size:11px;opacity:0.85;margin-top:4px;">
-            Busca por nombre o clave (ej. Psicometría, PSI-I501) o toca una materia para ver seriación.
+            ${state.syncCode
+              ? `Dispositivos enlazados con código <strong>${state.syncCode}</strong>.`
+              : `¿Usas iPad y celular? Toca <strong>Sincronizar</strong> arriba para enlazarlos.`}
           </div>
         </div>
       </div>
@@ -1806,8 +2100,8 @@ function renderMapTab() {
         <button class="btn btn-sm" style="background:rgba(255,255,255,0.22);color:#fff;border:1px solid rgba(255,255,255,0.35);box-shadow:none;" onclick="switchTab('tasks')">
           Tareas (${pendingTasks.length})
         </button>
-        <button class="btn btn-sm" style="background:#fff;color:var(--primary);box-shadow:0 3px 10px rgba(0,0,0,0.14);" onclick="openDrawer('settings')">
-          Colores
+        <button class="btn btn-sm" style="background:#fff;color:var(--primary);box-shadow:0 3px 10px rgba(0,0,0,0.14);" onclick="openBackupModal()">
+          ${state.syncCode ? "Sync Activo" : "Enlazar iPad"}
         </button>
       </div>
     </div>
@@ -2916,6 +3210,7 @@ function toggleDarkMode(val) {
 function renderDrawerContent() {
   document.getElementById("dmenu-tasks")?.classList.toggle("active", currentTab === "tasks");
   document.getElementById("dmenu-settings")?.classList.toggle("active", true);
+  updateSaveStatusLabel();
 
   const body = document.getElementById("drawerDynamicBody");
   if (!body) return;
@@ -3073,29 +3368,63 @@ function downloadICS() {
 }
 
 function openBackupModal() {
+  const activeCode = state.syncCode || "";
+  const cloudAvailable = !!window.__cloudSync?.ready;
+
   document.getElementById("backupModalBody").innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <h2 style="margin:0;font-size:17px;color:var(--primary);">Respaldo y Sincronización</h2>
+      <h2 style="margin:0;font-size:17px;color:var(--primary);">Sincronizar iPad, Celular y PC</h2>
       <button class="btn btn-outline btn-sm" onclick="closeModal('backupModal')">✕</button>
     </div>
     <p style="font-size:12.5px;color:var(--text-muted);margin:8px 0 12px;">
-      Tus cambios se guardan automáticamente en este dispositivo. Usa estas opciones para pasar tu progreso a otro equipo o calendario:
+      Enlaza tus dispositivos con un mismo código para que cualquier tarea, materia aprobada u horario que modifiques en el iPad se refleje en los demás.
     </p>
 
+    <div class="card" style="background:var(--surface-2);box-shadow:none;border-color:var(--primary-border);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <strong style="font-size:13.5px;color:var(--primary);">1. Enlace en Tiempo Real entre Dispositivos</strong>
+        <span class="badge ${activeCode ? 'b-app' : 'b-lock'}">${activeCode ? 'Enlazado: ' + activeCode : 'Sin enlazar'}</span>
+      </div>
+      <p style="font-size:12px;color:var(--text-muted);margin:6px 0 8px;">
+        ${cloudAvailable
+          ? 'Sincronización automática activa: genera un código aquí y escríbelo en tu iPad o celular.'
+          : 'Genera tu código y copia el enlace para abrirlo en tu iPad o celular con todo tu progreso.'}
+      </p>
+      ${activeCode ? `
+        <div style="padding:9px 11px;border-radius:10px;background:var(--surface-solid);border:1px solid var(--border);margin-bottom:8px;">
+          <div style="font-size:11px;color:var(--text-muted);">Tu código de enlace actual:</div>
+          <div style="font-size:16px;font-weight:800;color:var(--primary);letter-spacing:0.8px;margin-top:2px;">${activeCode}</div>
+        </div>
+        <div class="row-flex" style="margin-bottom:8px;">
+          <button class="btn btn-primary btn-sm" onclick="copySyncLink()">Copiar enlace / código para iPad</button>
+          <button class="btn btn-outline btn-sm" onclick="disconnectDeviceCode()">Desvincular</button>
+        </div>
+      ` : `
+        <div class="row-flex" style="margin-bottom:8px;">
+          <button class="btn btn-primary btn-sm" onclick="createAndLinkDeviceCode()">Generar código de enlace</button>
+        </div>
+      `}
+      <div style="font-size:11.5px;font-weight:700;margin-top:6px;margin-bottom:4px;">¿Ya tienes un código o enlace de otro dispositivo?</div>
+      <div class="row-flex">
+        <input type="text" id="syncCodeInput" class="input-field" style="flex:1;margin-bottom:0;" placeholder="Pega código (PSI-XXXX-XXXX) o enlace..." value="${activeCode}">
+        <button class="btn btn-green btn-sm" onclick="connectToDeviceCode()">Enlazar</button>
+      </div>
+    </div>
+
     <div class="card" style="background:var(--surface-2);box-shadow:none;">
-      <strong style="font-size:13px;">1. Descargar App HTML con tus datos</strong>
+      <strong style="font-size:13px;">2. Descargar App HTML con tus datos</strong>
       <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;">Descarga este archivo y ábrelo en otro dispositivo con todo tu progreso ya cargado.</p>
       <button class="btn btn-primary btn-sm" onclick="downloadStandaloneHTML()">Descargar App con mis datos (.html)</button>
     </div>
 
     <div class="card" style="background:var(--surface-2);box-shadow:none;">
-      <strong style="font-size:13px;">2. Exportar Horario a Calendario</strong>
+      <strong style="font-size:13px;">3. Exportar Horario a Calendario</strong>
       <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;">Importa tus clases y prácticas actuales en Google Calendar o Apple Calendar.</p>
       <button class="btn btn-blue btn-sm" onclick="downloadICS()">Descargar Horario (.ics)</button>
     </div>
 
     <div class="card" style="background:var(--surface-2);box-shadow:none;">
-      <strong style="font-size:13px;">3. Archivo JSON o Código Rápido</strong>
+      <strong style="font-size:13px;">4. Archivo JSON o Código Rápido</strong>
       <div class="row-flex" style="margin:8px 0;">
         <button class="btn btn-outline btn-sm" onclick="downloadJSONBackup()">Exportar .JSON</button>
         <label class="btn btn-outline btn-sm" style="cursor:pointer;">
@@ -3137,12 +3466,12 @@ function triggerInstallApp() {
         <button class="btn btn-outline btn-sm" onclick="closeModal('detailModal')">✕</button>
       </div>
       <p style="font-size:13px;color:var(--text-muted);margin:10px 0;">
-        Para que tu celular la instale como aplicación independiente y conserve siempre tus datos en local:
+        Para que tu iPad o celular la instale como aplicación independiente y conserve siempre tus datos en local:
       </p>
       <div class="card" style="background:var(--surface-2);box-shadow:none;font-size:12.5px;line-height:1.5;">
         <strong>1. Ábrela desde un enlace HTTPS:</strong> si abriste el archivo local desde Descargas, súbelo gratis a <em>Netlify Drop</em> o <em>GitHub Pages</em>.<br><br>
         <strong>2. En Android (Chrome):</strong> toca el menú <strong>⋮</strong> arriba a la derecha y selecciona <strong>"Instalar aplicación"</strong>.<br><br>
-        <strong>3. En iPhone / iPad (Safari):</strong> toca <strong>Compartir</strong> y elige <strong>"Agregar a inicio"</strong>.
+        <strong>3. En iPad / iPhone (Safari):</strong> toca <strong>Compartir</strong> y elige <strong>"Agregar a inicio"</strong>.
       </div>
     `;
     openModal("detailModal");
@@ -3229,6 +3558,7 @@ function triggerInstallApp() {
 
 applyAppearance();
 updateTaskBadges();
+updateSaveStatusLabel();
 render();
 setTimeout(checkDueTaskNotifications, 1500);
 </script>
