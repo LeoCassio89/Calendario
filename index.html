@@ -2568,13 +2568,249 @@ function renderTasksTab() {
       </div>
 
       <div class="card">
-        <div class="section-title"><span>Datos Escolares Guardados</span></div>
-        <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 10px;">
-          Consulta o edita tu matrícula, correo institucional y contraseña escolar.
-        </p>
-        <button class="btn btn-primary btn-sm" onclick="closeDrawer(); openStudentInfoModal(false);">Ver / Editar Datos Escolares</button>
+        <div class="section-title"><span>Lista de Tareas (${filteredTasks.length})</span></div>
+
+        <div class="filters">
+          <button class="chip ${taskFilter==='pending'?'active':''}" onclick="taskFilter='pending'; render()">Pendientes (${pendingCount})</button>
+          <button class="chip ${taskFilter==='high'?'active':''}" onclick="taskFilter='high'; render()">Urgentes (${urgentCount})</button>
+          <button class="chip ${taskFilter==='done'?'active':''}" onclick="taskFilter='done'; render()">Completadas (${doneCount})</button>
+          <button class="chip ${taskFilter==='all'?'active':''}" onclick="taskFilter='all'; render()">Todas (${state.tasks.length})</button>
+        </div>
+
+        <select onchange="taskCourseFilter=this.value; render()">
+          <option value="all" ${taskCourseFilter==='all'?'selected':''}>Filtrar por materia: Todas</option>
+          ${COURSES.map(c => `<option value="${c.id}" ${taskCourseFilter===c.id?'selected':''}>${c.name}</option>`).join("")}
+        </select>
+
+        ${filteredTasks.length ? filteredTasks.map(t => {
+          const c = getCourse(t.courseId);
+          return `
+            <div class="task-item ${t.done ? 'done' : ''}">
+              <div style="display:flex;align-items:flex-start;gap:9px;flex:1;min-width:0;cursor:pointer;" onclick="toggleTask('${t.id}')">
+                <input type="checkbox" ${t.done ? 'checked' : ''} style="margin-top:3px;">
+                <div style="min-width:0;">
+                  <div style="font-size:13.5px;font-weight:800;word-break:break-word;">${t.title}</div>
+                  <div style="font-size:11.5px;color:var(--primary);font-weight:700;">${c ? c.name : 'General'}</div>
+                  ${t.notes ? `<div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${t.notes}</div>` : ""}
+                  <div class="badges" style="margin-top:5px;">
+                    <span class="badge ${prioBadge[t.priority] || 'b-plan'}">Prioridad ${t.priority || 'media'}</span>
+                    ${t.due ? `<span class="badge b-avail">Entrega: ${formatDateTime(t.due)}</span>` : ""}
+                    ${t.remind && !t.done ? `<span class="badge b-app">Aviso activo</span>` : ""}
+                  </div>
+                </div>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="deleteTask('${t.id}')">✕</button>
+            </div>
+          `;
+        }).join("") : `<div style="font-size:13px;color:var(--text-muted);padding:12px 0;">No hay tareas en esta vista.</div>`}
       </div>
-    `;
+    </div>
+  `;
+}
+
+function formatDateTime(iso) {
+  if (!iso) return "";
+  try {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return iso;
+    return d.toLocaleDateString("es-MX", { day: "2-digit", month: "short" }) + " " +
+           d.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+  } catch (e) {
+    return iso;
+  }
+}
+
+function addPageTask() {
+  const titleEl = document.getElementById("pageTaskTitle");
+  const title = (titleEl?.value || "").trim();
+  if (!title) {
+    showToast("Escribe el título de la tarea");
+    return;
+  }
+  const courseId = document.getElementById("pageTaskCourse")?.value || "";
+  const notes = (document.getElementById("pageTaskNotes")?.value || "").trim();
+  const due = document.getElementById("pageTaskDue")?.value || "";
+  const priority = document.getElementById("pageTaskPrio")?.value || "media";
+  const remind = !!document.getElementById("pageTaskRemind")?.checked;
+
+  state.tasks.push({
+    id: "t-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+    courseId,
+    title,
+    notes,
+    due,
+    priority,
+    remind,
+    notified: false,
+    done: false
+  });
+  saveState();
+  showToast("Tarea agregada");
+  render();
+}
+
+function addQuickTaskForCourse(courseId) {
+  const titleEl = document.getElementById("modalQuickTaskTitle");
+  const title = (titleEl?.value || "").trim();
+  if (!title) {
+    showToast("Escribe el nombre de la tarea");
+    return;
+  }
+  const due = document.getElementById("modalQuickTaskDue")?.value || "";
+  state.tasks.push({
+    id: "t-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+    courseId,
+    title,
+    notes: "",
+    due,
+    priority: "media",
+    remind: true,
+    notified: false,
+    done: false
+  });
+  saveState();
+  showToast("Tarea añadida a la materia");
+  openCourseDetail(courseId);
+}
+
+function toggleTask(id) {
+  const t = state.tasks.find(x => x.id === id);
+  if (!t) return;
+  t.done = !t.done;
+  saveState();
+  render();
+}
+
+function deleteTask(id) {
+  state.tasks = state.tasks.filter(x => x.id !== id);
+  saveState();
+  render();
+}
+
+function updateTaskBadges() {
+  const count = state.tasks.filter(t => !t.done).length;
+  ["drawerPendingBadge", "dnavTaskCount", "navTaskCount"].forEach(elId => {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    el.textContent = count;
+    el.style.display = count > 0 ? "inline-flex" : "none";
+  });
+  const menuEl = document.getElementById("drawerMenuTaskCount");
+  if (menuEl) menuEl.textContent = count;
+}
+
+function updateNotifyLead(mins) {
+  state.settings.notifyBeforeMin = parseInt(mins, 10) || 60;
+  saveState();
+  showToast("Tiempo de aviso actualizado");
+  render();
+}
+
+function requestNotificationsPermission() {
+  if (!("Notification" in window)) {
+    showToast("Este navegador no soporta notificaciones push");
+    return;
+  }
+  Notification.requestPermission().then(perm => {
+    if (perm === "granted") showToast("Notificaciones activadas");
+    render();
+  });
+}
+
+function sendTestTaskNotification() {
+  if ("Notification" in window && Notification.permission === "granted") {
+    new Notification("Psicología UACJ", { body: "¡Tus avisos de tareas están funcionando!" });
+  } else {
+    showToast("Activa primero el permiso de notificaciones");
+  }
+}
+
+function checkDueTaskNotifications() {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const leadMs = (state.settings.notifyBeforeMin || 60) * 60000;
+  const now = Date.now();
+  let changed = false;
+  state.tasks.forEach(t => {
+    if (t.done || !t.remind || t.notified || !t.due) return;
+    const dueMs = new Date(t.due).getTime();
+    if (!isNaN(dueMs) && dueMs - now <= leadMs && dueMs - now > -3600000) {
+      const c = getCourse(t.courseId);
+      new Notification(`Entrega próxima: ${t.title}`, {
+        body: `${c ? c.name + " • " : ""}${formatDateTime(t.due)}`
+      });
+      t.notified = true;
+      changed = true;
+    }
+  });
+  if (changed) saveState();
+}
+
+// --- DRAWER (MENÚ DE 3 RAYITAS) & APARIENCIA ---
+function openDrawer() {
+  document.getElementById("drawerBackdrop")?.classList.add("open");
+  document.getElementById("drawerPanel")?.classList.add("open");
+  openDrawerSection(drawerSection || "settings");
+}
+
+function closeDrawer() {
+  document.getElementById("drawerBackdrop")?.classList.remove("open");
+  document.getElementById("drawerPanel")?.classList.remove("open");
+}
+
+function openDrawerSection(sec) {
+  drawerSection = sec;
+  const body = document.getElementById("drawerDynamicBody");
+  if (!body) return;
+  const themes = [
+    { id: "default", name: "Morado UACJ", color: "#6b21a8" },
+    { id: "ocean", name: "Azul Océano", color: "#1d4ed8" },
+    { id: "teal", name: "Verde Esmeralda", color: "#0f766e" },
+    { id: "rose", name: "Vino / Carmesí", color: "#be123c" },
+    { id: "pink", name: "Rosa Clínico", color: "#db2777" },
+    { id: "orange", name: "Naranja Ámbar", color: "#ea580c" },
+    { id: "gold", name: "Dorado", color: "#d97706" }
+  ];
+  const s = state.settings || defaultState().settings;
+
+  body.innerHTML = `
+    <div style="font-size:13px;font-weight:800;color:var(--primary);margin-bottom:8px;">Apariencia y Tema</div>
+    <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);font-size:13px;font-weight:700;cursor:pointer;margin-bottom:10px;">
+      <span>Modo Oscuro</span>
+      <input type="checkbox" ${s.darkMode ? "checked" : ""} onchange="toggleDarkMode(this.checked)">
+    </label>
+
+    <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:4px;">Color principal</div>
+    <div class="swatch-grid">
+      ${themes.map(th => `
+        <button type="button" class="swatch-btn ${(s.theme || 'default') === th.id ? 'active' : ''}" onclick="setThemeColor('${th.id}')">
+          <span class="swatch-dot" style="background:${th.color};"></span>
+          <span>${th.name}</span>
+        </button>
+      `).join("")}
+    </div>
+
+    <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);">
+      <div style="font-size:12.5px;font-weight:800;color:var(--primary);margin-bottom:6px;">Datos Escolares</div>
+      <p style="font-size:12px;color:var(--text-muted);margin:0 0 8px;">
+        Consulta o edita tu matrícula, correo institucional y contraseña escolar.
+      </p>
+      <button class="btn btn-primary btn-sm" style="width:100%;" onclick="closeDrawer(); openStudentInfoModal(false);">Ver / Editar Datos Escolares</button>
+    </div>
+  `;
+}
+
+function toggleDarkMode(val) {
+  state.settings.darkMode = !!val;
+  applyAppearance();
+  saveState();
+  openDrawerSection("settings");
+}
+
+function setThemeColor(themeId) {
+  state.settings.theme = themeId;
+  applyAppearance();
+  saveState();
+  openDrawerSection("settings");
 }
 
 // --- STUDENT INFO (MATRÍCULA, CORREO Y CONTRASEÑA) ---
@@ -2842,6 +3078,10 @@ function renderProgressTab() {
       </div>
     </div>
   `;
+}
+
+function getTransferCode() {
+  return btoa(unescape(encodeURIComponent(JSON.stringify(state))));
 }
 
 function copyTransferCode() {
