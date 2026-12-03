@@ -8,8 +8,111 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Psico UACJ">
-<link rel="icon" href="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%234a1564%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%237e22ce%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%3C/defs%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22url%28%23g%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22256%22%20cy%3D%22210%22%20r%3D%2292%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2224%22/%3E%0A%20%20%3Cpath%20d%3D%22M256%20302%20V404%20M206%20354%20H306%22%20stroke%3D%22%23e9d5ff%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Ccircle%20cx%3D%22256%22%20cy%3D%22210%22%20r%3D%2234%22%20fill%3D%22%23e9d5ff%22/%3E%0A%3C/svg%3E">
+<link id="dynamicFavicon" rel="icon" type="image/png">
+<link id="dynamicAppleIcon" rel="apple-touch-icon">
+<link id="dynamicManifest" rel="manifest">
 <title>Mapa Curricular — Psicología UACJ (ICSA)</title>
+<script>
+// Genera íconos PNG reales (192x192 y 512x512) y Web App Manifest antes de cargar la página
+// para que Chrome Android reconozca la app como PWA instalable (y no solo acceso directo).
+(function initInstallablePWA() {
+  try {
+    function makePngIcon(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, '#4a1564');
+      grad.addColorStop(1, '#7e22ce');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      // Símbolo Psi / Psicología estilizado
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = Math.round(size * 0.055);
+      ctx.lineCap = 'round';
+
+      const cx = size * 0.5;
+      const cy = size * 0.42;
+      const r = size * 0.2;
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI, false);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(cx, size * 0.2);
+      ctx.lineTo(cx, size * 0.78);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(cx - size * 0.12, size * 0.78);
+      ctx.lineTo(cx + size * 0.12, size * 0.78);
+      ctx.stroke();
+
+      return canvas.toDataURL('image/png');
+    }
+
+    const icon192 = makePngIcon(192);
+    const icon512 = makePngIcon(512);
+
+    const fav = document.getElementById('dynamicFavicon');
+    if (fav) fav.href = icon192;
+    const apple = document.getElementById('dynamicAppleIcon');
+    if (apple) apple.href = icon512;
+
+    const startUrl = window.location.href.split('#')[0];
+    const manifestObj = {
+      name: "Psicología UACJ (ICSA) — Planificador",
+      short_name: "Psico UACJ",
+      description: "Mapa curricular, planeador de horarios y avance de Psicología UACJ (381 créditos).",
+      start_url: startUrl,
+      scope: "./",
+      display: "standalone",
+      background_color: "#f5f3f7",
+      theme_color: "#4a1564",
+      orientation: "portrait",
+      icons: [
+        { src: icon192, sizes: "192x192", type: "image/png", purpose: "any" },
+        { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+      ]
+    };
+
+    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+    const manifestEl = document.getElementById('dynamicManifest');
+    if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      const swCode = `
+        const CACHE_NAME = 'uacj-psico-pwa-v2';
+        self.addEventListener('install', (e) => {
+          e.waitUntil(
+            caches.open(CACHE_NAME).then((cache) => cache.addAll(['./']).catch(() => {}))
+          );
+          self.skipWaiting();
+        });
+        self.addEventListener('activate', (e) => {
+          e.waitUntil(self.clients.claim());
+        });
+        self.addEventListener('fetch', (e) => {
+          if (e.request.method !== 'GET') return;
+          e.respondWith(
+            fetch(e.request).then((resp) => {
+              const copy = resp.clone();
+              caches.open(CACHE_NAME).then((c) => c.put(e.request, copy)).catch(() => {});
+              return resp;
+            }).catch(() => caches.match(e.request))
+          );
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+    }
+  } catch (e) {}
+})();
+</script>
 <style>
   :root {
     --bg: #f5f3f7;
@@ -456,7 +559,6 @@
     .modal-card { border-radius: 22px; padding: 18px 22px 22px; }
   }
 
-  /* Estilo fiel a la captura para el modal de Opciones de Horario */
   .sheet-handle {
     width: 38px;
     height: 4px;
@@ -615,8 +717,8 @@
     </div>
     <div class="header-actions">
       <span id="saveIndicator" class="save-badge">Guardado local</span>
-      <button class="btn-pill" id="installAppBtn" style="display:none;background:rgba(37,99,235,0.65);" onclick="triggerInstallApp()">📲 Instalar</button>
-      <button class="btn-pill" onclick="openBackupModal()">💾 Respaldo / Pasar</button>
+      <button class="btn-pill" id="installAppBtn" style="display:none;background:rgba(37,99,235,0.75);" onclick="triggerInstallApp()">📲 Instalar App</button>
+      <button class="btn-pill" onclick="openBackupModal()">💾 Respaldo</button>
     </div>
   </div>
 </header>
@@ -638,17 +740,14 @@
   </button>
 </nav>
 
-<!-- Detail Modal -->
 <div class="modal-backdrop" id="detailModal" onclick="if(event.target===this) closeModal('detailModal')">
   <div class="modal-card" id="detailModalBody"></div>
 </div>
 
-<!-- Group Schedule Option Modal (Nuevo / Editar igual a la foto) -->
 <div class="modal-backdrop" id="groupModal" onclick="if(event.target===this) closeModal('groupModal')">
   <div class="modal-card" id="groupModalBody"></div>
 </div>
 
-<!-- Backup / Sync Modal -->
 <div class="modal-backdrop" id="backupModal" onclick="if(event.target===this) closeModal('backupModal')">
   <div class="modal-card" id="backupModalBody"></div>
 </div>
@@ -662,7 +761,6 @@ const OPTATIVE_CREDITS_PLAN = 48;
 const MAX_SEMESTER_CREDITS = 52;
 
 const COURSES = [
-  // PRINCIPIANTE - Col 1
   { id: "psicologia-general", name: "Psicología General", credits: 8, type: "Obligatoria", level: "Principiante", col: 1, dark: true, prereqs: [] },
   { id: "neuroanatomia", name: "Neuroanatomía", credits: 8, type: "Obligatoria", level: "Principiante", col: 1, dark: false, prereqs: [] },
   { id: "teoria-conocimiento", name: "Introducción a la Teoría del Conocimiento", credits: 8, type: "Obligatoria", level: "Principiante", col: 1, dark: true, prereqs: [] },
@@ -670,7 +768,6 @@ const COURSES = [
   { id: "ingles-1", name: "Inglés Comunicativo I", credits: 5, type: "Obligatoria", level: "Principiante", col: 1, dark: true, prereqs: [] },
   { id: "optativa-1", name: "Optativa I", credits: 8, type: "Optativa", level: "Principiante", col: 1, dark: false, prereqs: [] },
 
-  // PRINCIPIANTE - Col 2
   { id: "medicion-1", name: "Medición en Psicología I", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, dark: false, prereqs: [] },
   { id: "sensopercepcion", name: "Sensopercepción", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, dark: true, prereqs: ["neuroanatomia"] },
   { id: "cultura-sociedad", name: "Cultura y Sociedad Mexicana", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, dark: false, prereqs: [] },
@@ -678,7 +775,6 @@ const COURSES = [
   { id: "ingles-2", name: "Inglés Comunicativo II", credits: 5, type: "Obligatoria", level: "Principiante", col: 2, dark: false, prereqs: ["ingles-1"] },
   { id: "competencias-comunicativas", name: "Competencias Comunicativas con Enfoque de Género", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, dark: true, prereqs: [] },
 
-  // PRINCIPIANTE - Col 3
   { id: "medicion-2", name: "Medición en Psicología II", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, dark: true, prereqs: ["medicion-1"] },
   { id: "desarrollo-psicologico", name: "Desarrollo Psicológico", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, dark: false, prereqs: [] },
   { id: "corrientes-contemporaneas", name: "Corrientes Contemporáneas de la Psicología", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, dark: true, prereqs: [] },
@@ -686,7 +782,6 @@ const COURSES = [
   { id: "ingles-3", name: "Inglés Comunicativo III", credits: 5, type: "Obligatoria", level: "Principiante", col: 3, dark: true, prereqs: ["ingles-2"] },
   { id: "pensamiento-lenguaje", name: "Pensamiento y Lenguaje", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, dark: false, prereqs: ["psicologia-general", "bases-biologicas"] },
 
-  // INTERMEDIO - Col 1
   { id: "medicion-3", name: "Medición en Psicología III", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, dark: true, prereqs: ["medicion-2"] },
   { id: "etica", name: "Ética", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, dark: false, prereqs: [] },
   { id: "psicologia-social", name: "Psicología Social", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, dark: true, prereqs: ["psicologia-general", "medicion-2"] },
@@ -694,7 +789,6 @@ const COURSES = [
   { id: "pensamiento-critico", name: "Pensamiento Crítico y Creativo", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, dark: true, prereqs: ["procesos-aprendizaje", "pensamiento-lenguaje"] },
   { id: "optativa-2", name: "Optativa II", credits: 8, type: "Optativa", level: "Intermedio", col: 1, dark: false, prereqs: [] },
 
-  // INTERMEDIO - Col 2
   { id: "psicometria", name: "Psicometría", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, dark: false, prereqs: ["medicion-3", "etica"] },
   { id: "psicopatologia", name: "Psicopatología", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, dark: true, prereqs: ["procesos-aprendizaje", "motivacion-emocion", "pensamiento-lenguaje"] },
   { id: "entrevista-psicologica", name: "Entrevista Psicológica", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, dark: false, prereqs: ["medicion-3"] },
@@ -702,7 +796,6 @@ const COURSES = [
   { id: "metodologia-cs", name: "Metodología de las Ciencias Sociales", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, dark: false, prereqs: [] },
   { id: "optativa-3", name: "Optativa III", credits: 8, type: "Optativa", level: "Intermedio", col: 2, dark: true, prereqs: [] },
 
-  // INTERMEDIO - Col 3
   { id: "psicologia-clinica", name: "Psicología Clínica", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, dark: true, prereqs: ["psicopatologia", "psicometria", "entrevista-psicologica"] },
   { id: "psicologia-educativa", name: "Psicología Educativa", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, dark: false, prereqs: ["desarrollo-psicologico", "procesos-aprendizaje", "psicometria"] },
   { id: "psicologia-organizacional", name: "Psicología Organizacional", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, dark: true, prereqs: ["psicologia-social", "entrevista-psicologica"] },
@@ -710,19 +803,16 @@ const COURSES = [
   { id: "topicos-1", name: "Tópicos en Psicología I", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, dark: true, prereqs: [], minCredits: 200, note: "Mín. 200 Créditos" },
   { id: "servicio-social", name: "Servicio Social", credits: 6, type: "Obligatoria", level: "Intermedio", col: 3, dark: false, prereqs: [], minCredits: 135, note: "A partir de nivel intermedio (≥135 créd.)" },
 
-  // AVANZADO - Col 1
   { id: "practicas-1", name: "Prácticas I", credits: 6, type: "Obligatoria", level: "Avanzado", col: 1, dark: true, prereqs: ["psicologia-clinica", "psicologia-educativa", "psicologia-organizacional"] },
   { id: "topicos-2", name: "Tópicos en Psicología II", credits: 8, type: "Obligatoria", level: "Avanzado", col: 1, dark: false, prereqs: ["topicos-1"] },
   { id: "psicoterapia", name: "Psicoterapia", credits: 8, type: "Obligatoria", level: "Avanzado", col: 1, dark: true, prereqs: ["psicologia-clinica", "psicologia-experimental", "entrevista-psicologica", "psicologia-educativa", "psicologia-organizacional"] },
   { id: "competencias-ciudadania", name: "Competencias para el Ejercicio de la Ciudadanía", credits: 8, type: "Obligatoria", level: "Avanzado", col: 1, dark: false, prereqs: ["competencias-desarrollo"] },
 
-  // AVANZADO - Col 2
   { id: "practicas-2", name: "Prácticas II", credits: 6, type: "Obligatoria", level: "Avanzado", col: 2, dark: false, prereqs: ["practicas-1"] },
   { id: "modificacion-conducta", name: "Modificación de Conducta", credits: 8, type: "Obligatoria", level: "Avanzado", col: 2, dark: true, prereqs: ["psicologia-clinica"] },
   { id: "seminario-investigacion-1", name: "Seminario de Investigación I", credits: 10, type: "Obligatoria", level: "Avanzado", col: 2, dark: false, prereqs: ["teoria-conocimiento", "medicion-3", "psicologia-educativa", "metodologia-cs", "competencias-comunicativas", "psicologia-experimental", "psicometria"] },
   { id: "optativa-4", name: "Optativa IV", credits: 8, type: "Optativa", level: "Avanzado", col: 2, dark: true, prereqs: [] },
 
-  // AVANZADO - Col 3
   { id: "practicas-3", name: "Prácticas III", credits: 6, type: "Obligatoria", level: "Avanzado", col: 3, dark: true, prereqs: ["practicas-2"] },
   { id: "intervencion-comunitaria", name: "Intervención Comunitaria", credits: 8, type: "Obligatoria", level: "Avanzado", col: 3, dark: false, prereqs: ["psicologia-social", "psicologia-experimental", "modificacion-conducta"] },
   { id: "seminario-investigacion-2", name: "Seminario de Investigación II", credits: 10, type: "Obligatoria", level: "Avanzado", col: 3, dark: true, prereqs: ["seminario-investigacion-1"] },
@@ -748,14 +838,10 @@ function defaultState() {
     approvedIds: [],
     currentIds: [],
     plannedIds: [],
-    // candidateGroups: { [courseId]: [ { id, teacher, groupName, room, note, sameTimeAllDays, slots: [{ day, start, end }] } ] }
     candidateGroups: {},
-    // scheduleOptions: [ { id, name, selections: { [courseId]: groupId } } ]
     scheduleOptions: [{ id: "opt-1", name: "Opción A", selections: {} }],
     activeOptionId: "opt-1",
-    // currentSchedule: [ { courseId, groupName, room, slots: [{ day, start, end }] } ]
     currentSchedule: [],
-    // tasks: [ { id, courseId, title, dueDate, done } ]
     tasks: [],
     updatedAt: new Date().toISOString()
   };
@@ -792,7 +878,6 @@ function loadInitialState() {
   return defaultState();
 }
 
-// Recuperar desde IndexedDB si localStorage fue limpiado por el sistema
 function restoreFromIndexedDBIfNeeded() {
   try {
     if (localStorage.getItem(STORAGE_KEY)) return;
@@ -817,7 +902,6 @@ function restoreFromIndexedDBIfNeeded() {
   } catch (e) {}
 }
 
-// Solicitar almacenamiento persistente al navegador móvil para evitar borrado automático
 async function requestPersistentStorage() {
   try {
     if (navigator.storage && navigator.storage.persist) {
@@ -857,7 +941,7 @@ function showToast(msg) {
   t.textContent = msg;
   t.classList.add("show");
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
 }
 
 function getCourse(id) {
@@ -1141,7 +1225,7 @@ function renderMapTab() {
 }
 
 // ============================================================================
-// PLANNER & MODAL DE OPCIÓN DE HORARIO (MISMA HORA TODOS LOS DÍAS / DISTINTA)
+// PLANNER & MODAL DE OPCIÓN DE HORARIO
 // ============================================================================
 function timeToMin(t) {
   const [h, m] = t.split(":").map(Number);
@@ -1166,7 +1250,6 @@ function buildTimeOptions(selectedVal) {
       html += `<option value="${val}" ${val === selectedVal ? "selected" : ""}>${formatTime12h(val)}</option>`;
     }
   }
-  // Si el usuario tenía una hora fuera de múltiplos de 30 min, conservarla
   if (selectedVal && !html.includes(`value="${selectedVal}"`)) {
     html = `<option value="${selectedVal}" selected>${formatTime12h(selectedVal)}</option>` + html;
   }
@@ -1217,7 +1300,6 @@ function getOptionConflicts(option) {
   return { entries, conflicts };
 }
 
-// Estado temporal del modal estilo foto
 let groupModalDraft = null;
 
 function openGroupModal(courseId, editGroupId = null) {
@@ -1284,7 +1366,6 @@ function toggleDraftDay(dayName) {
     groupModalDraft.selectedDays.splice(idx, 1);
   } else {
     groupModalDraft.selectedDays.push(dayName);
-    // Mantener orden natural de Lunes a Sábado
     groupModalDraft.selectedDays.sort((a, b) => DAYS.indexOf(a) - DAYS.indexOf(b));
     if (!groupModalDraft.perDayTimes[dayName]) {
       groupModalDraft.perDayTimes[dayName] = {
@@ -1300,7 +1381,6 @@ function setDraftScheduleMode(isSame) {
   if (!groupModalDraft) return;
   groupModalDraft.sameTimeAllDays = isSame;
   if (!isSame) {
-    // Asegurar que cada día seleccionado tenga sus propias horas inicializadas
     groupModalDraft.selectedDays.forEach(d => {
       if (!groupModalDraft.perDayTimes[d]) {
         groupModalDraft.perDayTimes[d] = {
@@ -2018,9 +2098,9 @@ function downloadStandaloneHTML() {
   const blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `mi-planificador-psicologia-uacj.html`;
+  a.download = `index.html`;
   a.click();
-  showToast("App HTML descargada con tus datos");
+  showToast("Archivo index.html descargado con tus datos");
 }
 
 function downloadICS() {
@@ -2058,40 +2138,43 @@ function downloadICS() {
 }
 
 function openBackupModal() {
+  const isFileProtocol = window.location.protocol === "file:";
   document.getElementById("backupModalBody").innerHTML = `
     <div class="sheet-handle"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <h2 style="margin:0;font-size:17px;color:var(--purple-dark);">💾 App Instalable y Respaldo Local</h2>
+      <h2 style="margin:0;font-size:17px;color:var(--purple-dark);">📲 Instalar como App y Respaldo</h2>
       <button class="btn btn-outline btn-sm" onclick="closeModal('backupModal')">✕</button>
     </div>
-    <p style="font-size:12.5px;color:var(--text-muted);margin:8px 0 12px;">
-      Tus materias, horarios y tareas se guardan automáticamente en la memoria interna de tu celular (<strong>localStorage + IndexedDB persistente</strong>) incluso sin internet.
-    </p>
 
-    <div class="card" style="background:#f4f8ff;border-color:#bfdbfe;box-shadow:none;">
-      <strong style="font-size:13.5px;color:#1e3a8a;">📲 Instalar como App en tu Celular</strong>
-      <div style="font-size:12px;color:#1e40af;margin:6px 0 8px;line-height:1.45;">
-        • <strong>Android (Chrome):</strong> Toca el menú <strong>⋮</strong> arriba a la derecha y selecciona <strong>"Agregar a la pantalla principal"</strong> o <strong>"Instalar aplicación"</strong>.<br>
-        • <strong>iPhone / iPad (Safari):</strong> Toca el botón <strong>Compartir ⬆️</strong> abajo y elige <strong>"Agregar a inicio"</strong>.<br>
-        • <em>Nota importante:</em> Para que conserve siempre sus datos, ábrela desde un enlace web (HTTPS) o desde el ícono instalado en tu pantalla de inicio.
+    ${isFileProtocol ? `
+      <div class="conflict-box" style="margin-top:10px;">
+        ⚠️ Estás abriendo el archivo desde Descargas (<code>file://</code>). Por eso Chrome solo ofrece "Acceso directo" en vez de "Instalar aplicación".
       </div>
-      <button class="btn btn-blue btn-sm" onclick="triggerInstallApp()">📲 Instalar App Ahora</button>
+    ` : ""}
+
+    <div class="card" style="background:#f4f8ff;border-color:#bfdbfe;box-shadow:none;margin-top:10px;">
+      <strong style="font-size:13.5px;color:#1e3a8a;">Cómo instalarla como App Web real en tu celular:</strong>
+      <div style="font-size:12px;color:#1e40af;margin:6px 0 10px;line-height:1.5;">
+        1. Toca el botón de abajo para descargar el archivo <strong>index.html</strong>.<br>
+        2. Entra a <strong>app.netlify.com/drop</strong> (o <em>tiiny.host</em>) desde tu navegador y sube ese archivo <code>index.html</code> (toma 10 segundos y es gratis).<br>
+        3. Abre el enlace <strong>https://</strong> que te genere:<br>
+        • En <strong>Android (Chrome)</strong> te aparecerá <strong>"Instalar aplicación"</strong> (se instala como app nativa offline con datos guardados en local).<br>
+        • En <strong>iPhone (Safari)</strong> toca <strong>Compartir ⬆️ → Agregar a inicio</strong>.
+      </div>
+      <div class="row-flex">
+        <button class="btn btn-primary btn-sm" onclick="downloadStandaloneHTML()">⬇️ 1. Descargar index.html</button>
+        ${deferredInstallPrompt ? `<button class="btn btn-green btn-sm" onclick="triggerInstallApp()">📲 Instalar Ahora</button>` : ""}
+      </div>
     </div>
 
     <div class="card" style="background:var(--surface-2);box-shadow:none;">
-      <strong style="font-size:13px;">1. Descargar App HTML con tus datos listos</strong>
-      <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;">Descarga este archivo y mándatelo por WhatsApp o Drive; al abrirlo en otro equipo ya trae todo cargado.</p>
-      <button class="btn btn-primary btn-sm" onclick="downloadStandaloneHTML()">⬇️ Descargar App con mis datos (.html)</button>
-    </div>
-
-    <div class="card" style="background:var(--surface-2);box-shadow:none;">
-      <strong style="font-size:13px;">2. Exportar Horario a Google / Apple Calendar</strong>
-      <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;">Pasa tus clases actuales directamente al calendario de tu teléfono o compu.</p>
+      <strong style="font-size:13px;">Exportar Horario a Calendario (.ics)</strong>
+      <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;">Pasa tus clases actuales directamente al calendario de tu teléfono.</p>
       <button class="btn btn-blue btn-sm" onclick="downloadICS()">📅 Descargar Horario (.ics)</button>
     </div>
 
     <div class="card" style="background:var(--surface-2);box-shadow:none;">
-      <strong style="font-size:13px;">3. Archivo JSON o Código Rápido</strong>
+      <strong style="font-size:13px;">Respaldo de Seguridad (.JSON o Código)</strong>
       <div class="row-flex" style="margin:8px 0;">
         <button class="btn btn-outline btn-sm" onclick="downloadJSONBackup()">⬇️ Exportar .JSON</button>
         <label class="btn btn-outline btn-sm" style="cursor:pointer;">
@@ -2099,7 +2182,7 @@ function openBackupModal() {
         </label>
         <button class="btn btn-outline btn-sm" onclick="copyTransferCode()">📋 Copiar Código</button>
       </div>
-      <textarea id="importCodeBox" rows="2" class="input-field" style="font-size:11px;margin-bottom:6px;" placeholder="Pega aquí un código de respaldo de otro dispositivo..."></textarea>
+      <textarea id="importCodeBox" rows="2" class="input-field" style="font-size:11px;margin-bottom:6px;" placeholder="Pega aquí un código de respaldo..."></textarea>
       <button class="btn btn-green btn-sm" onclick="importTransferCode()">Restaurar desde código</button>
     </div>
   `;
@@ -2117,7 +2200,6 @@ function render() {
 let deferredInstallPrompt = null;
 const isStandaloneMode = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
-// Mostrar botón Instalar en el encabezado si aún no está instalada como app
 const initialInstallBtn = document.getElementById('installAppBtn');
 if (initialInstallBtn && !isStandaloneMode) {
   initialInstallBtn.style.display = 'inline-flex';
@@ -2127,7 +2209,10 @@ window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredInstallPrompt = e;
   const installBtn = document.getElementById('installAppBtn');
-  if (installBtn) installBtn.style.display = 'inline-flex';
+  if (installBtn) {
+    installBtn.style.display = 'inline-flex';
+    installBtn.textContent = '📲 Instalar App';
+  }
 });
 
 window.addEventListener('appinstalled', () => {
@@ -2146,7 +2231,6 @@ function triggerInstallApp() {
     });
   } else {
     openBackupModal();
-    showToast("Sigue los pasos azules para agregarla a tu pantalla de inicio");
   }
 }
 
@@ -2154,27 +2238,5 @@ restoreFromIndexedDBIfNeeded();
 requestPersistentStorage();
 render();
 </script>
-<script>
-(function registerPWA() {
-  try {
-    const manifestLink = document.createElement('link');
-    manifestLink.rel = 'manifest';
-    manifestLink.href = "data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%20%22Psicolog%C3%ADa%20UACJ%20%28ICSA%29%20%E2%80%94%20Planificador%22%2C%20%22short_name%22%3A%20%22Psico%20UACJ%22%2C%20%22description%22%3A%20%22Mapa%20curricular%2C%20planeador%20de%20horarios%20y%20avance%20de%20Psicolog%C3%ADa%20UACJ%20%28381%20cr%C3%A9ditos%29.%22%2C%20%22start_url%22%3A%20%22./%22%2C%20%22display%22%3A%20%22standalone%22%2C%20%22background_color%22%3A%20%22%23f5f3f7%22%2C%20%22theme_color%22%3A%20%22%234a1564%22%2C%20%22orientation%22%3A%20%22portrait-primary%22%2C%20%22icons%22%3A%20%5B%7B%22src%22%3A%20%22data%3Aimage/svg%2Bxml%3Butf8%2C%253Csvg%2520xmlns%253D%2522http%253A//www.w3.org/2000/svg%2522%2520viewBox%253D%25220%25200%2520512%2520512%2522%253E%250A%2520%2520%253Cdefs%253E%250A%2520%2520%2520%2520%253ClinearGradient%2520id%253D%2522g%2522%2520x1%253D%25220%2522%2520y1%253D%25220%2522%2520x2%253D%25221%2522%2520y2%253D%25221%2522%253E%250A%2520%2520%2520%2520%2520%2520%253Cstop%2520offset%253D%25220%2525%2522%2520stop-color%253D%2522%25234a1564%2522/%253E%250A%2520%2520%2520%2520%2520%2520%253Cstop%2520offset%253D%2522100%2525%2522%2520stop-color%253D%2522%25237e22ce%2522/%253E%250A%2520%2520%2520%2520%253C/linearGradient%253E%250A%2520%2520%253C/defs%253E%250A%2520%2520%253Crect%2520width%253D%2522512%2522%2520height%253D%2522512%2522%2520rx%253D%2522112%2522%2520fill%3D%22url%2528%2523g%2529%2522/%253E%250A%2520%2520%253Ccircle%2520cx%253D%2522256%2522%2520cy%253D%2522210%2522%2520r%253D%252292%2522%2520fill%253D%2522none%2522%2520stroke%253D%2522%2523ffffff%2522%2520stroke-width%253D%252224%2522/%253E%250A%2520%2520%253Cpath%2520d%253D%2522M256%2520302%2520V404%2520M206%2520354%2520H306%2522%2520stroke%253D%2522%2523e9d5ff%2522%2520stroke-width%253D%252224%2522%2520stroke-linecap%253D%2522round%2522/%253E%250A%2520%2520%253Ccircle%2520cx%253D%2522256%2522%2520cy%253D%2522210%2522%2520r%253D%252234%2522%2520fill%253D%2522%2523e9d5ff%2522/%253E%250A%253C/svg%253E%22%2C%20%22sizes%22%3A%20%22192x192%20512x512%22%2C%20%22type%22%3A%20%22image/svg%2Bxml%22%2C%20%22purpose%22%3A%20%22any%20maskable%22%7D%5D%7D";
-    document.head.appendChild(manifestLink);
-
-    const appleIcon = document.createElement('link');
-    appleIcon.rel = 'apple-touch-icon';
-    appleIcon.href = "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%234a1564%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%237e22ce%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%3C/defs%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22url%28%23g%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22256%22%20cy%3D%22210%22%20r%3D%2292%22%20fill%3D%22none%22%20stroke%253D%22%23ffffff%22%20stroke-width%3D%2224%22/%3E%0A%20%20%3Cpath%20d%3D%22M256%20302%20V404%20M206%20354%20H306%22%20stroke%3D%22%23e9d5ff%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Ccircle%20cx%3D%22256%22%20cy%3D%22210%22%20r%3D%2234%22%20fill%3D%22%23e9d5ff%22/%3E%0A%3C/svg%3E";
-    document.head.appendChild(appleIcon);
-
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-      const swBlob = new Blob(["const CACHE_NAME = 'uacj-psico-pwa-v1';\nself.addEventListener('install', (event) => {\n  self.skipWaiting();\n});\nself.addEventListener('activate', (event) => {\n  event.waitUntil(self.clients.claim());\n});\nself.addEventListener('fetch', (event) => {\n  if (event.request.method !== 'GET') return;\n  event.respondWith(\n    caches.match(event.request).then((cached) => {\n      if (cached) return cached;\n      return fetch(event.request).then((resp) => {\n        const clone = resp.clone();\n        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});\n        return resp;\n      }).catch(() => cached);\n    })\n  );\n});"], { type: 'application/javascript' });
-      const swUrl = URL.createObjectURL(swBlob);
-      navigator.serviceWorker.register(swUrl).catch(() => {});
-    }
-  } catch (e) {}
-})();
-</script>
-
 </body>
 </html>
