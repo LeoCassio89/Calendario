@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#4a1564">
+<meta name="theme-color" content="#3b0764">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -17,45 +17,34 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>
 // Genera íconos PNG reales (192x192 y 512x512) y Web App Manifest antes de cargar la página
-// para que Chrome Android reconozca la app como PWA instalable (y no solo acceso directo).
 (function initInstallablePWA() {
   try {
     function drawPsiPath(ctx) {
-      // Trazo fiel al símbolo Psi (Ψ) con remates serif y brazos curvos
       ctx.beginPath();
-      // Remate superior izquierdo del asta central
-      ctx.moveTo(43.5, 18.5);
-      ctx.lineTo(56.5, 18.5);
-      ctx.lineTo(56.5, 20.8);
-      ctx.quadraticCurveTo(53.2, 21.4, 53.2, 26.5);
-      // Interior brazo derecho hacia arriba
-      ctx.lineTo(53.2, 49.5);
-      ctx.bezierCurveTo(63.5, 49.2, 68.5, 41.5, 68.5, 28.0);
-      ctx.bezierCurveTo(68.5, 22.0, 66.2, 19.2, 66.2, 17.6);
-      ctx.bezierCurveTo(66.2, 16.2, 68.2, 15.8, 71.5, 16.3);
-      ctx.bezierCurveTo(75.5, 16.9, 77.6, 17.8, 77.6, 19.2);
-      ctx.bezierCurveTo(77.6, 20.6, 75.2, 22.8, 74.6, 29.0);
-      // Exterior brazo derecho hacia abajo
-      ctx.bezierCurveTo(73.4, 43.8, 66.8, 54.0, 53.2, 54.8);
-      // Asta central inferior derecha y base serif
-      ctx.lineTo(53.2, 74.5);
-      ctx.quadraticCurveTo(53.2, 80.5, 56.5, 81.2);
-      ctx.lineTo(56.5, 83.5);
-      ctx.lineTo(43.5, 83.5);
-      ctx.lineTo(43.5, 81.2);
-      // Base serif izquierda hacia asta central izquierda
-      ctx.quadraticCurveTo(46.8, 80.5, 46.8, 74.5);
-      ctx.lineTo(46.8, 54.8);
-      // Exterior brazo izquierdo hacia arriba
-      ctx.bezierCurveTo(33.2, 54.0, 26.6, 43.8, 25.4, 29.0);
-      ctx.bezierCurveTo(24.8, 22.8, 22.4, 20.6, 22.4, 19.2);
-      ctx.bezierCurveTo(22.4, 17.8, 24.5, 16.9, 28.5, 16.3);
-      ctx.bezierCurveTo(31.8, 15.8, 33.8, 16.2, 33.8, 17.6);
-      ctx.bezierCurveTo(33.8, 19.2, 31.5, 22.0, 31.5, 28.0);
-      // Interior brazo izquierdo hacia abajo
-      ctx.bezierCurveTo(31.5, 41.5, 36.5, 49.2, 46.8, 49.5);
-      ctx.lineTo(46.8, 26.5);
-      ctx.quadraticCurveTo(46.8, 21.4, 43.5, 20.8);
+      ctx.moveTo(40, 17);
+      ctx.lineTo(60, 17);
+      ctx.lineTo(60, 20.5);
+      ctx.quadraticCurveTo(54.5, 21.2, 54.5, 27);
+      ctx.lineTo(54.5, 59);
+      ctx.bezierCurveTo(69, 58, 72.5, 45, 72.5, 31);
+      ctx.bezierCurveTo(72.5, 23, 74.5, 19, 80, 16);
+      ctx.bezierCurveTo(83.5, 14.2, 86.5, 16, 84, 19.5);
+      ctx.bezierCurveTo(80.5, 24, 80.5, 30, 80.5, 37);
+      ctx.bezierCurveTo(80.5, 53.5, 72, 63.5, 54.5, 64.5);
+      ctx.lineTo(54.5, 74);
+      ctx.quadraticCurveTo(54.5, 79.5, 60.5, 80.2);
+      ctx.lineTo(60.5, 83.5);
+      ctx.lineTo(39.5, 83.5);
+      ctx.lineTo(39.5, 80.2);
+      ctx.quadraticCurveTo(45.5, 79.5, 45.5, 74);
+      ctx.lineTo(45.5, 64.5);
+      ctx.bezierCurveTo(28, 63.5, 19.5, 53.5, 19.5, 37);
+      ctx.bezierCurveTo(19.5, 30, 19.5, 24, 16, 19.5);
+      ctx.bezierCurveTo(13.5, 16, 16.5, 14.2, 20, 16);
+      ctx.bezierCurveTo(25.5, 19, 27.5, 23, 27.5, 31);
+      ctx.bezierCurveTo(27.5, 45, 31, 58, 45.5, 59);
+      ctx.lineTo(45.5, 27);
+      ctx.quadraticCurveTo(45.5, 21.2, 40, 20.5);
       ctx.closePath();
     }
 
@@ -65,7 +54,6 @@
       canvas.height = size;
       const ctx = canvas.getContext('2d');
 
-      // Fondo blanco limpio como en la imagen
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, size, size);
 
@@ -73,7 +61,6 @@
       const scale = size / 100;
       ctx.scale(scale, scale);
 
-      // Degradado vertical carmesí -> magenta -> púrpura oscuro
       const grad = ctx.createLinearGradient(0, 15, 0, 84);
       grad.addColorStop(0, '#d80b48');
       grad.addColorStop(0.45, '#920958');
@@ -83,7 +70,6 @@
       ctx.fillStyle = grad;
       ctx.fill();
 
-      // Brillos sutiles en los bordes internos/externos
       ctx.strokeStyle = 'rgba(244, 114, 182, 0.35)';
       ctx.lineWidth = 0.7;
       ctx.stroke();
@@ -123,7 +109,7 @@
 
     if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
       const swCode = `
-        const CACHE_NAME = 'uacj-psico-v3';
+        const CACHE_NAME = 'uacj-psico-v4';
         self.addEventListener('install', (e) => { self.skipWaiting(); });
         self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
         self.addEventListener('fetch', (e) => {
@@ -203,6 +189,10 @@
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
 
+  html {
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
   body {
     margin: 0;
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -215,6 +205,9 @@
     color: var(--text);
     padding-bottom: 86px;
     min-height: 100vh;
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
     transition: background-color 0.25s ease, color 0.25s ease;
   }
   body.dark-mode {
@@ -240,12 +233,19 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
+    min-width: 0;
   }
   .brand-wrap {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+  .brand-wrap > div:last-child {
+    min-width: 0;
+    overflow: hidden;
   }
   .menu-hamburger-btn {
     width: 40px;
@@ -281,31 +281,6 @@
     justify-content: center;
     border: 2px solid #3b0764;
   }
-
-  /* Header & Responsive Navigation */
-  header {
-    position: sticky;
-    top: 0;
-    z-index: 35;
-    background: linear-gradient(125deg, #2e1065 0%, #5b21b6 52%, #9d174d 100%);
-    color: #fff;
-    padding: 12px 18px;
-    box-shadow: 0 8px 28px rgba(46, 16, 101, 0.25);
-    backdrop-filter: blur(12px);
-  }
-  .header-inner {
-    max-width: 1240px;
-    margin: 0 auto;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-  }
-  .brand-wrap {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
   .brand-emblem {
     width: 42px;
     height: 42px;
@@ -329,25 +304,25 @@
     stroke-linejoin: round;
     flex-shrink: 0;
   }
-  .svg-ico-sm {
-    width: 13px;
-    height: 13px;
-  }
-  .svg-ico-lg {
-    width: 20px;
-    height: 20px;
-  }
+  .svg-ico-sm { width: 13px; height: 13px; }
+  .svg-ico-lg { width: 20px; height: 20px; }
   .header-title {
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 800;
     margin: 0;
     letter-spacing: -0.3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .header-sub {
-    font-size: 11.5px;
+    font-size: 11px;
     opacity: 0.9;
     margin-top: 2px;
     font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .desktop-nav {
     display: none;
@@ -388,8 +363,13 @@
   }
   .header-actions {
     display: flex;
-    gap: 7px;
+    gap: 6px;
     align-items: center;
+    flex-shrink: 0;
+  }
+  @media (max-width: 480px) {
+    .save-badge { display: none; }
+    header { padding: 10px 12px; }
   }
   .btn-pill {
     border: 1px solid rgba(255,255,255,0.32);
@@ -432,21 +412,27 @@
   /* Main Responsive Container */
   main {
     max-width: 1240px;
+    width: 100%;
     margin: 0 auto;
-    padding: 18px 16px 32px;
+    padding: 14px 12px 32px;
+    overflow-x: hidden;
   }
   .tab-view {
     animation: fadeSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    max-width: 100%;
+    min-width: 0;
   }
 
   .card {
     background: var(--surface);
     backdrop-filter: blur(10px);
     border-radius: var(--radius);
-    padding: 16px 18px;
+    padding: 15px 15px;
     box-shadow: var(--shadow);
     border: 1px solid var(--border);
     margin-bottom: 14px;
+    max-width: 100%;
+    min-width: 0;
     transition: box-shadow 0.25s ease, transform 0.25s ease;
   }
   .section-title {
@@ -568,8 +554,10 @@
     display: flex;
     gap: 7px;
     overflow-x: auto;
+    max-width: 100%;
     padding-bottom: 4px;
     margin-bottom: 8px;
+    -webkit-overflow-scrolling: touch;
   }
   .chip {
     border: 1.5px solid var(--border);
@@ -637,20 +625,24 @@
 
   .courses-grid {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 11px;
+    width: 100%;
   }
   @media (min-width: 620px) {
-    .courses-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .courses-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   }
   @media (min-width: 1024px) {
-    .courses-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .courses-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
   }
 
   /* Enhanced Course Cards ("Cuadritos") */
   .course-card {
     display: flex;
     align-items: stretch;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     background: var(--surface-solid);
     border: 1.5px solid var(--border);
     border-radius: 16px;
@@ -766,6 +758,11 @@
     justify-content: space-between;
     align-items: flex-start;
     gap: 8px;
+    min-width: 0;
+  }
+  .course-top > div:first-child {
+    min-width: 0;
+    flex: 1;
   }
   .course-name {
     font-size: 13.8px;
@@ -773,6 +770,8 @@
     line-height: 1.28;
     color: var(--text);
     letter-spacing: -0.15px;
+    overflow-wrap: break-word;
+    word-break: break-word;
   }
   .quick-actions {
     display: flex;
@@ -812,6 +811,8 @@
     color: var(--text-muted);
     margin-top: 6px;
     line-height: 1.35;
+    overflow-wrap: break-word;
+    word-break: break-word;
   }
   .badges {
     display: flex;
@@ -1330,20 +1331,20 @@
         <span class="menu-badge-dot" id="drawerPendingBadge" style="display:none;">0</span>
       </button>
       <div class="brand-emblem" onclick="switchTab('map')" style="cursor:pointer;">
-        <svg viewBox="18 13 64 74" style="width:30px;height:30px;display:block;">
+        <svg viewBox="10 10 80 80" style="width:30px;height:30px;display:block;">
           <defs>
             <linearGradient id="psiLogoGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#d80b48"/>
-              <stop offset="48%" stop-color="#920958"/>
-              <stop offset="100%" stop-color="#2c075c"/>
+              <stop offset="0%" stop-color="#e11d48"/>
+              <stop offset="48%" stop-color="#9d174d"/>
+              <stop offset="100%" stop-color="#2e1065"/>
             </linearGradient>
           </defs>
-          <path fill="url(#psiLogoGrad)" d="M43.5 18.5 H56.5 V20.8 Q53.2 21.4 53.2 26.5 V49.5 C63.5 49.2 68.5 41.5 68.5 28.0 C68.5 22.0 66.2 19.2 66.2 17.6 C66.2 16.2 68.2 15.8 71.5 16.3 C75.5 16.9 77.6 17.8 77.6 19.2 C77.6 20.6 75.2 22.8 74.6 29.0 C73.4 43.8 66.8 54.0 53.2 54.8 V74.5 Q53.2 80.5 56.5 81.2 V83.5 H43.5 V81.2 Q46.8 80.5 46.8 74.5 V54.8 C33.2 54.0 26.6 43.8 25.4 29.0 C24.8 22.8 22.4 20.6 22.4 19.2 C22.4 17.8 24.5 16.9 28.5 16.3 C31.8 15.8 33.8 16.2 33.8 17.6 C33.8 19.2 31.5 22.0 31.5 28.0 C31.5 41.5 36.5 49.2 46.8 49.5 V26.5 Q46.8 21.4 43.5 20.8 Z"/>
+          <path fill="url(#psiLogoGrad)" d="M40 17 H60 V20.5 Q54.5 21.2 54.5 27 V59 C69 58 72.5 45 72.5 31 C72.5 23 74.5 19 80 16 C83.5 14.2 86.5 16 84 19.5 C80.5 24 80.5 30 80.5 37 C80.5 53.5 72 63.5 54.5 64.5 V74 Q54.5 79.5 60.5 80.2 V83.5 H39.5 V80.2 Q45.5 79.5 45.5 74 V64.5 C28 63.5 19.5 53.5 19.5 37 C19.5 30 19.5 24 16 19.5 C13.5 16 16.5 14.2 20 16 C25.5 19 27.5 23 27.5 31 C27.5 45 31 58 45.5 59 V27 Q45.5 21.2 40 20.5 Z"/>
         </svg>
       </div>
       <div>
         <h1 class="header-title">Psicología UACJ (ICSA)</h1>
-        <div class="header-sub">Mapa Curricular • 381 Créditos (Máx. 52/sem)</div>
+        <div class="header-sub">Mapa Curricular • 405 Créditos (Máx. 48/sem)</div>
       </div>
     </div>
 
@@ -1460,69 +1461,74 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const TOTAL_CREDITS_PLAN = 381;
-const OBLIGATORY_CREDITS_PLAN = 333;
-const OPTATIVE_CREDITS_PLAN = 48;
-const MAX_SEMESTER_CREDITS = 52;
+const TOTAL_CREDITS_PLAN = 405;
+const OBLIGATORY_CREDITS_PLAN = 351;
+const OPTATIVE_CREDITS_PLAN = 54;
+const MAX_SEMESTER_CREDITS = 48;
 
 const COURSES = [
-  { id: "psicologia-general", name: "Psicología General", credits: 8, type: "Obligatoria", level: "Principiante", col: 1, dark: true, prereqs: [] },
-  { id: "neuroanatomia", name: "Neuroanatomía", credits: 8, type: "Obligatoria", level: "Principiante", col: 1, dark: false, prereqs: [] },
-  { id: "teoria-conocimiento", name: "Introducción a la Teoría del Conocimiento", credits: 8, type: "Obligatoria", level: "Principiante", col: 1, dark: true, prereqs: [] },
-  { id: "bases-biologicas", name: "Bases Biológicas de la Conducta", credits: 8, type: "Obligatoria", level: "Principiante", col: 1, dark: false, prereqs: [] },
-  { id: "ingles-1", name: "Inglés Comunicativo I", credits: 5, type: "Obligatoria", level: "Principiante", col: 1, dark: true, prereqs: [] },
-  { id: "optativa-1", name: "Optativa I", credits: 8, type: "Optativa", level: "Principiante", col: 1, dark: false, prereqs: [] },
+  // PRINCIPIANTE
+  { id: "historia-psicologia", name: "Historia de la Psicología", credits: 9, type: "Obligatoria", level: "Principiante", col: 1, dark: true, prereqs: [] },
+  { id: "procesos-psicologicos", name: "Procesos Psicológicos Básicos", credits: 9, type: "Obligatoria", level: "Principiante", col: 1, dark: false, prereqs: [] },
+  { id: "bases-biologicas", name: "Bases Biológicas de la Conducta", credits: 9, type: "Obligatoria", level: "Principiante", col: 1, dark: true, prereqs: [] },
+  { id: "intro-investigacion", name: "Introducción a la Investigación", credits: 9, type: "Obligatoria", level: "Principiante", col: 1, dark: false, prereqs: [] },
+  { id: "competencias-comunicativas", name: "Competencias Comunicativas", credits: 8, type: "Obligatoria", level: "Principiante", col: 1, dark: true, prereqs: [] },
+  { id: "tics", name: "TIC's", credits: 4, type: "Obligatoria", level: "Principiante", col: 1, dark: false, prereqs: [] },
 
-  { id: "medicion-1", name: "Medición en Psicología I", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, dark: false, prereqs: [] },
-  { id: "sensopercepcion", name: "Sensopercepción", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, dark: true, prereqs: ["neuroanatomia"] },
-  { id: "cultura-sociedad", name: "Cultura y Sociedad Mexicana", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, dark: false, prereqs: [] },
-  { id: "motivacion-emocion", name: "Motivación y Emoción", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, dark: true, prereqs: [] },
-  { id: "ingles-2", name: "Inglés Comunicativo II", credits: 5, type: "Obligatoria", level: "Principiante", col: 2, dark: false, prereqs: ["ingles-1"] },
-  { id: "competencias-comunicativas", name: "Competencias Comunicativas con Enfoque de Género", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, dark: true, prereqs: [] },
+  { id: "psicologia-personalidad", name: "Psicología de la Personalidad", credits: 9, type: "Obligatoria", level: "Principiante", col: 2, dark: false, prereqs: ["historia-psicologia"] },
+  { id: "psicologia-desarrollo-1", name: "Psicología del Desarrollo I", credits: 9, type: "Obligatoria", level: "Principiante", col: 2, dark: true, prereqs: ["procesos-psicologicos"] },
+  { id: "neurofisiologia", name: "Neurofisiología", credits: 9, type: "Obligatoria", level: "Principiante", col: 2, dark: false, prereqs: ["bases-biologicas"] },
+  { id: "investigacion-cuantitativa", name: "Investigación Cuantitativa", credits: 9, type: "Obligatoria", level: "Principiante", col: 2, dark: true, prereqs: ["intro-investigacion"] },
+  { id: "competencias-desarrollo", name: "Competencias para el Desarrollo Humano Sustentable", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, dark: false, prereqs: ["competencias-comunicativas"] },
+  { id: "optativa-1", name: "Optativa I", credits: 9, type: "Optativa", level: "Principiante", col: 2, dark: true, prereqs: [] },
 
-  { id: "medicion-2", name: "Medición en Psicología II", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, dark: true, prereqs: ["medicion-1"] },
-  { id: "desarrollo-psicologico", name: "Desarrollo Psicológico", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, dark: false, prereqs: [] },
-  { id: "corrientes-contemporaneas", name: "Corrientes Contemporáneas de la Psicología", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, dark: true, prereqs: [] },
-  { id: "procesos-aprendizaje", name: "Procesos de Aprendizaje", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, dark: false, prereqs: ["psicologia-general", "bases-biologicas"] },
-  { id: "ingles-3", name: "Inglés Comunicativo III", credits: 5, type: "Obligatoria", level: "Principiante", col: 3, dark: true, prereqs: ["ingles-2"] },
-  { id: "pensamiento-lenguaje", name: "Pensamiento y Lenguaje", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, dark: false, prereqs: ["psicologia-general", "bases-biologicas"] },
+  { id: "psicologia-dinamica", name: "Psicología Dinámica", credits: 9, type: "Obligatoria", level: "Principiante", col: 3, dark: true, prereqs: ["psicologia-personalidad"] },
+  { id: "psicologia-desarrollo-2", name: "Psicología del Desarrollo II", credits: 9, type: "Obligatoria", level: "Principiante", col: 3, dark: false, prereqs: ["psicologia-desarrollo-1"] },
+  { id: "psicofisiologia", name: "Psicofisiología", credits: 9, type: "Obligatoria", level: "Principiante", col: 3, dark: true, prereqs: ["neurofisiologia"] },
+  { id: "estadistica-descriptiva", name: "Estadística Descriptiva", credits: 9, type: "Obligatoria", level: "Principiante", col: 3, dark: false, prereqs: ["investigacion-cuantitativa"] },
+  { id: "investigacion-cualitativa", name: "Investigación Cualitativa", credits: 9, type: "Obligatoria", level: "Principiante", col: 3, dark: true, prereqs: ["intro-investigacion"] },
+  { id: "optativa-2", name: "Optativa II", credits: 9, type: "Optativa", level: "Principiante", col: 3, dark: false, prereqs: [] },
 
-  { id: "medicion-3", name: "Medición en Psicología III", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, dark: true, prereqs: ["medicion-2"] },
-  { id: "etica", name: "Ética", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, dark: false, prereqs: [] },
-  { id: "psicologia-social", name: "Psicología Social", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, dark: true, prereqs: ["psicologia-general", "medicion-2"] },
-  { id: "competencias-desarrollo", name: "Competencias para el Desarrollo Humano Sustentable", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, dark: false, prereqs: ["competencias-comunicativas"] },
-  { id: "pensamiento-critico", name: "Pensamiento Crítico y Creativo", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, dark: true, prereqs: ["procesos-aprendizaje", "pensamiento-lenguaje"] },
-  { id: "optativa-2", name: "Optativa II", credits: 8, type: "Optativa", level: "Intermedio", col: 1, dark: false, prereqs: [] },
+  // INTERMEDIO
+  { id: "teoria-conducta", name: "Teoría de la Conducta", credits: 9, type: "Obligatoria", level: "Intermedio", col: 1, dark: true, prereqs: ["psicologia-personalidad"] },
+  { id: "psicopatologia-general", name: "Psicopatología General", credits: 9, type: "Obligatoria", level: "Intermedio", col: 1, dark: false, prereqs: ["psicologia-desarrollo-2"] },
+  { id: "neuropsicologia", name: "Neuropsicología", credits: 9, type: "Obligatoria", level: "Intermedio", col: 1, dark: true, prereqs: ["psicofisiologia"] },
+  { id: "estadistica-inferencial", name: "Estadística Inferencial", credits: 9, type: "Obligatoria", level: "Intermedio", col: 1, dark: false, prereqs: ["estadistica-descriptiva"] },
+  { id: "entrevista-psicologica", name: "Entrevista Psicológica", credits: 9, type: "Obligatoria", level: "Intermedio", col: 1, dark: true, prereqs: ["psicologia-personalidad"] },
+  { id: "psicologia-social", name: "Psicología Social", credits: 9, type: "Obligatoria", level: "Intermedio", col: 1, dark: false, prereqs: ["procesos-psicologicos"] },
 
-  { id: "psicometria", name: "Psicometría", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, dark: false, prereqs: ["medicion-3", "etica"] },
-  { id: "psicopatologia", name: "Psicopatología", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, dark: true, prereqs: ["procesos-aprendizaje", "motivacion-emocion", "pensamiento-lenguaje"] },
-  { id: "entrevista-psicologica", name: "Entrevista Psicológica", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, dark: false, prereqs: ["medicion-3"] },
-  { id: "psicologia-experimental", name: "Psicología Experimental", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, dark: true, prereqs: ["procesos-aprendizaje", "medicion-3"] },
-  { id: "metodologia-cs", name: "Metodología de las Ciencias Sociales", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, dark: false, prereqs: [] },
-  { id: "optativa-3", name: "Optativa III", credits: 8, type: "Optativa", level: "Intermedio", col: 2, dark: true, prereqs: [] },
+  { id: "psicologia-cognitiva", name: "Psicología Cognitiva", credits: 9, type: "Obligatoria", level: "Intermedio", col: 2, dark: false, prereqs: ["teoria-conducta"] },
+  { id: "psicopatologia-infantil", name: "Psicopatología Infantil", credits: 9, type: "Obligatoria", level: "Intermedio", col: 2, dark: true, prereqs: ["psicopatologia-general"] },
+  { id: "psicometria", name: "Psicometría", credits: 9, type: "Obligatoria", level: "Intermedio", col: 2, dark: false, prereqs: ["estadistica-inferencial"] },
+  { id: "evaluacion-personalidad", name: "Evaluación de la Personalidad", credits: 9, type: "Obligatoria", level: "Intermedio", col: 2, dark: true, prereqs: ["entrevista-psicologica"] },
+  { id: "psicologia-grupos", name: "Psicología de los Grupos", credits: 9, type: "Obligatoria", level: "Intermedio", col: 2, dark: false, prereqs: ["psicologia-social"] },
+  { id: "optativa-3", name: "Optativa III", credits: 9, type: "Optativa", level: "Intermedio", col: 2, dark: true, prereqs: [] },
 
-  { id: "psicologia-clinica", name: "Psicología Clínica", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, dark: true, prereqs: ["psicopatologia", "psicometria", "entrevista-psicologica"] },
-  { id: "psicologia-educativa", name: "Psicología Educativa", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, dark: false, prereqs: ["desarrollo-psicologico", "procesos-aprendizaje", "psicometria"] },
-  { id: "psicologia-organizacional", name: "Psicología Organizacional", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, dark: true, prereqs: ["psicologia-social", "entrevista-psicologica"] },
-  { id: "psicologia-transcultural", name: "Psicología Transcultural", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, dark: false, prereqs: ["cultura-sociedad", "psicologia-social"] },
-  { id: "topicos-1", name: "Tópicos en Psicología I", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, dark: true, prereqs: [], minCredits: 200, note: "Mín. 200 Créditos" },
-  { id: "servicio-social", name: "Servicio Social", credits: 6, type: "Obligatoria", level: "Intermedio", col: 3, dark: false, prereqs: [], minCredits: 135, note: "A partir de nivel intermedio (≥135 créd.)" },
+  { id: "psicologia-humanista", name: "Psicología Humanista", credits: 9, type: "Obligatoria", level: "Intermedio", col: 3, dark: true, prereqs: ["psicologia-personalidad"] },
+  { id: "evaluacion-inteligencia", name: "Evaluación de la Inteligencia", credits: 9, type: "Obligatoria", level: "Intermedio", col: 3, dark: false, prereqs: ["psicometria"] },
+  { id: "diagnostico-psicologico", name: "Diagnóstico Psicológico", credits: 9, type: "Obligatoria", level: "Intermedio", col: 3, dark: true, prereqs: ["evaluacion-personalidad", "psicopatologia-general"] },
+  { id: "psicologia-educativa", name: "Psicología Educativa", credits: 9, type: "Obligatoria", level: "Intermedio", col: 3, dark: false, prereqs: ["psicologia-cognitiva"] },
+  { id: "psicologia-organizacional", name: "Psicología Organizacional", credits: 9, type: "Obligatoria", level: "Intermedio", col: 3, dark: true, prereqs: ["psicologia-grupos"] },
+  { id: "optativa-4", name: "Optativa IV", credits: 9, type: "Optativa", level: "Intermedio", col: 3, dark: false, prereqs: [] },
 
-  { id: "practicas-1", name: "Prácticas I", credits: 6, type: "Obligatoria", level: "Avanzado", col: 1, dark: true, prereqs: ["psicologia-clinica", "psicologia-educativa", "psicologia-organizacional"] },
-  { id: "topicos-2", name: "Tópicos en Psicología II", credits: 8, type: "Obligatoria", level: "Avanzado", col: 1, dark: false, prereqs: ["topicos-1"] },
-  { id: "psicoterapia", name: "Psicoterapia", credits: 8, type: "Obligatoria", level: "Avanzado", col: 1, dark: true, prereqs: ["psicologia-clinica", "psicologia-experimental", "entrevista-psicologica", "psicologia-educativa", "psicologia-organizacional"] },
-  { id: "competencias-ciudadania", name: "Competencias para el Ejercicio de la Ciudadanía", credits: 8, type: "Obligatoria", level: "Avanzado", col: 1, dark: false, prereqs: ["competencias-desarrollo"] },
+  // AVANZADO
+  { id: "psicologia-clinica", name: "Psicología Clínica", credits: 9, type: "Obligatoria", level: "Avanzado", col: 1, dark: true, prereqs: ["diagnostico-psicologico"] },
+  { id: "intervencion-educativa", name: "Intervención Educativa", credits: 9, type: "Obligatoria", level: "Avanzado", col: 1, dark: false, prereqs: ["psicologia-educativa"] },
+  { id: "gestion-talento", name: "Gestión del Talento Humano", credits: 9, type: "Obligatoria", level: "Avanzado", col: 1, dark: true, prereqs: ["psicologia-organizacional"] },
+  { id: "psicologia-comunitaria", name: "Psicología Comunitaria", credits: 9, type: "Obligatoria", level: "Avanzado", col: 1, dark: false, prereqs: ["psicologia-social"] },
+  { id: "etica-psicologo", name: "Ética del Psicólogo", credits: 9, type: "Obligatoria", level: "Avanzado", col: 1, dark: true, prereqs: ["competencias-desarrollo"] },
+  { id: "optativa-5", name: "Optativa V", credits: 9, type: "Optativa", level: "Avanzado", col: 1, dark: false, prereqs: [] },
 
-  { id: "practicas-2", name: "Prácticas II", credits: 6, type: "Obligatoria", level: "Avanzado", col: 2, dark: false, prereqs: ["practicas-1"] },
-  { id: "modificacion-conducta", name: "Modificación de Conducta", credits: 8, type: "Obligatoria", level: "Avanzado", col: 2, dark: true, prereqs: ["psicologia-clinica"] },
-  { id: "seminario-investigacion-1", name: "Seminario de Investigación I", credits: 10, type: "Obligatoria", level: "Avanzado", col: 2, dark: false, prereqs: ["teoria-conocimiento", "medicion-3", "psicologia-educativa", "metodologia-cs", "competencias-comunicativas", "psicologia-experimental", "psicometria"] },
-  { id: "optativa-4", name: "Optativa IV", credits: 8, type: "Optativa", level: "Avanzado", col: 2, dark: true, prereqs: [] },
+  { id: "psicoterapia", name: "Teoría y Técnica de la Psicoterapia", credits: 9, type: "Obligatoria", level: "Avanzado", col: 2, dark: false, prereqs: ["psicologia-clinica"] },
+  { id: "intervencion-crisis", name: "Intervención en Crisis", credits: 9, type: "Obligatoria", level: "Avanzado", col: 2, dark: true, prereqs: ["psicologia-clinica"] },
+  { id: "desarrollo-organizacional", name: "Desarrollo Organizacional", credits: 9, type: "Obligatoria", level: "Avanzado", col: 2, dark: false, prereqs: ["gestion-talento"] },
+  { id: "seminario-investigacion-1", name: "Seminario de Investigación I", credits: 9, type: "Obligatoria", level: "Avanzado", col: 2, dark: true, prereqs: ["investigacion-cualitativa", "estadistica-inferencial"] },
+  { id: "practicas-profesionales-1", name: "Prácticas Profesionales I", credits: 12, type: "Obligatoria", level: "Avanzado", col: 2, dark: false, prereqs: ["psicologia-clinica", "intervencion-educativa", "gestion-talento"] },
+  { id: "optativa-6", name: "Optativa VI", credits: 9, type: "Optativa", level: "Avanzado", col: 2, dark: true, prereqs: [] },
 
-  { id: "practicas-3", name: "Prácticas III", credits: 6, type: "Obligatoria", level: "Avanzado", col: 3, dark: true, prereqs: ["practicas-2"] },
-  { id: "intervencion-comunitaria", name: "Intervención Comunitaria", credits: 8, type: "Obligatoria", level: "Avanzado", col: 3, dark: false, prereqs: ["psicologia-social", "psicologia-experimental", "modificacion-conducta"] },
-  { id: "seminario-investigacion-2", name: "Seminario de Investigación II", credits: 10, type: "Obligatoria", level: "Avanzado", col: 3, dark: true, prereqs: ["seminario-investigacion-1"] },
-  { id: "optativa-5", name: "Optativa V", credits: 8, type: "Optativa", level: "Avanzado", col: 3, dark: false, prereqs: [] },
-  { id: "optativa-6", name: "Optativa VI", credits: 8, type: "Optativa", level: "Avanzado", col: 3, dark: true, prereqs: [], note: "Bloque optativo (8 créd.)" }
+  { id: "seminario-investigacion-2", name: "Seminario de Investigación II", credits: 9, type: "Obligatoria", level: "Avanzado", col: 3, dark: true, prereqs: ["seminario-investigacion-1"] },
+  { id: "practicas-profesionales-2", name: "Prácticas Profesionales II", credits: 12, type: "Obligatoria", level: "Avanzado", col: 3, dark: false, prereqs: ["practicas-profesionales-1"] },
+  { id: "seminario-titulacion", name: "Seminario de Titulación", credits: 9, type: "Obligatoria", level: "Avanzado", col: 3, dark: true, prereqs: ["seminario-investigacion-2"] }
 ];
 
 const DAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
@@ -1535,7 +1541,7 @@ const DAY_SHORT = {
   "Sábado": "Sáb"
 };
 
-const STORAGE_KEY = "uacj_psicologia_planner_v1";
+const STORAGE_KEY = "uacj_psico_state_v1";
 const EMBEDDED_STATE = null;
 
 function defaultState() {
@@ -1560,7 +1566,7 @@ function defaultState() {
 
 const THEME_PRESETS = {
   "uacj-berry": {
-    name: "Psico UACJ (Violeta & Carmesí)",
+    name: "Psico UACJ (Púrpura & Magenta)",
     deep: "#2e1065",
     dark: "#4c1d95",
     mid: "#7c3aed",
@@ -1569,7 +1575,7 @@ const THEME_PRESETS = {
     accent: "linear-gradient(135deg, #4c1d95, #be185d)"
   },
   "ocean-indigo": {
-    name: "Azul Académico & Zafiro",
+    name: "Azul Académico & Índigo",
     deep: "#172554",
     dark: "#1e40af",
     mid: "#2563eb",
@@ -1578,7 +1584,7 @@ const THEME_PRESETS = {
     accent: "linear-gradient(135deg, #1e40af, #0284c7)"
   },
   "emerald-forest": {
-    name: "Esmeralda & Verde Bosque",
+    name: "Esmeralda & Bosque",
     deep: "#064e3b",
     dark: "#065f46",
     mid: "#059669",
@@ -1586,14 +1592,14 @@ const THEME_PRESETS = {
     header: "linear-gradient(125deg, #022c22 0%, #065f46 55%, #0f766e 100%)",
     accent: "linear-gradient(135deg, #065f46, #0d9488)"
   },
-  "sunset-rose": {
-    name: "Rosa Cuarzo & Terracota",
-    deep: "#4c0519",
-    dark: "#881337",
-    mid: "#e11d48",
-    berry: "#db2777",
-    header: "linear-gradient(125deg, #4c0519 0%, #9f1239 55%, #be185d 100%)",
-    accent: "linear-gradient(135deg, #9f1239, #db2777)"
+  "rose-sunset": {
+    name: "Rosa Cuarzo & Carmesí",
+    deep: "#500724",
+    dark: "#831843",
+    mid: "#db2777",
+    berry: "#e11d48",
+    header: "linear-gradient(125deg, #500724 0%, #9d174d 55%, #be123c 100%)",
+    accent: "linear-gradient(135deg, #831843, #e11d48)"
   }
 };
 
@@ -1885,13 +1891,13 @@ function showCourseTooltip(id, e) {
   tip.innerHTML = `
     <div class="ht-header">
       <span class="ht-pill">${c.level} • ${c.credits} créd.</span>
-      <span style="font-size:11px;font-weight:700;color:#c4b5fd;">${statusTxt}</span>
+      <span style="font-size:11px;font-weight:700;color:#f9a8d4;">${statusTxt}</span>
     </div>
     <div class="ht-title">${c.name}</div>
     <div class="ht-row"><strong>Requisitos:</strong> ${reqTxt}</div>
     ${!isApp && missing.length ? `<div class="ht-row" style="color:#fca5a5;"><strong>Te falta:</strong> ${missing.join(", ")}</div>` : ""}
     <div class="ht-row"><strong>Destraba (${unlocks.length}):</strong> ${unlocksTxt}</div>
-    <div style="margin-top:7px;font-size:10.5px;color:#a78bfa;text-align:right;">Clic para abrir detalles y acciones</div>
+    <div style="margin-top:7px;font-size:10.5px;color:#c4b5fd;text-align:right;">Clic para abrir detalles y acciones</div>
   `;
 
   tip.classList.add("visible");
@@ -2007,7 +2013,7 @@ function renderCourseCard(c) {
       <div class="body-wrap course-body">
         <div>
           <div class="course-top">
-            <div class="course-name">${c.name}</div>
+            <div><div class="course-name">${c.name}</div></div>
             <div class="quick-actions">
               <button class="q-btn ${isPlan ? "active-plan" : ""}" title="Planear siguiente semestre" onclick="togglePlanned('${c.id}', event)">${icoCal}</button>
               <button class="q-btn ${isApp ? "active-app" : ""}" title="Marcar aprobada" onclick="toggleApproved('${c.id}', event)">${icoCheck}</button>
@@ -2039,10 +2045,7 @@ function renderMapTab() {
     if (mapFilter === "missing" && isApp) return false;
     if (mapFilter === "planned" && !isPlan) return false;
     if (mapFilter === "approved" && !isApp) return false;
-    if (mapSearch.trim()) {
-      const q = mapSearch.toLowerCase();
-      if (!c.name.toLowerCase().includes(q)) return false;
-    }
+    if (mapSearch.trim() && !c.name.toLowerCase().includes(mapSearch.toLowerCase())) return false;
     return true;
   });
 
@@ -2073,7 +2076,7 @@ function renderMapTab() {
         </div>
         <div class="progress-wrap"><div class="progress-bar" style="width:${Math.min(100, pct)}%"></div></div>
         <div style="font-size:12px;color:var(--text-muted);line-height:1.4;">
-          Usa el ícono de calendario para planear tu siguiente semestre o la marca de verificación para aprobar. Pasa el cursor o toca cualquier materia para ver su seriación.
+          Toca cualquier tarjeta para ver seriaciones y detalles. Usa el ícono de calendario para planear tu siguiente semestre o la marca de verificación para aprobar.
         </div>
       </div>
 
@@ -2094,8 +2097,7 @@ function renderMapTab() {
     </div>
 
     <div class="map-toolbar">
-      <input class="search-input" type="search" placeholder="Buscar materia por nombre..." value="${mapSearch}" oninput="mapSearch=this.value; render();">
-
+      <input class="search-input" type="search" placeholder="Buscar materia..." value="${mapSearch}" oninput="mapSearch=this.value; render();">
       <div class="filters">
         <button class="chip ${mapFilter==='all'?'active':''}" onclick="mapFilter='all'; render()">Todas (${COURSES.length})</button>
         <button class="chip ${mapFilter==='available'?'active':''}" onclick="mapFilter='available'; render()">Disponibles (${availCount})</button>
@@ -2714,6 +2716,15 @@ function renderPlannerTab() {
 // --- CURRENT SEMESTER & TASKS ---
 let taskFilterCourse = "all";
 
+function markCurrentCourseApproved(cid) {
+  state.currentIds = state.currentIds.filter(x => x !== cid);
+  state.currentSchedule = state.currentSchedule.filter(s => s.courseId !== cid);
+  if (!state.approvedIds.includes(cid)) state.approvedIds.push(cid);
+  saveState();
+  showToast("Materia aprobada ✓");
+  render();
+}
+
 function addTask() {
   const titleEl = document.getElementById("newTaskTitle");
   const courseEl = document.getElementById("newTaskCourse");
@@ -3143,7 +3154,7 @@ function renderProgressTab() {
       <div class="stat-box">
         <div class="stat-label">Créditos Restantes</div>
         <div class="stat-val" style="color:var(--purple-mid);">${Math.max(0, TOTAL_CREDITS_PLAN - appCreds)}</div>
-        <div class="stat-sub">Aprox. ${Math.ceil(Math.max(0, TOTAL_CREDITS_PLAN - appCreds) / 45)} semestres</div>
+        <div class="stat-sub">Aprox. ${Math.ceil(Math.max(0, TOTAL_CREDITS_PLAN - appCreds) / 36)} semestres</div>
       </div>
     </div>
 
@@ -3155,7 +3166,7 @@ function renderProgressTab() {
       <div class="progress-wrap"><div class="progress-bar" style="width:${Math.min(100, (obligAppCreds/OBLIGATORY_CREDITS_PLAN)*100)}%"></div></div>
 
       <div style="font-size:13px;margin:10px 0 6px;">
-        <strong>Optativas (6 bloques de 8 créd.):</strong> ${optAppCreds} / ${OPTATIVE_CREDITS_PLAN} créditos
+        <strong>Optativas (6 optativas requeridas):</strong> ${optAppCreds} / ${OPTATIVE_CREDITS_PLAN} créditos
       </div>
       <div class="progress-wrap"><div class="progress-bar" style="width:${Math.min(100, (optAppCreds/OPTATIVE_CREDITS_PLAN)*100)}%;background:linear-gradient(90deg,#1d4ed8,#3b82f6);"></div></div>
     </div>
