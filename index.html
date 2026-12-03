@@ -1224,6 +1224,10 @@
     <span>Ir a Página de Tareas</span>
     <span id="drawerMenuTaskCount" class="badge b-avail">0</span>
   </button>
+  <button class="drawer-menu-item" id="dmenu-student" onclick="closeDrawer(); openStudentInfoModal(false);">
+    <span>Mis Datos Escolares</span>
+    <span class="badge b-avail">Matrícula / Correo</span>
+  </button>
   <button class="drawer-menu-item" id="dmenu-sync" onclick="closeDrawer(); openBackupModal();">
     <span>Código Rápido (Pasar datos)</span>
     <span class="badge b-avail">Copiar / Pegar</span>
@@ -1245,6 +1249,11 @@
 <!-- Backup Modal -->
 <div class="modal-backdrop" id="backupModal" onclick="if(event.target===this) closeModal('backupModal')">
   <div class="modal-card" id="backupModalBody"></div>
+</div>
+
+<!-- Student Info Modal -->
+<div class="modal-backdrop" id="studentInfoModal" onclick="if(event.target===this) closeModal('studentInfoModal')">
+  <div class="modal-card" id="studentInfoModalBody"></div>
 </div>
 
 <!-- Desktop Floating Tooltip -->
@@ -1338,6 +1347,12 @@ const DAYS_SHORT = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
 function defaultState() {
   return {
+    studentInfo: {
+      matricula: "",
+      email: "",
+      password: "",
+      prompted: false
+    },
     approvedIds: [],
     currentIds: [],
     plannedIds: [],
@@ -1371,25 +1386,22 @@ function loadInitialState() {
       const decoded = JSON.parse(decodeURIComponent(escape(atob(hash.slice(6)))));
       if (decoded && Array.isArray(decoded.approvedIds)) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(decoded));
-        history.replaceState(null, "", window.location.pathname + window.location.search);
-        return { ...defaultState(), ...decoded };
+        history.replaceState(null, "", window.location.pathname);
+        return {
+          ...defaultState(),
+          ...decoded,
+          settings: { ...defaultState().settings, ...(decoded.settings || {}) },
+          studentInfo: { ...defaultState().studentInfo, ...(decoded.studentInfo || {}) }
+        };
       }
     }
-
     const raw = localStorage.getItem(STORAGE_KEY);
     const base = raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
     base.settings = { ...defaultState().settings, ...(base.settings || {}) };
+    base.studentInfo = { ...defaultState().studentInfo, ...(base.studentInfo || {}) };
     return base;
   } catch (e) {
     return defaultState();
-  }
-}
-
-function updateSaveStatusLabel() {
-  const el = document.getElementById("saveText");
-  if (el) {
-    const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    el.textContent = `Local ${t}`;
   }
 }
 
@@ -1397,54 +1409,61 @@ function saveState() {
   state.updatedAt = new Date().toISOString();
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    saveToIndexedDB(state);
     updateSaveStatusLabel();
   } catch (e) {}
   updateTaskBadges();
 }
 
-function saveToIndexedDB(data) {
+function updateSaveStatusLabel() {
+  const el = document.getElementById("saveText");
+  if (!el) return;
   try {
-    const req = indexedDB.open("UACJPsicologiaDB", 1);
-    req.onupgradeneeded = () => {
-      if (!req.result.objectStoreNames.contains("kv")) req.result.createObjectStore("kv");
-    };
-    req.onsuccess = () => {
-      const tx = req.result.transaction("kv", "readwrite");
-      tx.objectStore("kv").put(data, "state");
-    };
-  } catch (e) {}
+    const t = new Date(state.updatedAt || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    el.textContent = `Guardado ${t}`;
+  } catch (e) {
+    el.textContent = "Guardado";
+  }
 }
 
-(function ensurePersistentStorage() {
-  try {
-    if (navigator.storage && navigator.storage.persist) {
-      navigator.storage.persist().catch(() => {});
-    }
-  } catch (e) {}
-})();
-
 function applyAppearance() {
-  const s = state.settings || {};
+  const s = state.settings || defaultState().settings;
   document.body.classList.toggle("dark-mode", !!s.darkMode);
   document.body.classList.remove("theme-teal", "theme-ocean", "theme-rose", "theme-pink", "theme-orange", "theme-gold");
   if (s.theme && s.theme !== "default") {
     document.body.classList.add("theme-" + s.theme);
   }
-  const themeColors = {
-    default: "#6b21a8", teal: "#0f766e", ocean: "#1d4ed8",
-    rose: "#be123c", pink: "#db2777", orange: "#ea580c", gold: "#d97706"
-  };
   const meta = document.getElementById("metaThemeColor");
-  if (meta) meta.setAttribute("content", themeColors[s.theme] || "#6b21a8");
+  if (meta) {
+    const mapColors = {
+      default: "#6b21a8",
+      ocean: "#1d4ed8",
+      teal: "#0f766e",
+      gold: "#d97706",
+      rose: "#be123c",
+      pink: "#db2777",
+      orange: "#ea580c"
+    };
+    meta.setAttribute("content", mapColors[s.theme] || "#6b21a8");
+  }
 }
 
 function showToast(msg) {
-  const t = document.getElementById("toast");
-  t.textContent = msg;
-  t.classList.add("show");
-  clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.add("open");
+}
+
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove("open");
 }
 
 function getCourse(id) {
@@ -1452,152 +1471,114 @@ function getCourse(id) {
 }
 
 function getApprovedCredits() {
-  return state.approvedIds.reduce((acc, id) => acc + (getCourse(id)?.credits || 0), 0);
+  return state.approvedIds.reduce((sum, id) => sum + (getCourse(id)?.credits || 0), 0);
 }
+
 function getCurrentCredits() {
-  return state.currentIds.reduce((acc, id) => acc + (getCourse(id)?.credits || 0), 0);
+  return state.currentIds.reduce((sum, id) => sum + (getCourse(id)?.credits || 0), 0);
 }
+
 function getPlannedCredits() {
-  return state.plannedIds.reduce((acc, id) => acc + (getCourse(id)?.credits || 0), 0);
+  return state.plannedIds.reduce((sum, id) => sum + (getCourse(id)?.credits || 0), 0);
 }
 
-function hasReachedIntermediate() {
-  const appSet = new Set(state.approvedIds);
-  const prinCourses = COURSES.filter(c => c.level === "Principiante");
-  const prinApprovedCount = prinCourses.filter(c => appSet.has(c.id)).length;
-  return getApprovedCredits() >= 110 || prinApprovedCount >= 12;
-}
-
-function isCourseUnlocked(course) {
-  const appSet = new Set(state.approvedIds);
-  if (course.minCredits && getApprovedCredits() < course.minCredits) return false;
-  if (course.minLevel === "Intermedio" && !hasReachedIntermediate()) return false;
-  return course.prereqs.every(pid => appSet.has(pid));
-}
-
-function getMissingPrereqs(course) {
-  const appSet = new Set(state.approvedIds);
-  const missing = course.prereqs.filter(pid => !appSet.has(pid)).map(pid => getCourse(pid)?.name || pid);
-  if (course.minCredits && getApprovedCredits() < course.minCredits) {
-    missing.push(`Mínimo ${course.minCredits} créditos (tienes ${getApprovedCredits()})`);
+function isCourseUnlocked(c) {
+  if (!c) return false;
+  if (c.minCredits && getApprovedCredits() < c.minCredits) return false;
+  if (c.minLevel === "Intermedio") {
+    const basicCourses = COURSES.filter(x => x.level === "Principiante");
+    const appBasic = basicCourses.filter(x => state.approvedIds.includes(x.id)).length;
+    if (appBasic < Math.ceil(basicCourses.length * 0.6)) return false;
   }
-  if (course.minLevel === "Intermedio" && !hasReachedIntermediate()) {
-    missing.push("Haber alcanzado nivel Intermedio (≥ 110 créditos)");
-  }
-  return missing;
+  if (!c.prereqs || !c.prereqs.length) return true;
+  return c.prereqs.every(pid => state.approvedIds.includes(pid));
 }
 
-function getDependents(courseId) {
-  return COURSES.filter(c => c.prereqs.includes(courseId));
+function switchTab(tab) {
+  currentTab = tab;
+  ["map", "planner", "current", "tasks", "progress"].forEach(t => {
+    document.getElementById("nav-" + t)?.classList.toggle("active", t === tab);
+    document.getElementById("dnav-" + t)?.classList.toggle("active", t === tab);
+  });
+  hideTooltip();
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function toggleApproved(id, e) {
-  if (e) e.stopPropagation();
+function toggleApproved(id, ev) {
+  if (ev) ev.stopPropagation();
   const idx = state.approvedIds.indexOf(id);
   if (idx >= 0) {
     state.approvedIds.splice(idx, 1);
-    showToast("Quitada de aprobadas");
   } else {
     state.approvedIds.push(id);
     state.plannedIds = state.plannedIds.filter(x => x !== id);
     state.currentIds = state.currentIds.filter(x => x !== id);
-    showToast("Marcada como aprobada");
+    state.currentSchedule = state.currentSchedule.filter(s => s.courseId !== id);
   }
   saveState();
   render();
 }
 
-function togglePlanned(id, e) {
-  if (e) e.stopPropagation();
+function togglePlanned(id, ev) {
+  if (ev) ev.stopPropagation();
   if (state.approvedIds.includes(id)) {
-    showToast("Ya tienes aprobada esta materia");
+    showToast("Esta materia ya está aprobada");
     return;
   }
   const idx = state.plannedIds.indexOf(id);
   if (idx >= 0) {
     state.plannedIds.splice(idx, 1);
-    showToast("Quitada de planeadas");
   } else {
-    const c = getCourse(id);
-    const nextTotal = getPlannedCredits() + (c ? c.credits : 0);
-    if (nextTotal > MAX_SEMESTER_CREDITS) {
-      showToast(`Aviso: pasas el límite de ${MAX_SEMESTER_CREDITS} créd. (${nextTotal})`);
-    } else {
-      showToast("Agregada a planeadas");
-    }
     state.plannedIds.push(id);
+    state.currentIds = state.currentIds.filter(x => x !== id);
   }
   saveState();
   render();
 }
 
-function toggleCurrent(id, e) {
-  if (e) e.stopPropagation();
+function toggleCurrent(id, ev) {
+  if (ev) ev.stopPropagation();
   if (state.approvedIds.includes(id)) {
-    showToast("Ya está marcada como aprobada");
+    showToast("Esta materia ya está aprobada");
     return;
   }
   const idx = state.currentIds.indexOf(id);
   if (idx >= 0) {
     state.currentIds.splice(idx, 1);
     state.currentSchedule = state.currentSchedule.filter(s => s.courseId !== id);
-    showToast("Quitada del semestre actual");
   } else {
     state.currentIds.push(id);
     state.plannedIds = state.plannedIds.filter(x => x !== id);
-    showToast("Agregada a semestre actual");
   }
   saveState();
   render();
 }
 
-function switchTab(tab) {
-  currentTab = tab;
-  document.querySelectorAll(".nav-btn, .d-nav-btn").forEach(b => b.classList.remove("active"));
-  document.getElementById("nav-" + tab)?.classList.add("active");
-  document.getElementById("dnav-" + tab)?.classList.add("active");
-  hideTooltip();
-  render();
-}
-
-function openModal(id) { document.getElementById(id).classList.add("open"); }
-function closeModal(id) { document.getElementById(id).classList.remove("open"); }
-
-/* Desktop Tooltip */
-function showCardTooltip(e, id) {
+function showCardTooltip(ev, id) {
   if (window.innerWidth < 840) return;
   const c = getCourse(id);
-  if (!c) return;
   const tip = document.getElementById("hoverTooltip");
-  const unlocked = isCourseUnlocked(c);
-  const isApp = state.approvedIds.includes(id);
-  const unlocks = getDependents(id);
-  const missing = getMissingPrereqs(c);
-
+  if (!c || !tip) return;
+  const prereqs = c.prereqs.length
+    ? c.prereqs.map(p => getCourse(p)?.name || p).join(", ")
+    : (c.note || "Ninguno");
   tip.innerHTML = `
-    <div style="font-weight:800;color:var(--primary);font-size:13px;margin-bottom:2px;">${c.name}</div>
-    <div style="font-size:10.5px;font-weight:700;color:var(--text-muted);margin-bottom:5px;">Clave: ${c.code} • ${c.level} • ${c.type} • <strong>${c.credits} cr.</strong></div>
-    <div style="margin-bottom:5px;">
-      <strong>Estado:</strong> ${isApp ? "Aprobada" : (unlocked ? "Disponible para cursar" : "Bloqueada (" + missing.join(", ") + ")")}
-    </div>
-    <div>
-      <strong>Destraba (${unlocks.length}):</strong> ${unlocks.length ? unlocks.map(u => u.name).join(", ") : "Ninguna materia posterior"}
-    </div>
+    <div style="font-weight:800;color:var(--primary);margin-bottom:3px;">${c.name}</div>
+    <div style="font-size:11px;color:var(--text-muted);margin-bottom:5px;">${c.code} • ${c.credits} créditos • Nivel ${c.level}</div>
+    <div><strong>Requisitos:</strong> ${prereqs}</div>
   `;
   tip.style.display = "block";
-  moveCardTooltip(e);
+  moveCardTooltip(ev);
 }
 
-function moveCardTooltip(e) {
+function moveCardTooltip(ev) {
   const tip = document.getElementById("hoverTooltip");
-  if (tip.style.display !== "block") return;
-  const pad = 14;
-  let x = e.clientX + pad;
-  let y = e.clientY + pad;
-  if (x + 290 > window.innerWidth) x = e.clientX - 294;
-  if (y + 160 > window.innerHeight) y = e.clientY - 150;
-  tip.style.left = Math.max(8, x) + "px";
-  tip.style.top = Math.max(8, y) + "px";
+  if (!tip || tip.style.display === "none") return;
+  const x = Math.min(window.innerWidth - 300, ev.clientX + 14);
+  const y = Math.min(window.innerHeight - 120, ev.clientY + 14);
+  tip.style.left = Math.max(10, x) + "px";
+  tip.style.top = Math.max(10, y) + "px";
 }
 
 function hideTooltip() {
@@ -1606,75 +1587,70 @@ function hideTooltip() {
 }
 
 function openCourseDetail(id) {
-  hideTooltip();
   const c = getCourse(id);
   if (!c) return;
   const isApp = state.approvedIds.includes(id);
   const isPlan = state.plannedIds.includes(id);
   const isCurr = state.currentIds.includes(id);
-  const missing = getMissingPrereqs(c);
-  const unlocks = getDependents(id);
+  const unlocked = isCourseUnlocked(c);
   const courseTasks = state.tasks.filter(t => t.courseId === id);
+  const dependents = COURSES.filter(x => x.prereqs && x.prereqs.includes(id));
 
-  let html = `
+  const html = `
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
       <div>
-        <span class="badge b-avail">${c.code} • ${c.level} • ${c.type} • ${c.credits} créditos</span>
+        <span class="badge b-avail">${c.code} • Nivel ${c.level} • ${c.credits} créditos</span>
         <h2 style="margin:6px 0 4px;font-size:18px;color:var(--primary);">${c.name}</h2>
       </div>
       <button class="btn btn-outline btn-sm" onclick="closeModal('detailModal')">✕</button>
     </div>
-    <p style="font-size:13px;color:var(--text-muted);margin:6px 0 12px;">
-      <strong>Requisitos:</strong> ${c.prereqs.length ? c.prereqs.map(p => getCourse(p)?.name || p).join(", ") : (c.note || "Ninguno (entrada libre)")}
-      ${c.prereqs.length && c.note ? `<br><span style="font-size:12px;">(${c.note})</span>` : ""}
-    </p>
-  `;
 
-  if (!isApp && missing.length) {
-    html += `<div class="conflict-box">Requisitos pendientes: ${missing.join(", ")}</div>`;
-  } else if (!isApp) {
-    html += `<div class="ok-box">Disponible para cursar (requisitos cumplidos)</div>`;
-  }
-
-  if (unlocks.length) {
-    html += `<div style="margin-bottom:12px;">
-      <div style="font-size:12.5px;font-weight:700;margin-bottom:4px;">Materias que destraba al aprobarla (${unlocks.length}):</div>
-      <div style="font-size:12px;color:var(--text-muted);">${unlocks.map(u => u.name).join(" • ")}</div>
-    </div>`;
-  }
-
-  html += `<div class="row-flex" style="margin-top:10px;">
-    <button class="btn ${isApp ? "btn-green" : "btn-outline"}" onclick="toggleApproved('${id}'); openCourseDetail('${id}')">
-      ${isApp ? "Aprobada" : "Marcar Aprobada"}
-    </button>
-    <button class="btn ${isPlan ? "btn-blue" : "btn-outline"}" onclick="togglePlanned('${id}'); openCourseDetail('${id}')">
-      ${isPlan ? "Planeada" : "Planear Siguiente"}
-    </button>
-    <button class="btn ${isCurr ? "btn-amber" : "btn-outline"}" onclick="toggleCurrent('${id}'); openCourseDetail('${id}')">
-      ${isCurr ? "Cursando Hoy" : "Cursando Actual"}
-    </button>
-  </div>
-
-  <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
-    <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;color:var(--primary);">Tareas y prácticas de esta materia (${courseTasks.length})</div>
-    <div class="row-flex">
-      <input type="text" id="modalQuickTaskTitle" class="input-field" style="flex:2;margin-bottom:4px;" placeholder="Ej. Reporte de observación, entrevista, ensayo...">
-      <input type="datetime-local" id="modalQuickTaskDue" class="input-field" style="flex:1.4;margin-bottom:4px;">
-      <button class="btn btn-primary btn-sm" style="margin-bottom:4px;" onclick="addQuickTaskForCourse('${id}')">+ Añadir</button>
+    <div style="font-size:12.5px;color:var(--text-muted);margin:6px 0 10px;">
+      <strong>Estado actual:</strong> ${isApp ? "Aprobada" : (isCurr ? "Cursando actualmente" : (isPlan ? "Planeada para siguiente semestre" : (unlocked ? "Disponible para cursar" : "Bloqueada por seriación")))}
     </div>
-    ${courseTasks.map(t => `
-      <div class="task-item ${t.done ? 'done' : ''}" style="margin-top:6px;">
-        <div style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1;" onclick="toggleTask('${t.id}'); openCourseDetail('${id}')">
-          <input type="checkbox" ${t.done ? 'checked' : ''}>
-          <div>
-            <div style="font-size:12.5px;font-weight:700;">${t.title}</div>
-            ${t.due ? `<div style="font-size:11px;color:var(--text-muted);">Entrega: ${formatDateTime(t.due)}</div>` : ''}
-          </div>
-        </div>
-        <button class="btn btn-outline btn-sm" onclick="deleteTask('${t.id}'); openCourseDetail('${id}')">✕</button>
+
+    <div style="font-size:12.5px;margin-bottom:8px;">
+      <strong>Prerrequisitos:</strong> ${c.prereqs.length ? c.prereqs.map(p => getCourse(p)?.name || p).join(", ") : (c.note || "Sin seriación previa")}
+    </div>
+
+    ${dependents.length ? `
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">
+        <strong>Desbloquea:</strong> ${dependents.map(d => d.name).join(", ")}
       </div>
-    `).join("")}
-  </div>`;
+    ` : ""}
+
+    <div class="row-flex" style="margin-top:10px;">
+      <button class="btn ${isApp ? "btn-green" : "btn-outline"}" onclick="toggleApproved('${id}'); openCourseDetail('${id}')">
+        ${isApp ? "✓ Aprobada" : "Marcar Aprobada"}
+      </button>
+      <button class="btn ${isPlan ? "btn-blue" : "btn-outline"}" onclick="togglePlanned('${id}'); openCourseDetail('${id}')">
+        ${isPlan ? "Planeada" : "Planear Siguiente"}
+      </button>
+      <button class="btn ${isCurr ? "btn-amber" : "btn-outline"}" onclick="toggleCurrent('${id}'); openCourseDetail('${id}')">
+        ${isCurr ? "Cursando Hoy" : "Cursando Actual"}
+      </button>
+    </div>
+
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+      <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;color:var(--primary);">Tareas y prácticas de esta materia (${courseTasks.length})</div>
+      <div class="row-flex">
+        <input type="text" id="modalQuickTaskTitle" class="input-field" style="flex:2;margin-bottom:4px;" placeholder="Ej. Reporte de observación, entrevista, ensayo...">
+        <input type="datetime-local" id="modalQuickTaskDue" class="input-field" style="flex:1.4;margin-bottom:4px;">
+        <button class="btn btn-primary btn-sm" style="margin-bottom:4px;" onclick="addQuickTaskForCourse('${id}')">+ Añadir</button>
+      </div>
+      ${courseTasks.map(t => `
+        <div class="task-item ${t.done ? 'done' : ''}" style="margin-top:6px;">
+          <div style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1;" onclick="toggleTask('${t.id}'); openCourseDetail('${id}')">
+            <input type="checkbox" ${t.done ? 'checked' : ''}>
+            <div>
+              <div style="font-size:12.5px;font-weight:700;">${t.title}</div>
+              ${t.due ? `<div style="font-size:11px;color:var(--text-muted);">Entrega: ${formatDateTime(t.due)}</div>` : ''}
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="deleteTask('${t.id}'); openCourseDetail('${id}')">✕</button>
+        </div>
+      `).join("")}
+    </div>`;
 
   document.getElementById("detailModalBody").innerHTML = html;
   openModal("detailModal");
@@ -2592,103 +2568,153 @@ function renderTasksTab() {
       </div>
 
       <div class="card">
-        <div class="section-title">
-          <span>Mis Tareas (${filteredTasks.length})</span>
-          ${doneCount > 0 ? `<button class="btn btn-outline btn-sm" onclick="state.tasks=state.tasks.filter(t=>!t.done); saveState(); render();">Limpiar completadas (${doneCount})</button>` : ""}
-        </div>
-
-        <div class="filters">
-          <button class="chip ${taskFilter==='pending'?'active':''}" onclick="taskFilter='pending'; render()">Pendientes (${pendingCount})</button>
-          <button class="chip ${taskFilter==='high'?'active':''}" onclick="taskFilter='high'; render()">Urgentes (${urgentCount})</button>
-          <button class="chip ${taskFilter==='all'?'active':''}" onclick="taskFilter='all'; render()">Todas (${state.tasks.length})</button>
-          <button class="chip ${taskFilter==='done'?'active':''}" onclick="taskFilter='done'; render()">Completadas (${doneCount})</button>
-        </div>
-
-        <select style="margin-bottom:12px;" onchange="taskCourseFilter=this.value; render()">
-          <option value="all" ${taskCourseFilter==='all'?'selected':''}>Filtrar por materia: Todas</option>
-          <option value="" ${taskCourseFilter===''?'selected':''}>General / Sin materia</option>
-          ${COURSES.filter(c => state.tasks.some(t => t.courseId === c.id)).map(c => `
-            <option value="${c.id}" ${taskCourseFilter===c.id?'selected':''}>${c.name}</option>
-          `).join("")}
-        </select>
-
-        ${filteredTasks.length ? filteredTasks.map(t => {
-          const c = getCourse(t.courseId);
-          const isOverdue = !t.done && t.due && new Date(t.due).getTime() < Date.now();
-          return `
-            <div class="task-item ${t.done ? 'done' : ''}" style="${isOverdue ? 'border-color:var(--red);background:var(--red-bg);' : ''}">
-              <div style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;flex:1;min-width:0;" onclick="toggleTask('${t.id}')">
-                <input type="checkbox" ${t.done ? 'checked' : ''} style="margin-top:3px;width:17px;height:17px;">
-                <div style="min-width:0;">
-                  <div style="font-size:13.5px;font-weight:700;word-break:break-word;">${t.title}</div>
-                  <div style="font-size:11.5px;color:var(--primary);font-weight:700;margin-top:1px;">${c ? c.name : 'General'}</div>
-                  ${t.notes ? `<div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${t.notes}</div>` : ""}
-                  <div class="badges" style="margin-top:6px;">
-                    <span class="badge ${prioBadge[t.priority || 'media']}">${(t.priority || 'media').toUpperCase()}</span>
-                    ${t.due ? `<span class="badge ${isOverdue ? 'b-curr' : 'b-avail'}">${isOverdue ? 'Vencida: ' : 'Entrega: '}${formatDateTime(t.due)}</span>` : ""}
-                    ${t.remind && t.due && !t.done ? `<span class="badge b-plan">Aviso activo</span>` : ""}
-                  </div>
-                </div>
-              </div>
-              <button class="btn btn-outline btn-sm" title="Eliminar" onclick="deleteTask('${t.id}')">✕</button>
-            </div>
-          `;
-        }).join("") : `<div style="font-size:13px;color:var(--text-muted);padding:12px 0;">No hay tareas en esta vista. Agrega una desde el formulario.</div>`}
+        <div class="section-title"><span>Datos Escolares Guardados</span></div>
+        <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 10px;">
+          Consulta o edita tu matrícula, correo institucional y contraseña escolar.
+        </p>
+        <button class="btn btn-primary btn-sm" onclick="closeDrawer(); openStudentInfoModal(false);">Ver / Editar Datos Escolares</button>
       </div>
+    `;
+}
+
+// --- STUDENT INFO (MATRÍCULA, CORREO Y CONTRASEÑA) ---
+let showStudentPwd = false;
+
+function openStudentInfoModal(isInitialPrompt = false) {
+  const info = state.studentInfo || defaultState().studentInfo;
+  showStudentPwd = false;
+  document.getElementById("studentInfoModalBody").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <div>
+        <span class="badge b-avail">Ficha Escolar UACJ</span>
+        <h2 style="margin:6px 0 2px;font-size:17px;color:var(--primary);">
+          ${isInitialPrompt ? "Recordatorio de tus Datos Escolares" : "Mis Datos Escolares"}
+        </h2>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="dismissStudentInfoModal()">✕</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--text-muted);margin:6px 0 12px;">
+      ${isInitialPrompt
+        ? "Guarda aquí tu matrícula, correo institucional y contraseña para tenerlos siempre a la mano cuando entres a SIIE o Campus Virtual."
+        : "Tus datos escolares se guardan localmente en este dispositivo. Puedes copiarlos o editarlos cuando lo necesites."}
+    </p>
+
+    <label style="font-size:12px;font-weight:800;display:block;margin-bottom:4px;">Matrícula UACJ</label>
+    <div style="display:flex;gap:6px;margin-bottom:10px;">
+      <input type="text" id="stuMatriculaInput" class="input-field" style="margin-bottom:0;" value="${(info.matricula || "").replace(/"/g, '&quot;')}" placeholder="Ej. 214589">
+      ${info.matricula ? `<button type="button" class="btn btn-outline btn-sm" onclick="copyTextValue('${(info.matricula || "").replace(/'/g, "\\'")}', 'Matrícula copiada')">Copiar</button>` : ""}
+    </div>
+
+    <label style="font-size:12px;font-weight:800;display:block;margin-bottom:4px;">Correo Institucional</label>
+    <div style="display:flex;gap:6px;margin-bottom:10px;">
+      <input type="email" id="stuEmailInput" class="input-field" style="margin-bottom:0;" value="${(info.email || "").replace(/"/g, '&quot;')}" placeholder="Ej. al214589@alumnos.uacj.mx">
+      ${info.email ? `<button type="button" class="btn btn-outline btn-sm" onclick="copyTextValue('${(info.email || "").replace(/'/g, "\\'")}', 'Correo copiado')">Copiar</button>` : ""}
+    </div>
+
+    <label style="font-size:12px;font-weight:800;display:block;margin-bottom:4px;">Contraseña Institucional</label>
+    <div style="display:flex;gap:6px;margin-bottom:12px;">
+      <input type="password" id="stuPwdInput" class="input-field" style="margin-bottom:0;" value="${(info.password || "").replace(/"/g, '&quot;')}" placeholder="••••••••••••">
+      <button type="button" class="btn btn-outline btn-sm" id="toggleStuPwdBtn" onclick="toggleStudentPwdVisibility()">Ver</button>
+      ${info.password ? `<button type="button" class="btn btn-outline btn-sm" onclick="copyStudentPassword()">Copiar</button>` : ""}
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+      <button type="button" class="btn btn-outline" onclick="dismissStudentInfoModal()">${isInitialPrompt ? "Recordar después" : "Cerrar"}</button>
+      <button type="button" class="btn btn-primary" onclick="saveStudentInfo()">Guardar datos escolares</button>
     </div>
   `;
+  openModal("studentInfoModal");
 }
 
-function addPageTask() {
-  const title = document.getElementById("pageTaskTitle").value.trim();
-  const courseId = document.getElementById("pageTaskCourse").value;
-  const notes = document.getElementById("pageTaskNotes").value.trim();
-  const due = document.getElementById("pageTaskDue").value;
-  const priority = document.getElementById("pageTaskPrio").value;
-  const remind = document.getElementById("pageTaskRemind").checked;
+function toggleStudentPwdVisibility() {
+  const inp = document.getElementById("stuPwdInput");
+  const btn = document.getElementById("toggleStuPwdBtn");
+  if (!inp || !btn) return;
+  showStudentPwd = !showStudentPwd;
+  inp.type = showStudentPwd ? "text" : "password";
+  btn.textContent = showStudentPwd ? "Ocultar" : "Ver";
+}
 
-  if (!title) {
-    showToast("Escribe el título de la tarea");
+function copyTextValue(val, msg) {
+  if (!val) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(val).catch(() => {});
+  } else {
+    const tmp = document.createElement("textarea");
+    tmp.value = val;
+    document.body.appendChild(tmp);
+    tmp.select();
+    document.execCommand("copy");
+    document.body.removeChild(tmp);
+  }
+  showToast(msg || "Copiado");
+}
+
+function copyStudentPassword() {
+  const inp = document.getElementById("stuPwdInput");
+  const val = inp ? inp.value : (state.studentInfo?.password || "");
+  if (!val) {
+    showToast("No hay contraseña guardada");
     return;
   }
-
-  state.tasks.unshift({
-    id: "t-" + Date.now(),
-    courseId,
-    title,
-    notes,
-    due,
-    priority,
-    remind,
-    notified: false,
-    done: false
-  });
-  saveState();
-  showToast("Tarea agregada");
-
-  if (remind && due && "Notification" in window && Notification.permission === "default") {
-    Notification.requestPermission().then(() => render());
-  } else {
-    render();
-  }
+  copyTextValue(val, "Contraseña copiada");
 }
 
-function updateNotifyLead(mins) {
-  state.settings.notifyBeforeMin = parseInt(mins, 10) || 60;
+function saveStudentInfo() {
+  const matricula = (document.getElementById("stuMatriculaInput")?.value || "").trim();
+  const email = (document.getElementById("stuEmailInput")?.value || "").trim();
+  const password = (document.getElementById("stuPwdInput")?.value || "");
+  state.studentInfo = {
+    matricula,
+    email,
+    password,
+    prompted: true
+  };
   saveState();
-  showToast("Tiempo de aviso actualizado");
+  closeModal("studentInfoModal");
+  showToast("Datos escolares guardados");
   render();
 }
 
-function sendTestTaskNotification() {
-  const pending = state.tasks.filter(t => !t.done);
-  const body = pending.length
-    ? `Tienes ${pending.length} tarea(s) pendiente(s). Próxima: ${pending[0].title}`
-    : "Las notificaciones de tareas y prácticas están funcionando correctamente.";
-  showToast("Notificación de prueba enviada");
-  if ("Notification" in window && Notification.permission === "granted") {
-    new Notification("Psicología UACJ — Recordatorio", { body });
-  }
+function dismissStudentInfoModal() {
+  if (!state.studentInfo) state.studentInfo = defaultState().studentInfo;
+  state.studentInfo.prompted = true;
+  saveState();
+  closeModal("studentInfoModal");
+}
+
+// --- QUICK CODE TRANSFER ---
+function renderReadOnlyCourseCard(c) {
+  const isCurr = state.currentIds.includes(c.id);
+  const isPlan = state.plannedIds.includes(c.id);
+  const unlocked = isCourseUnlocked(c);
+  const prereqText = c.prereqs.length
+    ? "Req: " + c.prereqs.map(p => getCourse(p)?.name || p).join(" / ") + (c.minCredits ? ` (+${c.minCredits} cr.)` : "")
+    : (c.note || "Sin seriación");
+
+  let statusBadge = "";
+  if (isCurr) statusBadge = `<span class="badge b-curr">Cursando</span>`;
+  else if (isPlan) statusBadge = `<span class="badge b-plan">Planeada</span>`;
+  else if (unlocked) statusBadge = `<span class="badge b-avail">Disponible</span>`;
+  else statusBadge = `<span class="badge b-lock">Bloqueada</span>`;
+
+  return `
+    <div class="course-card ${c.dark ? 'dark-tone' : ''} ${isCurr ? 'current' : (isPlan ? 'planned' : (!unlocked ? 'locked' : ''))}" style="cursor:default;">
+      <div class="cred-strip">${c.credits} Créd</div>
+      <div class="course-body">
+        <div class="course-top">
+          <div style="min-width:0;">
+            <div class="course-name">${c.name}</div>
+            <div class="course-code">${c.code} • Nivel ${c.level}</div>
+          </div>
+        </div>
+        <div class="course-meta">${prereqText}</div>
+        <div class="badges">
+          ${statusBadge}
+        </div>
+      </div>
+    </div>
+  `;
 }
 
 // --- PROGRESS & PROJECTION ---
@@ -2710,8 +2736,44 @@ function renderProgressTab() {
     return acc + (c && c.type === "Optativa" ? c.credits : 0);
   }, 0);
   const obligAppCreds = appCreds - optAppCreds;
+  const info = state.studentInfo || {};
+  const maskedPwd = info.password ? "•".repeat(Math.min(12, Math.max(6, info.password.length))) : "Sin guardar";
 
   return `
+    <div class="card" style="background:linear-gradient(135deg, var(--surface), var(--primary-soft));border-color:var(--primary-border);">
+      <div class="section-title">
+        <span>Mis Datos Escolares (UACJ)</span>
+        <button class="btn btn-primary btn-sm" onclick="openStudentInfoModal(false)">
+          ${info.matricula || info.email || info.password ? "Editar datos" : "+ Guardar datos"}
+        </button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(190px, 1fr));gap:10px;font-size:12.5px;">
+        <div style="background:var(--surface-solid);padding:10px 12px;border-radius:12px;border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <div style="min-width:0;">
+            <div style="font-size:11px;color:var(--text-muted);font-weight:700;">Matrícula</div>
+            <div style="font-weight:800;color:var(--text);margin-top:2px;">${info.matricula || "Sin guardar"}</div>
+          </div>
+          ${info.matricula ? `<button class="btn btn-outline btn-sm" onclick="copyTextValue('${info.matricula.replace(/'/g, "\\'")}', 'Matrícula copiada')">Copiar</button>` : ""}
+        </div>
+
+        <div style="background:var(--surface-solid);padding:10px 12px;border-radius:12px;border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <div style="min-width:0;">
+            <div style="font-size:11px;color:var(--text-muted);font-weight:700;">Correo Institucional</div>
+            <div style="font-weight:800;color:var(--text);margin-top:2px;overflow:hidden;text-overflow:ellipsis;">${info.email || "Sin guardar"}</div>
+          </div>
+          ${info.email ? `<button class="btn btn-outline btn-sm" onclick="copyTextValue('${info.email.replace(/'/g, "\\'")}', 'Correo copiado')">Copiar</button>` : ""}
+        </div>
+
+        <div style="background:var(--surface-solid);padding:10px 12px;border-radius:12px;border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <div style="min-width:0;">
+            <div style="font-size:11px;color:var(--text-muted);font-weight:700;">Contraseña</div>
+            <div style="font-weight:800;color:var(--text);margin-top:2px;letter-spacing:1px;">${maskedPwd}</div>
+          </div>
+          ${info.password ? `<button class="btn btn-outline btn-sm" onclick="copyTextValue('${info.password.replace(/'/g, "\\'")}', 'Contraseña copiada')">Copiar</button>` : ""}
+        </div>
+      </div>
+    </div>
+
     <div class="stats-grid">
       <div class="stat-box">
         <div class="stat-label">Obligatorias Aprobadas</div>
@@ -2771,205 +2833,15 @@ function renderProgressTab() {
     </div>
 
     <div class="card">
-      <div class="section-title"><span>Materias Obligatorias Faltantes (${missingOblig.length})</span></div>
+      <div class="section-title">
+        <span>Materias Obligatorias Faltantes (${missingOblig.length})</span>
+        <span style="font-size:11px;color:var(--text-muted);font-weight:600;">Vista informativa (solo lectura)</span>
+      </div>
       <div class="courses-grid">
-        ${missingOblig.map(renderCourseCard).join("")}
+        ${missingOblig.map(renderReadOnlyCourseCard).join("")}
       </div>
     </div>
   `;
-}
-
-// --- DRAWER: TASKS & SETTINGS ---
-function openDrawer(section) {
-  if (section) drawerSection = section;
-  document.getElementById("drawerBackdrop").classList.add("open");
-  document.getElementById("drawerPanel").classList.add("open");
-  renderDrawerContent();
-}
-
-function closeDrawer() {
-  document.getElementById("drawerBackdrop").classList.remove("open");
-  document.getElementById("drawerPanel").classList.remove("open");
-}
-
-function openDrawerSection(sec) {
-  drawerSection = sec;
-  renderDrawerContent();
-}
-
-function formatDateTime(dt) {
-  if (!dt) return "";
-  try {
-    const d = new Date(dt);
-    return d.toLocaleDateString([], { day: "2-digit", month: "short" }) + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  } catch (e) { return dt; }
-}
-
-function updateTaskBadges() {
-  const pending = state.tasks.filter(t => !t.done).length;
-  const b1 = document.getElementById("drawerPendingBadge");
-  const b2 = document.getElementById("drawerMenuTaskCount");
-  const b3 = document.getElementById("dnavTaskCount");
-  const b4 = document.getElementById("navTaskCount");
-  [b1, b2, b3, b4].forEach(el => {
-    if (!el) return;
-    el.textContent = pending;
-    el.style.display = pending > 0 ? "inline-flex" : "none";
-  });
-}
-
-function addQuickTaskForCourse(courseId) {
-  const title = document.getElementById("modalQuickTaskTitle").value.trim();
-  const due = document.getElementById("modalQuickTaskDue").value;
-  if (!title) {
-    showToast("Escribe el título de la tarea");
-    return;
-  }
-  state.tasks.unshift({
-    id: "t-" + Date.now(),
-    courseId,
-    title,
-    due,
-    priority: "media",
-    remind: !!due,
-    notified: false,
-    done: false
-  });
-  saveState();
-  showToast("Tarea guardada en la materia");
-  render();
-}
-
-function toggleTask(id) {
-  const t = state.tasks.find(x => x.id === id);
-  if (t) t.done = !t.done;
-  saveState();
-  renderDrawerContent();
-  render();
-}
-
-function deleteTask(id) {
-  state.tasks = state.tasks.filter(x => x.id !== id);
-  saveState();
-  renderDrawerContent();
-  render();
-}
-
-function requestNotificationsPermission() {
-  if (!("Notification" in window)) {
-    showToast("Este navegador no soporta notificaciones push");
-    return;
-  }
-  Notification.requestPermission().then(perm => {
-    if (perm === "granted") {
-      showToast("Avisos de tareas activados");
-      new Notification("Psicología UACJ", { body: "Te avisaremos antes de tus entregas y prácticas pendientes." });
-    } else {
-      showToast("Permiso de notificaciones denegado");
-    }
-    renderDrawerContent();
-    render();
-  });
-}
-
-function checkDueTaskNotifications() {
-  const now = Date.now();
-  const leadMs = ((state.settings?.notifyBeforeMin) || 60) * 60000;
-  let changed = false;
-  state.tasks.forEach(t => {
-    if (!t.done && t.remind && t.due && !t.notified) {
-      const dueMs = new Date(t.due).getTime();
-      if (!isNaN(dueMs) && dueMs - now <= leadMs && dueMs - now > -86400000) {
-        t.notified = true;
-        changed = true;
-        const cName = getCourse(t.courseId)?.name || "General";
-        const isLate = dueMs < now;
-        const prefix = isLate ? "Entrega vencida" : "Entrega próxima";
-        showToast(`${prefix}: ${t.title} (${cName})`);
-        if ("Notification" in window && Notification.permission === "granted") {
-          new Notification(`${prefix}: ${t.title}`, { body: `Materia: ${cName} • ${formatDateTime(t.due)}` });
-        }
-      }
-    }
-  });
-  if (changed) saveState();
-}
-
-setInterval(checkDueTaskNotifications, 20000);
-
-function setThemeOption(theme) {
-  state.settings.theme = theme;
-  applyAppearance();
-  saveState();
-  renderDrawerContent();
-}
-
-function toggleDarkMode(val) {
-  state.settings.darkMode = val;
-  applyAppearance();
-  saveState();
-  renderDrawerContent();
-}
-
-function renderDrawerContent() {
-  document.getElementById("dmenu-tasks")?.classList.toggle("active", currentTab === "tasks");
-  document.getElementById("dmenu-settings")?.classList.toggle("active", true);
-  updateSaveStatusLabel();
-
-  const body = document.getElementById("drawerDynamicBody");
-  if (!body) return;
-
-  const s = state.settings;
-  const notifStatus = ("Notification" in window) ? Notification.permission : "unsupported";
-  body.innerHTML = `
-      <div style="font-size:14px;font-weight:800;color:var(--primary);margin-bottom:10px;">Apariencia y Tema</div>
-
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--surface-2);border-radius:12px;margin-bottom:12px;">
-        <div>
-          <div style="font-size:13px;font-weight:700;">Modo Oscuro</div>
-          <div style="font-size:11px;color:var(--text-muted);">Ideal para lectura y estudio nocturno</div>
-        </div>
-        <input type="checkbox" ${s.darkMode ? 'checked' : ''} onchange="toggleDarkMode(this.checked)" style="width:19px;height:19px;cursor:pointer;">
-      </div>
-
-      <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;">Colores y Degradados</div>
-      <div class="swatch-grid">
-        <button class="swatch-btn ${s.theme==='default'?'active':''}" onclick="setThemeOption('default')">
-          <span class="swatch-dot" style="background:linear-gradient(135deg,#6b21a8,#9333ea);"></span> Púrpura Psi
-        </button>
-        <button class="swatch-btn ${s.theme==='ocean'?'active':''}" onclick="setThemeOption('ocean')">
-          <span class="swatch-dot" style="background:linear-gradient(135deg,#1d4ed8,#0284c7);"></span> Azul UACJ
-        </button>
-        <button class="swatch-btn ${s.theme==='teal'?'active':''}" onclick="setThemeOption('teal')">
-          <span class="swatch-dot" style="background:linear-gradient(135deg,#0f766e,#0284c7);"></span> Esmeralda
-        </button>
-        <button class="swatch-btn ${s.theme==='gold'?'active':''}" onclick="setThemeOption('gold')">
-          <span class="swatch-dot" style="background:linear-gradient(135deg,#d97706,#f59e0b);"></span> Ámbar Dorado
-        </button>
-        <button class="swatch-btn ${s.theme==='rose'?'active':''}" onclick="setThemeOption('rose')">
-          <span class="swatch-dot" style="background:linear-gradient(135deg,#be123c,#e11d48);"></span> Carmesí
-        </button>
-        <button class="swatch-btn ${s.theme==='pink'?'active':''}" onclick="setThemeOption('pink')">
-          <span class="swatch-dot" style="background:linear-gradient(135deg,#db2777,#f472b6);"></span> Rosa
-        </button>
-        <button class="swatch-btn ${s.theme==='orange'?'active':''}" onclick="setThemeOption('orange')">
-          <span class="swatch-dot" style="background:linear-gradient(135deg,#ea580c,#f97316);"></span> Naranja
-        </button>
-      </div>
-
-      <div style="font-size:14px;font-weight:800;color:var(--primary);margin:16px 0 8px;">Notificaciones de Tareas</div>
-      <div style="padding:11px 12px;background:var(--surface-2);border-radius:12px;">
-        <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">
-          Estado de avisos: <strong>${notifStatus === 'granted' ? 'Activados' : (notifStatus === 'denied' ? 'Bloqueados en navegador' : 'Pendiente')}</strong>
-        </div>
-        <button class="btn btn-primary btn-sm" onclick="requestNotificationsPermission()">Activar notificaciones del navegador</button>
-      </div>
-    `;
-}
-
-// --- QUICK CODE TRANSFER ---
-function getTransferCode() {
-  return btoa(unescape(encodeURIComponent(JSON.stringify(state))));
 }
 
 function copyTransferCode() {
@@ -3167,6 +3039,9 @@ updateTaskBadges();
 updateSaveStatusLabel();
 render();
 setTimeout(checkDueTaskNotifications, 1500);
+if (!state.studentInfo?.prompted && !state.studentInfo?.matricula && !state.studentInfo?.email) {
+  setTimeout(() => openStudentInfoModal(true), 450);
+}
 </script>
 </body>
 </html>
