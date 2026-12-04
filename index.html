@@ -4503,49 +4503,62 @@ function triggerInstallApp() {
         <button class="btn btn-outline btn-sm" onclick="closeModal('detailModal')">✕</button>
       </div>
       <p style="font-size:13px;color:var(--text-muted);margin:10px 0;">
-        Para que tu iPhone, iPad o Android la instale como app independiente y funcione sin internet:
+        Esta página ya cuenta con su manifiesto PWA integrado para instalarse como aplicación independiente:
       </p>
       <div class="card" style="background:var(--surface-2);box-shadow:none;font-size:13px;line-height:1.5;">
-        <strong>1. Sírvela por HTTPS con archivos reales:</strong> sube <code>index.html</code> junto con <code>manifest.json</code> y <code>sw.js</code> a GitHub Pages o Netlify.<br><br>
-        <strong>2. En iPhone / iPad (Safari):</strong> toca <strong>Compartir</strong> y elige <strong>"Agregar a inicio"</strong>.<br><br>
-        <strong>3. En Android (Chrome):</strong> toca el menú <strong>⋮</strong> y selecciona <strong>"Instalar aplicación"</strong>.
+        <strong>En iPhone / iPad (Safari):</strong> toca el botón <strong>Compartir</strong> (cuadro con flecha hacia arriba) y selecciona <strong>"Agregar a inicio"</strong>.<br><br>
+        <strong>En Android / Chrome / Edge:</strong> abre el menú del navegador (<strong>⋮</strong> o ícono de pantalla en la barra de direcciones) y selecciona <strong>"Instalar aplicación"</strong>.
       </div>
     `;
     openModal("detailModal");
   }
 }
 
-(function registerPWAWithRealFiles() {
+(function registerPWAStandalone() {
   try {
-    const c = document.createElement("canvas");
-    c.width = 192; c.height = 192;
-    const ctx = c.getContext("2d");
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.roundRect(0, 0, 192, 192, 42);
-    ctx.fill();
-    const grad = ctx.createLinearGradient(0, 19, 192, 172);
-    grad.addColorStop(0, "#6b21a8");
-    grad.addColorStop(1, "#be185d");
-    ctx.save();
-    ctx.scale(192 / 120, 192 / 120);
-    ctx.globalAlpha = 0.14;
-    ctx.fillStyle = grad;
-    ctx.beginPath(); ctx.arc(60, 60, 46, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = grad;
-    ctx.lineWidth = 9;
-    ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(60, 20); ctx.lineTo(60, 100); ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(32, 34);
-    ctx.bezierCurveTo(32, 62, 44, 74, 60, 74);
-    ctx.bezierCurveTo(76, 74, 88, 62, 88, 34);
-    ctx.stroke();
-    ctx.lineWidth = 8;
-    ctx.beginPath(); ctx.moveTo(46, 100); ctx.lineTo(74, 100); ctx.stroke();
-    ctx.restore();
-    const png192 = c.toDataURL("image/png");
+    function makeIconDataUrl(size) {
+      const c = document.createElement("canvas");
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.roundRect(0, 0, size, size, Math.round(size * 0.22));
+      ctx.fill();
+      const grad = ctx.createLinearGradient(0, size * 0.1, size, size * 0.9);
+      grad.addColorStop(0, "#6b21a8");
+      grad.addColorStop(1, "#9333ea");
+      ctx.save();
+      ctx.scale(size / 120, size / 120);
+      ctx.globalAlpha = 0.14;
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(60, 60, 46, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 9;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(60, 20);
+      ctx.lineTo(60, 100);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(32, 34);
+      ctx.bezierCurveTo(32, 62, 44, 74, 60, 74);
+      ctx.bezierCurveTo(76, 74, 88, 62, 88, 34);
+      ctx.stroke();
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(46, 100);
+      ctx.lineTo(74, 100);
+      ctx.stroke();
+      ctx.restore();
+      return c.toDataURL("image/png");
+    }
+
+    const png192 = makeIconDataUrl(192);
+    const png512 = makeIconDataUrl(512);
 
     const fav = document.createElement("link");
     fav.rel = "icon";
@@ -4558,15 +4571,32 @@ function triggerInstallApp() {
     apple.href = png192;
     document.head.appendChild(apple);
 
-    if (window.location.protocol.startsWith("http")) {
-      const mLink = document.createElement("link");
-      mLink.rel = "manifest";
-      mLink.href = "./manifest.json";
-      document.head.appendChild(mLink);
+    const manifestObj = {
+      id: window.location.pathname || "/",
+      name: "Psicología UACJ — Mapa y Planeador",
+      short_name: "Psicología UACJ",
+      description: "Mapa curricular, planeador de horarios sin empalmes y control de tareas para Psicología UACJ.",
+      start_url: window.location.href.split("#")[0],
+      scope: "./",
+      display: "standalone",
+      orientation: "portrait-primary",
+      background_color: "#f4effa",
+      theme_color: "#6b21a8",
+      icons: [
+        { src: png192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+        { src: png512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+      ]
+    };
 
-      if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      }
+    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+    const manifestUrl = URL.createObjectURL(manifestBlob);
+    const mLink = document.createElement("link");
+    mLink.rel = "manifest";
+    mLink.href = manifestUrl;
+    document.head.appendChild(mLink);
+
+    if (window.location.protocol.startsWith("http") && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
   } catch (e) {}
 })();
