@@ -2189,40 +2189,6 @@ function formatPomoTime(sec) {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-function togglePomodoro() {
-  if (pomoRunning) {
-    clearInterval(pomoInterval);
-    pomoRunning = false;
-    render();
-    return;
-  }
-  pomoRunning = true;
-  pomoInterval = setInterval(() => {
-    if (pomoSeconds > 0) {
-      pomoSeconds--;
-      const el = document.getElementById("pomoClockDisplay");
-      if (el) el.textContent = formatPomoTime(pomoSeconds);
-    } else {
-      clearInterval(pomoInterval);
-      pomoRunning = false;
-      pomoSeconds = 25 * 60;
-      showToast("¡Bloque de 25 min completado! Tómate 5 min de descanso");
-      if ("Notification" in window && Notification.permission === "granted") {
-        new Notification("Psicología UACJ • Enfoque completado", { body: "Terminaste tu sesión de 25 minutos. ¡Toma un respiro!" });
-      }
-      render();
-    }
-  }, 1000);
-  render();
-}
-
-function resetPomodoro() {
-  clearInterval(pomoInterval);
-  pomoRunning = false;
-  pomoSeconds = 25 * 60;
-  render();
-}
-
 function renderTodayTab() {
   const now = new Date();
   const jsDay = now.getDay();
@@ -2272,11 +2238,6 @@ function renderTodayTab() {
     }
   });
 
-  const backupAgeDays = state.lastBackupAt
-    ? Math.floor((Date.now() - new Date(state.lastBackupAt).getTime()) / 86400000)
-    : null;
-  const showBackupReminder = (state.approvedIds.length > 0 || state.tasks.length > 0) && (backupAgeDays === null || backupAgeDays >= 7);
-
   const dateLabel = now.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" });
   const welcome = getSmartWelcomeMessage(todayClasses.length, nextClass, state.tasks.filter(t => !t.done).length);
   const quote = PSYCH_QUOTES[now.getDate() % PSYCH_QUOTES.length];
@@ -2298,34 +2259,11 @@ function renderTodayTab() {
             ${escapeHtml(quote)}
           </div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:6px;position:relative;z-index:1;">
-          <button class="btn btn-sm" style="background:#fff;color:var(--primary);" onclick="switchTab('map')">Ver Mapa</button>
-          <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.35);" onclick="switchTab('tasks')">+ Nueva Tarea</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;position:relative;z-index:1;">
+          <button class="btn btn-sm" style="flex:1;background:#fff;color:var(--primary);" onclick="switchTab('map')">Ver Mapa</button>
+          <button class="btn btn-sm" style="flex:1;background:rgba(255,255,255,0.22);color:#fff;border:1px solid rgba(255,255,255,0.38);" onclick="switchTab('tasks')">+ Nueva Tarea</button>
         </div>
       </div>
-
-      <div class="focus-widget">
-        <div style="min-width:0;">
-          <div style="font-size:13px;font-weight:800;color:var(--primary);">Modo Enfoque / Lectura (25 min)</div>
-          <div style="font-size:12px;color:var(--text-muted);">Bloque sin distracciones para lecturas, informes o estudio</div>
-        </div>
-        <div class="row-flex">
-          <span id="pomoClockDisplay" class="pomodoro-clock">${formatPomoTime(pomoSeconds)}</span>
-          <button class="btn btn-primary btn-sm" onclick="togglePomodoro()">${pomoRunning ? "Pausar" : "Iniciar"}</button>
-          <button class="btn btn-outline btn-sm" onclick="resetPomodoro()">Reiniciar</button>
-        </div>
-      </div>
-
-      ${showBackupReminder ? `
-        <div class="card" style="border-color:var(--amber);background:linear-gradient(135deg, var(--surface), var(--amber-bg));">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <div style="font-size:13px;font-weight:700;">
-              ${backupAgeDays === null ? "Aún no has descargado un respaldo .JSON de tu avance." : `Han pasado ${backupAgeDays} días desde tu último respaldo.`}
-            </div>
-            <button class="btn btn-amber btn-sm" onclick="openBackupModal()">Respaldar ahora</button>
-          </div>
-        </div>
-      ` : ""}
 
       <div class="split-layout">
         <div class="card">
@@ -2454,6 +2392,7 @@ function handleMapSearchInput(val) {
 
 function renderMapTab() {
   const appCreds = getApprovedCredits();
+  const missingCreds = Math.max(0, TOTAL_CREDITS_PLAN - appCreds);
   const pct = Math.min(100, Math.round((appCreds / TOTAL_CREDITS_PLAN) * 100));
   const mapBodyHtml = getMapResultsHtml();
 
@@ -2463,8 +2402,8 @@ function renderMapTab() {
 
   return `
     <div class="tab-view-enter">
-      <div class="hero-banner" style="padding:12px 15px;margin-bottom:10px;gap:10px;">
-        <div style="display:flex;align-items:center;gap:11px;min-width:0;flex:1;position:relative;z-index:1;">
+      <div class="hero-banner" style="padding:14px 15px;margin-bottom:10px;gap:12px;">
+        <div style="display:flex;align-items:center;gap:12px;min-width:0;width:100%;position:relative;z-index:1;">
           <div class="ring-wrap">
             <svg width="54" height="54" viewBox="0 0 54 54" style="transform:rotate(-90deg);">
               <circle cx="27" cy="27" r="${r}" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="5"/>
@@ -2474,8 +2413,8 @@ function renderMapTab() {
             <span class="ring-label">${pct}%</span>
           </div>
           <div style="min-width:0;flex:1;">
-            <div style="font-size:15px;font-weight:800;">${appCreds} / ${TOTAL_CREDITS_PLAN} Créditos</div>
-            <div style="background:rgba(255,255,255,0.24);height:6px;border-radius:999px;overflow:hidden;margin:5px 0;">
+            <div style="font-size:15px;font-weight:800;">${appCreds} / ${TOTAL_CREDITS_PLAN} Créditos <span style="font-size:12px;font-weight:600;opacity:0.9;">(faltan ${missingCreds})</span></div>
+            <div style="background:rgba(255,255,255,0.24);height:6px;border-radius:999px;overflow:hidden;margin:6px 0;">
               <div style="background:#fff;height:100%;width:${pct}%;border-radius:999px;transition:width 0.4s ease;"></div>
             </div>
             <div style="font-size:12px;opacity:0.94;">
@@ -2483,11 +2422,11 @@ function renderMapTab() {
             </div>
           </div>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;position:relative;z-index:1;">
-          <button class="btn btn-sm" style="background:rgba(255,255,255,0.22);color:#fff;border:1px solid rgba(255,255,255,0.38);" onclick="mapViewMode = mapViewMode === 'list' ? 'columns' : 'list'; render();">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;position:relative;z-index:1;">
+          <button class="btn btn-sm" style="width:100%;background:rgba(255,255,255,0.22);color:#fff;border:1px solid rgba(255,255,255,0.38);" onclick="mapViewMode = mapViewMode === 'list' ? 'columns' : 'list'; render();">
             ${mapViewMode === "list" ? "Vista Semestres" : "Vista Lista"}
           </button>
-          <button class="btn btn-sm" style="background:#fff;color:var(--primary);" onclick="suggestNextSemesterPlan()">
+          <button class="btn btn-sm" style="width:100%;background:#fff;color:var(--primary);" onclick="suggestNextSemesterPlan()">
             Sugerir semestre
           </button>
         </div>
@@ -3360,23 +3299,23 @@ function renderTasksTab() {
 
       <div class="card" style="background:linear-gradient(135deg, var(--surface), var(--primary-soft));border-color:var(--primary-border);">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-          <div style="min-width:0;flex:1;">
-            <div style="font-size:14px;font-weight:800;color:var(--primary);">Recordatorios de Tareas (mientras la app está abierta)</div>
+          <div style="min-width:0;flex:1 1 220px;">
+            <div style="font-size:14px;font-weight:800;color:var(--primary);">Avisos de Entregas</div>
             <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">
-              Revisa tus pendientes cada minuto mientras tienes la pestaña abierta y muestra un resumen al volver. Para alarmas con la app cerrada, exporta tu calendario <code>.ICS</code>.
+              Notifica mientras la app está abierta. Para alarmas en tu teléfono, exporta el calendario <code>.ICS</code> en Actual.
             </div>
           </div>
-          <div class="row-flex">
-            <select style="width:auto;margin-bottom:0;font-size:12.5px;padding:7px 10px;" onchange="updateNotifyLead(this.value)">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;max-width:340px;">
+            <select style="flex:1;min-width:130px;margin-bottom:0;font-size:12.5px;padding:7px 10px;" onchange="updateNotifyLead(this.value)">
               ${leadOptions.map(o => `<option value="${o.val}" ${(state.settings.notifyBeforeMin || 60) === o.val ? "selected" : ""}>Avisar ${o.label}</option>`).join("")}
             </select>
             ${notifStatus !== "granted"
-              ? `<button class="btn btn-primary btn-sm" onclick="requestNotificationsPermission()">Activar avisos</button>`
-              : `<button class="btn btn-outline btn-sm" onclick="sendTestTaskNotification()">Probar notificación</button>`
+              ? `<button class="btn btn-primary btn-sm" style="flex:1;white-space:nowrap;" onclick="requestNotificationsPermission()">Activar avisos</button>`
+              : `<button class="btn btn-outline btn-sm" style="flex:1;white-space:nowrap;" onclick="sendTestTaskNotification()">Probar aviso</button>`
             }
           </div>
         </div>
-        ${notifStatus === "denied" ? `<div class="conflict-box" style="margin-top:8px;margin-bottom:0;">Tu navegador bloqueó las notificaciones. Habilítalas en el candado junto a la barra de direcciones para recibir alertas.</div>` : ""}
+        ${notifStatus === "denied" ? `<div class="conflict-box" style="margin-top:8px;margin-bottom:0;">Notificaciones bloqueadas en el navegador. Habilítalas en la configuración del sitio.</div>` : ""}
       </div>
 
       <div class="split-layout">
@@ -3827,10 +3766,13 @@ function renderReadOnlyCourseCard(c, idx = 0) {
 
 function renderProgressTab() {
   const obligatoryCourses = COURSES.filter(c => c.type === "Obligatoria");
+  const optativeCourses = COURSES.filter(c => c.type === "Optativa");
   const appObligCount = obligatoryCourses.filter(c => state.approvedIds.includes(c.id)).length;
-  const missingOblig = obligatoryCourses.filter(c => !state.approvedIds.includes(c.id));
+  const appOptCount = optativeCourses.filter(c => state.approvedIds.includes(c.id)).length;
+  const missingCourses = COURSES.filter(c => !state.approvedIds.includes(c.id));
 
   const appCreds = getApprovedCredits();
+  const missingCreds = Math.max(0, TOTAL_CREDITS_PLAN - appCreds);
   const currCreds = getCurrentCredits();
   const planCreds = getPlannedCredits();
   const avgGrade = getAverageGrade();
@@ -3846,31 +3788,37 @@ function renderProgressTab() {
   const obligAppCreds = appCreds - optAppCreds;
   const info = state.studentInfo || {};
   const hrs = state.hours || defaultState().hours;
-  const pracPct = Math.min(100, Math.round(((hrs.practicasDone || 0) / (hrs.practicasGoal || 240)) * 100));
-  const servPct = Math.min(100, Math.round(((hrs.servicioDone || 0) / (hrs.servicioGoal || 480)) * 100));
+  const pracGoal = hrs.practicasGoal || 240;
+  const servGoal = hrs.servicioGoal || 480;
+  const pracDone = hrs.practicasDone || 0;
+  const servDone = hrs.servicioDone || 0;
+  const pracMissing = Math.max(0, pracGoal - pracDone);
+  const servMissing = Math.max(0, servGoal - servDone);
+  const pracPct = Math.min(100, Math.round((pracDone / pracGoal) * 100));
+  const servPct = Math.min(100, Math.round((servDone / servGoal) * 100));
 
   return `
     <div class="tab-view-enter">
       <div class="stats-grid">
         <div class="stat-box">
-          <div class="stat-label">Obligatorias Aprobadas</div>
-          <div class="stat-val">${appObligCount} / ${obligatoryCourses.length}</div>
-          <div class="stat-sub">${obligAppCreds} de ${OBLIGATORY_CREDITS_PLAN} créd.</div>
+          <div class="stat-label">Materias Aprobadas</div>
+          <div class="stat-val">${state.approvedIds.length} / ${COURSES.length}</div>
+          <div class="stat-sub">Faltan ${missingCourses.length} (${obligatoryCourses.length - appObligCount} oblig. y ${optativeCourses.length - appOptCount} opt.)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Créditos Totales</div>
+          <div class="stat-val">${appCreds} / ${TOTAL_CREDITS_PLAN}</div>
+          <div class="stat-sub">Faltan ${missingCreds} créditos (${pctNow}%)</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Promedio General</div>
           <div class="stat-val">${avgGrade !== null ? avgGrade : "—"}</div>
           <div class="stat-sub">${Object.keys(state.grades || {}).length} materias calificadas</div>
         </div>
-        <div class="stat-box">
-          <div class="stat-label">Avance Total</div>
-          <div class="stat-val">${pctNow}%</div>
-          <div class="stat-sub">Restan ${Math.max(0, TOTAL_CREDITS_PLAN - appCreds)} créditos</div>
-        </div>
         <div class="stat-box" style="border-color:var(--blue);">
           <div class="stat-label" style="color:var(--blue);">Proyección Siguiente Sem.</div>
           <div class="stat-val" style="color:var(--blue);">${pctNextSem}%</div>
-          <div class="stat-sub">${projectedCredsNextSem} créd. (+${planCreds} planeados)</div>
+          <div class="stat-sub">${projectedCredsNextSem} créd. (quedarían ${Math.max(0, TOTAL_CREDITS_PLAN - projectedCredsNextSem)} cr.)</div>
         </div>
       </div>
 
@@ -3882,7 +3830,10 @@ function renderProgressTab() {
           <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:15px;padding:12px;">
             <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;">
               <span>Prácticas Profesionales</span>
-              <span style="color:var(--primary);">${hrs.practicasDone || 0} / ${hrs.practicasGoal || 240} hrs (${pracPct}%)</span>
+              <span style="color:var(--primary);">${pracDone} / ${pracGoal} hrs (${pracPct}%)</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">
+              ${pracMissing > 0 ? `Faltan <strong>${pracMissing} horas</strong> para completar` : "✓ Meta de horas completada"}
             </div>
             <div style="background:var(--border);height:7px;border-radius:999px;overflow:hidden;margin:8px 0 10px;">
               <div style="background:linear-gradient(90deg, var(--primary), var(--primary-2));height:100%;width:${pracPct}%;border-radius:999px;transition:width 0.35s ease;"></div>
@@ -3891,14 +3842,17 @@ function renderProgressTab() {
               <button class="btn btn-primary btn-sm" onclick="adjustTrackedHours('practicas', 2)">+2h</button>
               <button class="btn btn-primary btn-sm" onclick="adjustTrackedHours('practicas', 4)">+4h</button>
               <button class="btn btn-outline btn-sm" onclick="adjustTrackedHours('practicas', -2)">-2h</button>
-              <input type="number" min="0" value="${hrs.practicasDone || 0}" style="width:74px;margin-bottom:0;padding:5px 8px;font-size:12.5px;text-align:center;" onchange="setTrackedHoursExact('practicas', this.value)">
+              <input type="number" min="0" value="${pracDone}" style="width:74px;margin-bottom:0;padding:5px 8px;font-size:12.5px;text-align:center;" onchange="setTrackedHoursExact('practicas', this.value)">
             </div>
           </div>
 
           <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:15px;padding:12px;">
             <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;">
               <span>Servicio Social UACJ</span>
-              <span style="color:var(--green);">${hrs.servicioDone || 0} / ${hrs.servicioGoal || 480} hrs (${servPct}%)</span>
+              <span style="color:var(--green);">${servDone} / ${servGoal} hrs (${servPct}%)</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">
+              ${servMissing > 0 ? `Faltan <strong>${servMissing} horas</strong> para terminar` : "✓ Servicio Social completado"}
             </div>
             <div style="background:var(--border);height:7px;border-radius:999px;overflow:hidden;margin:8px 0 10px;">
               <div style="background:linear-gradient(90deg, #059669, #10b981);height:100%;width:${servPct}%;border-radius:999px;transition:width 0.35s ease;"></div>
@@ -3907,7 +3861,7 @@ function renderProgressTab() {
               <button class="btn btn-green btn-sm" onclick="adjustTrackedHours('servicio', 4)">+4h</button>
               <button class="btn btn-green btn-sm" onclick="adjustTrackedHours('servicio', 8)">+8h</button>
               <button class="btn btn-outline btn-sm" onclick="adjustTrackedHours('servicio', -4)">-4h</button>
-              <input type="number" min="0" value="${hrs.servicioDone || 0}" style="width:74px;margin-bottom:0;padding:5px 8px;font-size:12.5px;text-align:center;" onchange="setTrackedHoursExact('servicio', this.value)">
+              <input type="number" min="0" value="${servDone}" style="width:74px;margin-bottom:0;padding:5px 8px;font-size:12.5px;text-align:center;" onchange="setTrackedHoursExact('servicio', this.value)">
             </div>
           </div>
         </div>
@@ -3915,12 +3869,12 @@ function renderProgressTab() {
 
       <div class="card">
         <div class="section-title">
-          <span>Obligatorias Faltantes (${missingOblig.length})</span>
-          <span style="font-size:12px;color:var(--text-muted);font-weight:600;">Vista de consulta</span>
+          <span>Materias Faltantes (${missingCourses.length})</span>
+          <span style="font-size:12px;color:var(--text-muted);font-weight:600;">${obligatoryCourses.length - appObligCount} obligatorias • ${optativeCourses.length - appOptCount} optativas</span>
         </div>
-        ${missingOblig.length
-          ? `<div class="courses-grid">${missingOblig.map((c, idx) => renderReadOnlyCourseCard(c, idx)).join("")}</div>`
-          : `<p style="font-size:13px;color:var(--green);font-weight:700;margin:0;">¡Felicidades! Has completado todas las materias obligatorias del plan.</p>`}
+        ${missingCourses.length
+          ? `<div class="courses-grid">${missingCourses.map((c, idx) => renderReadOnlyCourseCard(c, idx)).join("")}</div>`
+          : `<p style="font-size:13px;color:var(--green);font-weight:700;margin:0;">¡Felicidades! Has completado todas las materias del plan.</p>`}
       </div>
 
       <div class="card" style="background:linear-gradient(135deg, var(--surface), var(--primary-soft));border-color:var(--primary-border);">
