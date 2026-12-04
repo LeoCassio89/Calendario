@@ -2864,9 +2864,14 @@ function confirmFinalScheduleOption() {
 }
 
 function renderPlannerTab() {
+  state.plannedIds = (state.plannedIds || []).filter(cid => !!getCourse(cid));
+  if (!Array.isArray(state.scheduleOptions) || !state.scheduleOptions.length) {
+    state.scheduleOptions = [{ id: "opt-1", name: "Opción A", selections: {} }];
+  }
   const planCreds = getPlannedCredits();
   const activeOpt = state.scheduleOptions.find(o => o.id === state.activeOptionId) || state.scheduleOptions[0];
   if (activeOpt && activeOpt.id !== state.activeOptionId) state.activeOptionId = activeOpt.id;
+  if (!activeOpt.selections || typeof activeOpt.selections !== "object") activeOpt.selections = {};
 
   if (!state.plannedIds.length) {
     return `
@@ -2885,6 +2890,7 @@ function renderPlannerTab() {
 
   const coursesHtml = state.plannedIds.map(cid => {
     const c = getCourse(cid);
+    if (!c) return "";
     const groups = state.candidateGroups[cid] || [];
     const d = getDraft(cid);
 
@@ -3034,6 +3040,7 @@ function renderPlannerTab() {
           <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px;">
             ${state.plannedIds.map(cid => {
               const c = getCourse(cid);
+              if (!c) return "";
               const groups = state.candidateGroups[cid] || [];
               const selectedGid = activeOpt.selections[cid] || "";
               return `
@@ -3600,12 +3607,12 @@ function checkDueTaskNotifications() {
   const now = Date.now();
   let changed = false;
   state.tasks.forEach(t => {
-    if (t.done || !t.remind || t.notified || !t.due) return;
+    if (t.done || !t.remind || !t.due || t.notified) return;
     const dueMs = new Date(t.due).getTime();
     if (!isNaN(dueMs) && dueMs - now <= leadMs && dueMs - now > -3600000) {
       const c = getCourse(t.courseId);
-      new Notification(`Entrega próxima: ${t.title}`, {
-        body: `${c ? c.name + " • " : ""}${formatDateTime(t.due)}`
+      new Notification(`Tarea próxima${c ? " • " + c.name : ""}`, {
+        body: `${t.title} (${formatDateTime(t.due)})`
       });
       t.notified = true;
       changed = true;
