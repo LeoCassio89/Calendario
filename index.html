@@ -817,7 +817,7 @@
       inset 0 -1px 0 rgba(0, 0, 0, 0.05);
     border-radius: 26px;
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     padding: 5px;
     position: relative;
   }
@@ -833,7 +833,7 @@
     top: 5px;
     bottom: 5px;
     left: 5px;
-    width: calc((100% - 10px) / 6);
+    width: calc((100% - 10px) / 5);
     border-radius: 20px;
     background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 20%, rgba(255,255,255,0.72)), color-mix(in srgb, var(--primary-2) 16%, rgba(255,255,255,0.55)));
     border: 1px solid rgba(255, 255, 255, 0.9);
@@ -1290,7 +1290,6 @@
       <button class="d-nav-btn" id="dnav-tasks" onclick="switchTab('tasks')">
         Tareas <span id="dnavTaskCount" class="d-nav-count" style="display:none;">0</span>
       </button>
-      <button class="d-nav-btn" id="dnav-progress" onclick="switchTab('progress')">Progreso</button>
     </nav>
 
     <div class="header-actions">
@@ -1338,10 +1337,6 @@
       <span>Tareas</span>
       <span id="navTaskCount" class="nav-pill-count" style="display:none;">0</span>
     </button>
-    <button class="nav-btn" id="nav-progress" onclick="switchTab('progress')">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-      <span>Progreso</span>
-    </button>
   </nav>
 </div>
 
@@ -1358,6 +1353,10 @@
     <button class="btn btn-outline btn-sm" onclick="closeDrawer()">✕</button>
   </div>
 
+  <button class="drawer-menu-item" onclick="closeDrawer(); switchTab('progress');">
+    <span>Ir a Progreso y Horas</span>
+    <span id="drawerMenuProgressPct" class="badge b-app">0%</span>
+  </button>
   <button class="drawer-menu-item" onclick="closeDrawer(); switchTab('tasks');">
     <span>Ir a Página de Tareas</span>
     <span id="drawerMenuTaskCount" class="badge b-avail">0</span>
@@ -1411,7 +1410,7 @@ const IDB_NAME = "psicologia_uacj_db";
 const IDB_STORE = "app_state";
 const DAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 const DAYS_SHORT = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
-const TAB_ORDER = ["today", "map", "planner", "current", "tasks", "progress"];
+const TAB_ORDER = ["today", "map", "planner", "current", "tasks"];
 
 const TOTAL_CREDITS_PLAN = 381;
 const OBLIGATORY_CREDITS_PLAN = 333;
@@ -3895,11 +3894,16 @@ function updateTaskBadges() {
   const menuEl = document.getElementById("drawerMenuTaskCount");
   if (menuEl) menuEl.textContent = count;
 
+  const appC = getApprovedCredits();
+  const pct = Math.min(100, Math.round((appC / TOTAL_CREDITS_PLAN) * 100));
+
   const hdrSum = document.getElementById("hdrProgressSummary");
   if (hdrSum) {
-    const appC = getApprovedCredits();
-    const pct = Math.min(100, Math.round((appC / TOTAL_CREDITS_PLAN) * 100));
     hdrSum.textContent = `${appC}/${TOTAL_CREDITS_PLAN} · ${pct}%`;
+  }
+  const progBadge = document.getElementById("drawerMenuProgressPct");
+  if (progBadge) {
+    progBadge.textContent = `${pct}%`;
   }
 }
 
@@ -4283,6 +4287,14 @@ function renderSettingsTab() {
     <div class="tab-view-enter">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
         <div>
+          <h2 style="margin:0;font-size:18px;color:var(--primary);">Progreso y Horas</h2>
+          <div style="font-size:12px;color:var(--text-muted);">Avance de carrera, promedio, prácticas y servicio social</div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="switchTab('map')">← Volver</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Materias Aprobadas</div>
           <h2 style="margin:0;font-size:18px;color:var(--primary);">Ajustes y Respaldos</h2>
           <div style="font-size:12px;color:var(--text-muted);">Datos escolares, tema visual, avisos y copias de seguridad</div>
         </div>
