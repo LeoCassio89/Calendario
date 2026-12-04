@@ -2328,6 +2328,7 @@ function getMapResultsHtml() {
     if (mapFilter === "planned" && !isPlan) return false;
     if (mapFilter === "failed" && !isFail) return false;
     if (mapFilter === "approved" && !isApp) return false;
+    if (mapFilter === "ungraded" && (!isApp || (typeof state.grades?.[c.id] === "number" && !isNaN(state.grades[c.id])))) return false;
     if (mapFilter === "optativas" && c.type !== "Optativa") return false;
     if (mapSearch.trim()) {
       const q = mapSearch.toLowerCase();
@@ -2394,6 +2395,7 @@ function renderMapTab() {
   const appCreds = getApprovedCredits();
   const missingCreds = Math.max(0, TOTAL_CREDITS_PLAN - appCreds);
   const pct = Math.min(100, Math.round((appCreds / TOTAL_CREDITS_PLAN) * 100));
+  const ungradedCount = state.approvedIds.filter(id => typeof state.grades?.[id] !== "number" || isNaN(state.grades[id])).length;
   const mapBodyHtml = getMapResultsHtml();
 
   const r = 21;
@@ -2443,6 +2445,7 @@ function renderMapTab() {
           <button class="chip ${mapFilter==='planned'?'active':''}" onclick="mapFilter='planned'; render()">Planeadas (${state.plannedIds.length})</button>
           ${state.failedIds.length ? `<button class="chip ${mapFilter==='failed'?'active':''}" onclick="mapFilter='failed'; render()">Recursando (${state.failedIds.length})</button>` : ""}
           <button class="chip ${mapFilter==='approved'?'active':''}" onclick="mapFilter='approved'; render()">Aprobadas (${state.approvedIds.length})</button>
+          <button class="chip ${mapFilter==='ungraded'?'active':''}" onclick="mapFilter='ungraded'; render()">Sin calificar (${ungradedCount})</button>
           <button class="chip ${mapFilter==='optativas'?'active':''}" onclick="mapFilter='optativas'; render()">Optativas (6)</button>
         </div>
       </div>
@@ -3212,6 +3215,124 @@ function isTaskOverdue(t) {
   return !isNaN(ms) && ms < Date.now();
 }
 
+function formatICSDateUTC(dateObj) {
+  return dateObj.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+}
+
+function escapeICSValue(str) {
+  return String(str || "")
+    .replace(/\\/g, "\\\\")
+    .replace(/;/g, "\\;")
+    .replace(/,/g, "\\,")
+    .replace(/\r?\n/g, "\\n");
+}
+
+function exportSingleTaskICS(taskId) {
+  const t = state.tasks.find(x => x.id === taskId);
+  if (!t || !t.due) {
+    showToast("Esta tarea no tiene fecha de entrega");
+    return;
+  }
+  const start = new Date(t.due);
+  if (isNaN(start.getTime())) {
+    showToast("Fecha de entrega inválida");
+    return;
+  }
+  const end = new Date(start.getTime() + 30 * 60000);
+  const c = getCourse(t.courseId);
+  const leadMin = state.settings.notifyBeforeMin || 60;
+  const summary = c ? `${t.title} (${c.name})` : t.title;
+  const desc = [
+    c ? `Materia: ${c.name} (${c.code})` : "Tarea general",
+    t.priority ? `Prioridad: ${t.priority}` : "",
+    t.notes ? `Notas: ${t.notes}` : ""
+  ].filter(Boolean).join("\\n");
+
+  const ics = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Psicologia UACJ//Tareas//ES",
+    "BEGIN:VEVENT",
+    `UID:task-${t.id}@psicologia-uacj`,
+    `DTSTAMP:${formatICSDateUTC(new Date())}`,
+    `DTSTART:${formatICSDateUTC(start)}`,
+    `DTEND:${formatICSDateUTC(end)}`,
+    `SUMMARY:${escapeICSValue(summary)}`,
+    `DESCRIPTION:${escapeICSValue(desc)}`,
+    "BEGIN:VALARM",
+    "ACTION:DISPLAY",
+    `DESCRIPTION:${escapeICSValue("Entrega próxima: " + summary)}`,
+    `TRIGGER:-PT${leadMin}M`,
+    "END:VALARM",
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ].join("\r\n");
+
+  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `tarea-${t.title.toLowerCase().replace(/[^a-z0-9]+/gi, "-").slice(0, 28)}.ics`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast("Evento .ICS listo para tu calendario");
+}
+
+function exportAllTasksICS() {
+  const datedTasks = state.tasks.filter(t => !t.done && t.due && !isNaN(new Date(t.due).getTime()));
+  if (!datedTasks.length) {
+    showToast("No tienes tareas pendientes con fecha");
+    return;
+  }
+  const leadMin = state.settings.notifyBeforeMin || 60;
+  const events = datedTasks.map(t => {
+    const start = new Date(t.due);
+    const end = new Date(start.getTime() + 30 * 60000);
+    const c = getCourse(t.courseId);
+    const summary = c ? `${t.title} (${c.name})` : t.title;
+    const desc = [
+      c ? `Materia: ${c.name} (${c.code})` : "Tarea general",
+      t.notes ? `Notas: ${t.notes}` : ""
+    ].filter(Boolean).join("\\n");
+    return [
+      "BEGIN:VEVENT",
+      `UID:task-${t.id}@psicologia-uacj`,
+      `DTSTAMP:${formatICSDateUTC(new Date())}`,
+      `DTSTART:${formatICSDateUTC(start)}`,
+      `DTEND:${formatICSDateUTC(end)}`,
+      `SUMMARY:${escapeICSValue(summary)}`,
+      `DESCRIPTION:${escapeICSValue(desc)}`,
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      `DESCRIPTION:${escapeICSValue("Entrega próxima: " + summary)}`,
+      `TRIGGER:-PT${leadMin}M`,
+      "END:VALARM",
+      "END:VEVENT"
+    ].join("\r\n");
+  });
+
+  const ics = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Psicologia UACJ//Tareas//ES",
+    ...events,
+    "END:VCALENDAR"
+  ].join("\r\n");
+
+  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "entregas-psicologia-uacj.ics";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast(`${datedTasks.length} entregas exportadas a .ICS`);
+}
+
 function addPageTask() {
   const titleEl = document.getElementById("pageTaskTitle");
   const title = (titleEl?.value || "").trim();
@@ -3360,7 +3481,10 @@ function renderTasksTab() {
         </div>
 
         <div class="card">
-          <div class="section-title"><span>Lista de Tareas (${filteredTasks.length})</span></div>
+          <div class="section-title">
+            <span>Lista de Tareas (${filteredTasks.length})</span>
+            ${state.tasks.some(t => !t.done && t.due) ? `<button class="btn btn-outline btn-sm" onclick="exportAllTasksICS()">Exportar todas (.ICS)</button>` : ""}
+          </div>
 
           <div class="filters-wrap">
             <div class="filters">
@@ -3397,6 +3521,7 @@ function renderTasksTab() {
                   </div>
                 </div>
                 <div class="row-flex" style="gap:4px;flex-shrink:0;">
+                  ${t.due ? `<button class="btn btn-outline btn-sm" title="Agregar alarma al calendario del teléfono" onclick="exportSingleTaskICS('${t.id}')">.ICS</button>` : ""}
                   <button class="btn btn-outline btn-sm" onclick="openEditTaskModal('${t.id}')">Editar</button>
                   <button class="btn btn-outline btn-sm" onclick="deleteTask('${t.id}')">✕</button>
                 </div>
