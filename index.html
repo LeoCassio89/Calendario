@@ -4128,6 +4128,51 @@ function renderProgressTab() {
   const pracPct = Math.min(100, Math.round((pracDone / pracGoal) * 100));
   const servPct = Math.min(100, Math.round((servDone / servGoal) * 100));
 
+  const renderReadOnlyMissingCard = (c) => {
+    const isCurr = state.currentIds.includes(c.id);
+    const isPlan = state.plannedIds.includes(c.id);
+    const isFail = state.failedIds.includes(c.id);
+    const unlocked = isCourseUnlocked(c);
+    const isLocked = !unlocked;
+
+    let statusClass = "";
+    let badgeHtml = `<span class="badge b-avail">Disponible</span>`;
+    if (isCurr) {
+      statusClass = "current";
+      badgeHtml = `<span class="badge b-curr">Cursando</span>`;
+    } else if (isPlan) {
+      statusClass = "planned";
+      badgeHtml = `<span class="badge b-plan">Planeada</span>`;
+    } else if (isFail) {
+      statusClass = "failed";
+      badgeHtml = `<span class="badge b-fail">Recursando</span>`;
+    } else if (isLocked) {
+      statusClass = "locked";
+      badgeHtml = `<span class="badge b-lock">🔒 Bloqueada</span>`;
+    }
+
+    const reqNames = (c.prereqs || []).map(pid => getCourse(pid)?.name).filter(Boolean);
+
+    return `
+      <div class="course-card ${statusClass}" style="cursor:default;">
+        <div class="course-cred-strip">
+          <strong style="font-size:15px;line-height:1;">${c.credits}</strong>
+          <span style="font-size:10px;font-weight:700;margin-top:2px;">Créd</span>
+        </div>
+        <div class="course-body-wide" style="justify-content:center;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+              <div class="course-name">${escapeHtml(c.name)}</div>
+              ${badgeHtml}
+            </div>
+            <div class="course-meta-line">${escapeHtml(c.code)} • ${escapeHtml(c.type)} • Nivel ${escapeHtml(c.level)}</div>
+            ${reqNames.length ? `<div class="course-req-line"><strong>Requisitos:</strong> ${escapeHtml(reqNames.join(" / "))}</div>` : (c.note ? `<div class="course-req-line">${escapeHtml(c.note)}</div>` : "")}
+          </div>
+        </div>
+      </div>
+    `;
+  };
+
   return `
     <div class="tab-view-enter">
       <div class="stats-grid">
@@ -4204,7 +4249,7 @@ function renderProgressTab() {
           <span style="font-size:12px;color:var(--text-muted);font-weight:600;">${obligatoryCourses.length - appObligCount} obligatorias • ${optativeCourses.length - appOptCount} optativas</span>
         </div>
         ${missingCourses.length
-          ? `<div class="courses-grid">${missingCourses.map((c, idx) => renderCourseCard(c, idx)).join("")}</div>`
+          ? `<div class="courses-grid">${missingCourses.map(c => renderReadOnlyMissingCard(c)).join("")}</div>`
           : `<p style="font-size:13px;color:var(--green);font-weight:700;margin:0;">¡Felicidades! Has completado todas las materias del plan.</p>`}
       </div>
     </div>
