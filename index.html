@@ -104,7 +104,6 @@
     body { padding-bottom: 36px; }
   }
 
-  /* Animations */
   @keyframes tabSlideFade {
     from { opacity: 0; transform: translateY(12px) scale(0.99); }
     to { opacity: 1; transform: translateY(0) scale(1); }
@@ -294,7 +293,6 @@
     padding: 14px 14px 32px;
   }
 
-  /* Liquid Glass Cards */
   .card {
     background: var(--surface);
     backdrop-filter: blur(18px) saturate(165%);
@@ -452,8 +450,8 @@
     align-items: flex-start;
   }
   .sem-col-card {
-    min-width: 278px;
-    max-width: 300px;
+    min-width: 282px;
+    max-width: 306px;
     flex-shrink: 0;
     background: var(--surface);
     backdrop-filter: blur(16px);
@@ -475,7 +473,6 @@
     margin-bottom: 8px;
   }
 
-  /* Interactive Course Cards */
   .course-card {
     display: flex;
     align-items: stretch;
@@ -809,7 +806,6 @@
   }
   .btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 11px; }
 
-  /* Vibrant Animated Hero Banner */
   .hero-banner {
     background: linear-gradient(135deg, var(--primary), var(--primary-2) 60%, color-mix(in srgb, var(--primary-2) 72%, #ec4899));
     color: #fff;
@@ -852,7 +848,6 @@
     color: #fff;
   }
 
-  /* Focus Pomodoro Pill */
   .focus-widget {
     display: flex;
     align-items: center;
@@ -1332,14 +1327,18 @@ const OBLIGATORY_CREDITS_PLAN = 333;
 const OPTATIVE_CREDITS_PLAN = 48;
 const MAX_SEMESTER_CREDITS = 52;
 
+// MAPA CURRICULAR OFICIAL — LICENCIATURA EN PSICOLOGÍA UACJ (381 CRÉDITOS)
 const COURSES = [
   // ================= NIVEL PRINCIPIANTE =================
+  // Columna 1
   { id: "psicologia-general", code: "PSI-P101", name: "Psicología General", credits: 8, type: "Obligatoria", level: "Principiante", col: 1, prereqs: [] },
   { id: "neuroanatomia", code: "PSI-P102", name: "Neuroanatomía", credits: 8, type: "Obligatoria", level: "Principiante", col: 1, prereqs: [] },
   { id: "teoria-conocimiento", code: "PSI-P103", name: "Introducción a la Teoría del Conocimiento", credits: 8, type: "Obligatoria", level: "Principiante", col: 1, prereqs: [] },
   { id: "bases-biologicas", code: "PSI-P104", name: "Bases Biológicas de la Conducta", credits: 8, type: "Obligatoria", level: "Principiante", col: 1, prereqs: [] },
   { id: "ingles-1", code: "ING-101", name: "Inglés Comunicativo I", credits: 5, type: "Obligatoria", level: "Principiante", col: 1, prereqs: [] },
+  { id: "optativa-1", code: "OPT-01", name: "Optativa I (Nivel Principiante)", credits: 8, type: "Optativa", level: "Principiante", col: 1, prereqs: [], note: "Bloque electivo (48 créd. totales)" },
 
+  // Columna 2
   { id: "medicion-1", code: "PSI-P201", name: "Medición en Psicología I", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, prereqs: [] },
   { id: "sensopercepcion", code: "PSI-P202", name: "Sensopercepción", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, prereqs: ["neuroanatomia"] },
   { id: "cultura-sociedad", code: "PSI-P203", name: "Cultura y Sociedad Mexicana", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, prereqs: [] },
@@ -1347,6 +1346,7 @@ const COURSES = [
   { id: "ingles-2", code: "ING-102", name: "Inglés Comunicativo II", credits: 5, type: "Obligatoria", level: "Principiante", col: 2, prereqs: ["ingles-1"] },
   { id: "competencias-comunicativas", code: "HUM-201", name: "Competencias Comunicativas con Enfoque de Género", credits: 8, type: "Obligatoria", level: "Principiante", col: 2, prereqs: [] },
 
+  // Columna 3
   { id: "medicion-2", code: "PSI-P301", name: "Medición en Psicología II", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, prereqs: ["medicion-1"] },
   { id: "desarrollo-psicologico", code: "PSI-P302", name: "Desarrollo Psicológico", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, prereqs: [] },
   { id: "corrientes-contemporaneas", code: "PSI-P303", name: "Corrientes Contemporáneas de la Psicología", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, prereqs: [] },
@@ -1355,44 +1355,51 @@ const COURSES = [
   { id: "pensamiento-lenguaje", code: "PSI-P305", name: "Pensamiento y Lenguaje", credits: 8, type: "Obligatoria", level: "Principiante", col: 3, prereqs: ["psicologia-general", "bases-biologicas"] },
 
   // ================= NIVEL INTERMEDIO =================
+  // Columna 1 (Sem 4)
   { id: "medicion-3", code: "PSI-I401", name: "Medición en Psicología III", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, prereqs: ["medicion-2"] },
   { id: "etica", code: "PSI-I402", name: "Ética", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, prereqs: [] },
   { id: "psicologia-social", code: "PSI-I403", name: "Psicología Social", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, prereqs: ["psicologia-general", "medicion-2"] },
   { id: "competencias-desarrollo", code: "HUM-401", name: "Competencias para el Desarrollo Humano Sustentable", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, prereqs: ["competencias-comunicativas"] },
   { id: "pensamiento-critico", code: "PSI-I404", name: "Pensamiento Crítico y Creativo", credits: 8, type: "Obligatoria", level: "Intermedio", col: 1, prereqs: ["procesos-aprendizaje", "pensamiento-lenguaje"] },
+  { id: "optativa-2", code: "OPT-02", name: "Optativa II (Nivel Intermedio)", credits: 8, type: "Optativa", level: "Intermedio", col: 1, prereqs: [], note: "Bloque electivo (48 créd. totales)" },
 
+  // Columna 2 (Sem 5)
   { id: "psicometria", code: "PSI-I501", name: "Psicometría", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, prereqs: ["medicion-3", "etica"] },
   { id: "psicopatologia", code: "PSI-I502", name: "Psicopatología", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, prereqs: ["procesos-aprendizaje", "motivacion-emocion", "pensamiento-lenguaje"] },
   { id: "entrevista-psicologica", code: "PSI-I503", name: "Entrevista Psicológica", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, prereqs: ["medicion-3"] },
   { id: "psicologia-experimental", code: "PSI-I504", name: "Psicología Experimental", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, prereqs: ["procesos-aprendizaje", "medicion-3"] },
   { id: "metodologia-ciencias-sociales", code: "PSI-I505", name: "Metodología de las Ciencias Sociales", credits: 8, type: "Obligatoria", level: "Intermedio", col: 2, prereqs: [] },
+  { id: "optativa-3", code: "OPT-03", name: "Optativa III (Nivel Intermedio)", credits: 8, type: "Optativa", level: "Intermedio", col: 2, prereqs: [], note: "Bloque electivo (48 créd. totales)" },
 
-  { id: "psicologia-salud", code: "PSI-I601", name: "Psicología de la Salud", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, prereqs: ["psicologia-social", "psicopatologia"] },
-  { id: "psicologia-clinica", code: "PSI-I602", name: "Psicología Clínica", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, prereqs: ["psicopatologia", "entrevista-psicologica"] },
-  { id: "psicologia-educativa", code: "PSI-I603", name: "Psicología Educativa", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, prereqs: ["desarrollo-psicologico", "pensamiento-critico"] },
-  { id: "psicologia-organizacional", code: "PSI-I604", name: "Psicología Organizacional", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, prereqs: ["psicologia-social", "psicometria"] },
-  { id: "metodologia-cualitativa", code: "PSI-I605", name: "Metodología Cualitativa", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, prereqs: ["metodologia-ciencias-sociales"] },
+  // Columna 3 (Sem 6)
+  { id: "psicologia-clinica", code: "PSI-I602", name: "Psicología Clínica", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, prereqs: ["psicopatologia", "psicometria", "entrevista-psicologica"] },
+  { id: "psicologia-educativa", code: "PSI-I603", name: "Psicología Educativa", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, prereqs: ["desarrollo-psicologico", "procesos-aprendizaje", "psicometria"] },
+  { id: "psicologia-organizacional", code: "PSI-I604", name: "Psicología Organizacional", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, prereqs: ["psicologia-social", "entrevista-psicologica"] },
+  { id: "psicologia-transcultural", code: "PSI-I605", name: "Psicología Transcultural", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, prereqs: ["cultura-sociedad", "psicologia-social"] },
+  { id: "topicos-psicologia-1", code: "PSI-I606", name: "Tópicos en Psicología I", credits: 8, type: "Obligatoria", level: "Intermedio", col: 3, minCredits: 200, prereqs: [], note: "Mín. 200 créditos aprobados" },
+  { id: "servicio-social", code: "PSI-I607", name: "Servicio Social", credits: 6, type: "Obligatoria", level: "Intermedio", col: 3, minLevel: "Intermedio", prereqs: [], note: "A partir de nivel intermedio" },
 
   // ================= NIVEL AVANZADO =================
-  { id: "evaluacion-intervencion-1", code: "PSI-A701", name: "Evaluación e Intervención Psicológica I", credits: 8, type: "Obligatoria", level: "Avanzado", col: 1, prereqs: ["psicometria", "entrevista-psicologica"] },
-  { id: "psicologia-comunitaria", code: "PSI-A702", name: "Psicología Comunitaria", credits: 8, type: "Obligatoria", level: "Avanzado", col: 1, prereqs: ["psicologia-salud", "metodologia-cualitativa"] },
-  { id: "seminario-investigacion-1", code: "PSI-A703", name: "Seminario de Investigación I", credits: 8, type: "Obligatoria", level: "Avanzado", col: 1, prereqs: ["psicologia-experimental", "metodologia-cualitativa"] },
-  { id: "diseno-programas", code: "PSI-A704", name: "Diseño y Evaluación de Programas Psicológicos", credits: 8, type: "Obligatoria", level: "Avanzado", col: 1, prereqs: ["psicologia-educativa", "psicologia-organizacional"] },
+  // Columna 1 (Sem 7)
+  { id: "practicas-profesionales-1", code: "PSI-A701", name: "Prácticas I", credits: 6, type: "Obligatoria", level: "Avanzado", col: 1, prereqs: ["psicologia-clinica", "psicologia-educativa", "psicologia-organizacional"] },
+  { id: "topicos-psicologia-2", code: "PSI-A702", name: "Tópicos en Psicología II", credits: 8, type: "Obligatoria", level: "Avanzado", col: 1, prereqs: ["topicos-psicologia-1"] },
+  { id: "psicoterapia", code: "PSI-A703", name: "Psicoterapia", credits: 8, type: "Obligatoria", level: "Avanzado", col: 1, prereqs: ["psicologia-clinica", "psicologia-experimental", "entrevista-psicologica", "psicologia-educativa", "psicologia-organizacional"] },
+  { id: "competencias-ciudadania", code: "HUM-701", name: "Competencias para el Ejercicio de la Ciudadanía", credits: 8, type: "Obligatoria", level: "Avanzado", col: 1, prereqs: ["competencias-desarrollo"] },
 
-  { id: "evaluacion-intervencion-2", code: "PSI-A801", name: "Evaluación e Intervención Psicológica II", credits: 8, type: "Obligatoria", level: "Avanzado", col: 2, prereqs: ["evaluacion-intervencion-1", "psicologia-clinica"] },
-  { id: "seminario-investigacion-2", code: "PSI-A802", name: "Seminario de Investigación II", credits: 8, type: "Obligatoria", level: "Avanzado", col: 2, prereqs: ["seminario-investigacion-1"] },
-  { id: "practicas-profesionales-1", code: "PSI-A803", name: "Prácticas Profesionales I", credits: 12, type: "Obligatoria", level: "Avanzado", col: 2, minCredits: 240, prereqs: ["evaluacion-intervencion-1"] },
+  // Columna 2 (Sem 8)
+  { id: "practicas-profesionales-2", code: "PSI-A801", name: "Prácticas II", credits: 6, type: "Obligatoria", level: "Avanzado", col: 2, prereqs: ["practicas-profesionales-1"] },
+  { id: "modificacion-conducta", code: "PSI-A802", name: "Modificación de Conducta", credits: 8, type: "Obligatoria", level: "Avanzado", col: 2, prereqs: ["psicologia-clinica"] },
+  { id: "seminario-investigacion-1", code: "PSI-A803", name: "Seminario de Investigación I", credits: 10, type: "Obligatoria", level: "Avanzado", col: 2, prereqs: ["teoria-conocimiento", "medicion-3", "psicologia-educativa", "metodologia-ciencias-sociales", "competencias-comunicativas", "psicologia-experimental", "psicometria"] },
+  { id: "optativa-4", code: "OPT-04", name: "Optativa IV (Nivel Avanzado)", credits: 8, type: "Optativa", level: "Avanzado", col: 2, prereqs: [], note: "Bloque electivo (48 créd. totales)" },
 
-  { id: "practicas-profesionales-2", code: "PSI-A901", name: "Prácticas Profesionales II", credits: 12, type: "Obligatoria", level: "Avanzado", col: 3, minCredits: 280, prereqs: ["practicas-profesionales-1"] },
-  { id: "seminario-titulacion", code: "PSI-A902", name: "Seminario de Titulación", credits: 8, type: "Obligatoria", level: "Avanzado", col: 3, prereqs: ["seminario-investigacion-2"] },
+  // Columna 3 (Sem 9)
+  { id: "practicas-profesionales-3", code: "PSI-A901", name: "Prácticas III", credits: 6, type: "Obligatoria", level: "Avanzado", col: 3, prereqs: ["practicas-profesionales-2"] },
+  { id: "intervencion-comunitaria", code: "PSI-A902", name: "Intervención Comunitaria", credits: 8, type: "Obligatoria", level: "Avanzado", col: 3, prereqs: ["psicologia-social", "psicologia-experimental", "modificacion-conducta"] },
+  { id: "seminario-investigacion-2", code: "PSI-A903", name: "Seminario de Investigación II", credits: 10, type: "Obligatoria", level: "Avanzado", col: 3, prereqs: ["seminario-investigacion-1"] },
+  { id: "optativa-5", code: "OPT-05", name: "Optativa V (Nivel Avanzado)", credits: 8, type: "Optativa", level: "Avanzado", col: 3, prereqs: [], note: "Bloque electivo (48 créd. totales)" },
 
-  // ================= OPTATIVAS (48 CRÉDITOS) =================
-  { id: "optativa-1", code: "OPT-01", name: "Optativa Profesionalizante I", credits: 8, type: "Optativa", level: "Optativas", col: 1, minLevel: "Intermedio", prereqs: [], note: "Bloque electivo (48 créd. totales)" },
-  { id: "optativa-2", code: "OPT-02", name: "Optativa Profesionalizante II", credits: 8, type: "Optativa", level: "Optativas", col: 1, minLevel: "Intermedio", prereqs: [], note: "Bloque electivo (48 créd. totales)" },
-  { id: "optativa-3", code: "OPT-03", name: "Optativa Profesionalizante III", credits: 8, type: "Optativa", level: "Optativas", col: 2, minLevel: "Intermedio", prereqs: [], note: "Bloque electivo (48 créd. totales)" },
-  { id: "optativa-4", code: "OPT-04", name: "Optativa Profesionalizante IV", credits: 8, type: "Optativa", level: "Optativas", col: 2, minLevel: "Intermedio", prereqs: [], note: "Bloque electivo (48 créd. totales)" },
-  { id: "optativa-5", code: "OPT-05", name: "Optativa Profesionalizante V", credits: 8, type: "Optativa", level: "Optativas", col: 3, minLevel: "Intermedio", prereqs: [], note: "Bloque electivo (48 créd. totales)" },
-  { id: "optativa-6", code: "OPT-06", name: "Optativa Profesionalizante VI", credits: 8, type: "Optativa", level: "Optativas", col: 3, minLevel: "Intermedio", prereqs: [], note: "Bloque electivo (48 créd. totales)" }
+  // Sexta Optativa del plan (para completar las 6 Optativas = 48 créditos)
+  { id: "optativa-6", code: "OPT-06", name: "Optativa VI (Complementaria)", credits: 8, type: "Optativa", level: "Avanzado", col: 3, prereqs: [], note: "Bloque electivo (48 créd. totales)" }
 ];
 
 const PSYCH_QUOTES = [
@@ -1645,7 +1652,7 @@ function getLockReasons(c) {
     otherReasons.push(`Requiere al menos ${c.minCredits} créditos aprobados (llevas ${getApprovedCredits()} créd.).`);
   }
   if (c.minLevel === "Intermedio" && !isCourseUnlocked(c) && !missingCourses.length && !otherReasons.length) {
-    otherReasons.push("Requiere haber avanzado al menos 60% del Nivel Principiante.");
+    otherReasons.push("Requiere haber avanzado al menos 60% del Nivel Principiante (Nivel Intermedio).");
   }
   return { missingCourses, otherReasons };
 }
@@ -2020,8 +2027,7 @@ function openCourseDetail(id) {
 function getSuggestedSemesterNumber(c) {
   if (c.level === "Principiante") return c.col;
   if (c.level === "Intermedio") return c.col + 3;
-  if (c.level === "Avanzado") return c.col + 6;
-  return 10;
+  return c.col + 6;
 }
 
 function renderCourseCard(c, idx = 0) {
@@ -2074,7 +2080,7 @@ function renderCourseCard(c, idx = 0) {
         <div class="course-top">
           <div style="min-width:0;">
             <div class="course-name">${!unlocked && !isApp ? "🔒 " : ""}${c.name}</div>
-            <div class="course-code">${c.code} • ${semNum === 10 ? "Optativa" : "Sem. " + semNum}</div>
+            <div class="course-code">${c.code} • Sem. ${semNum}${c.type === "Optativa" ? " • Optativa" : ""}</div>
           </div>
           <div class="quick-actions" onclick="event.stopPropagation()">
             <button class="q-btn ${isPlan ? 'active-plan' : ''}" title="${unlocked || isPlan ? 'Planear semestre' : 'Materia bloqueada'}" onclick="togglePlanned('${c.id}')">
@@ -2105,7 +2111,7 @@ function toggleLevelCollapse(lvl) {
 // --- CONTEXTUAL WELCOME & POMODORO ---
 function getSmartWelcomeMessage(todayClassesCount, nextClass, pendingTasksCount) {
   const now = new Date();
-  const day = now.getDay(); // 0=Dom, 5=Vie, 6=Sab
+  const day = now.getDay();
   const hour = now.getHours();
 
   const pick = (arr) => arr[Math.floor((now.getDate() + hour) % arr.length)];
@@ -2280,108 +2286,99 @@ function renderTodayTab() {
     <div class="tab-view-enter">
       <div class="hero-banner">
         <div style="min-width:0;flex:1;position:relative;z-index:1;">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-            <span style="font-size:12px;text-transform:capitalize;opacity:0.92;">${dateLabel}</span>
-            <span style="font-size:11px;font-weight:800;background:rgba(255,255,255,0.22);padding:2px 9px;border-radius:999px;border:1px solid rgba(255,255,255,0.3);">
-              Racha: ${streakCount} día${streakCount > 1 ? "s" : ""}
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
+            <span style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.6px;opacity:0.9;">${escapeHtml(dateLabel)}</span>
+            <span style="background:rgba(255,255,255,0.22);border:1px solid rgba(255,255,255,0.35);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;">
+              🔥 Racha: ${streakCount} día${streakCount > 1 ? "s" : ""}
             </span>
           </div>
-          <div style="font-size:19px;font-weight:800;line-height:1.22;">
-            ${escapeHtml(welcome.headline)}
-          </div>
-          <div style="font-size:13px;opacity:0.94;margin-top:5px;">
-            ${escapeHtml(welcome.sub)}
+          <div style="font-size:17px;font-weight:800;line-height:1.25;">${escapeHtml(welcome.headline)}</div>
+          <div style="font-size:12.5px;opacity:0.94;margin-top:4px;line-height:1.35;">${escapeHtml(welcome.sub)}</div>
+          <div style="font-size:11.5px;opacity:0.86;margin-top:8px;font-style:italic;border-top:1px solid rgba(255,255,255,0.2);padding-top:6px;">
+            ${escapeHtml(quote)}
           </div>
         </div>
-        <div class="row-flex" style="position:relative;z-index:1;">
-          <button class="btn btn-sm" style="background:rgba(255,255,255,0.22);color:#fff;border:1px solid rgba(255,255,255,0.38);" onclick="switchTab('tasks')">+ Tarea</button>
+        <div style="display:flex;flex-direction:column;gap:6px;position:relative;z-index:1;">
           <button class="btn btn-sm" style="background:#fff;color:var(--primary);" onclick="switchTab('map')">Ver Mapa</button>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.35);" onclick="switchTab('tasks')">+ Nueva Tarea</button>
         </div>
       </div>
 
       <div class="focus-widget">
-        <div style="min-width:0;flex:1;">
-          <div style="font-size:12.5px;font-weight:800;color:var(--primary);">Modo Enfoque (Pomodoro 25 min)</div>
-          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Ideal para lecturas, ensayos APA o preparar entrevistas.</div>
+        <div style="min-width:0;">
+          <div style="font-size:13px;font-weight:800;color:var(--primary);">Modo Enfoque / Lectura (25 min)</div>
+          <div style="font-size:12px;color:var(--text-muted);">Bloque sin distracciones para lecturas, informes o estudio</div>
         </div>
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span class="pomodoro-clock" id="pomoClockDisplay">${formatPomoTime(pomoSeconds)}</span>
+        <div class="row-flex">
+          <span id="pomoClockDisplay" class="pomodoro-clock">${formatPomoTime(pomoSeconds)}</span>
           <button class="btn btn-primary btn-sm" onclick="togglePomodoro()">${pomoRunning ? "Pausar" : "Iniciar"}</button>
           <button class="btn btn-outline btn-sm" onclick="resetPomodoro()">Reiniciar</button>
         </div>
       </div>
 
       ${showBackupReminder ? `
-        <div class="card" style="border-color:var(--amber);background:linear-gradient(135deg, var(--surface), var(--amber-bg));display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-          <div style="font-size:13px;">
-            <strong style="color:var(--amber);">Recordatorio de respaldo:</strong>
-            ${backupAgeDays === null ? "Aún no has descargado un respaldo .JSON de tu avance." : `Han pasado ${backupAgeDays} días desde tu último respaldo.`}
-            En iPad/iPhone Safari puede limpiar datos si no guardas copia.
+        <div class="card" style="border-color:var(--amber);background:linear-gradient(135deg, var(--surface), var(--amber-bg));">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div style="font-size:13px;font-weight:700;">
+              ${backupAgeDays === null ? "Aún no has descargado un respaldo .JSON de tu avance." : `Han pasado ${backupAgeDays} días desde tu último respaldo.`}
+            </div>
+            <button class="btn btn-amber btn-sm" onclick="openBackupModal()">Respaldar ahora</button>
           </div>
-          <button class="btn btn-amber btn-sm" onclick="openBackupModal()">Respaldar ahora</button>
         </div>
       ` : ""}
 
       <div class="split-layout">
         <div class="card">
           <div class="section-title">
-            <span>Clases de Hoy (${todayName || "Domingo"})</span>
-            <button class="btn btn-outline btn-sm" onclick="switchTab('current')">Horario completo</button>
+            <span>Clases de Hoy ${todayName ? `(${todayName})` : ""}</span>
+            <button class="btn btn-outline btn-sm" onclick="switchTab('current')">Horario semanal</button>
           </div>
           ${todayClasses.length ? todayClasses.map(cl => {
-            const isNow = nowMin >= cl.startMin && nowMin <= cl.endMin;
-            const isPast = nowMin > cl.endMin;
+            const isNow = nowMin >= cl.startMin && nowMin < cl.endMin;
+            const isPast = nowMin >= cl.endMin;
             return `
-              <div style="padding:10px 12px;border-radius:14px;border:1.5px solid ${isNow ? 'var(--primary)' : 'var(--border)'};background:${isNow ? 'var(--primary-soft)' : 'var(--surface-solid)'};margin-bottom:8px;opacity:${isPast ? '0.62' : '1'};">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                  <strong style="font-size:13.5px;color:var(--primary);">${cl.course.name}</strong>
-                  <span class="badge ${isNow ? 'b-crit' : (isPast ? 'b-lock' : 'b-avail')}">
-                    ${isNow ? 'En curso' : (isPast ? 'Finalizada' : format12h(cl.start))}
-                  </span>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 11px;border-radius:13px;border:1px solid ${isNow ? 'var(--green)' : 'var(--border)'};background:${isNow ? 'var(--green-bg)' : 'var(--surface-solid)'};margin-bottom:7px;opacity:${isPast ? '0.62' : '1'};">
+                <div style="min-width:0;">
+                  <strong style="font-size:13.5px;">${cl.course.name}</strong>
+                  <div style="font-size:12px;color:var(--text-muted);">${format12h(cl.start)} – ${format12h(cl.end)}${cl.room ? " • " + escapeHtml(cl.room) : ""}</div>
                 </div>
-                <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">
-                  ${format12h(cl.start)} – ${format12h(cl.end)} • ${escapeHtml(cl.groupName)}${cl.room ? " • " + escapeHtml(cl.room) : ""}
-                </div>
+                <span class="badge ${isNow ? 'b-app' : (isPast ? 'b-lock' : 'b-avail')}">${isNow ? 'En curso' : (isPast ? 'Finalizada' : 'Próxima')}</span>
               </div>
             `;
-          }).join("") : `<p style="font-size:13px;color:var(--text-muted);margin:0;">No tienes clases registradas para hoy. Puedes cargar tu horario en <strong>Planeador</strong> o <strong>Actual</strong>.</p>`}
+          }).join("") : `<p style="font-size:13px;color:var(--text-muted);margin:0;">${todayName ? "No tienes clases registradas para hoy." : "Hoy es domingo, día de descanso."}</p>`}
         </div>
 
         <div class="card">
           <div class="section-title">
-            <span>Tareas Vencidas y Para Hoy (${overdueTasks.length + todayTasks.length})</span>
+            <span>Entregas Vencidas y Para Hoy (${overdueTasks.length + todayTasks.length})</span>
             <button class="btn btn-primary btn-sm" onclick="switchTab('tasks')">Todas (${state.tasks.filter(t=>!t.done).length})</button>
           </div>
-          ${(overdueTasks.length || todayTasks.length) ? [...overdueTasks, ...todayTasks].map(t => {
+          ${(overdueTasks.length || todayTasks.length) ? [
+            ...overdueTasks.map(t => ({ ...t, _tag: "overdue" })),
+            ...todayTasks.map(t => ({ ...t, _tag: "today" }))
+          ].map(t => {
             const c = getCourse(t.courseId);
-            const isOver = overdueTasks.some(o => o.id === t.id);
             return `
-              <div class="task-item ${isOver ? 'overdue' : ''}">
+              <div class="task-item ${t._tag === 'overdue' ? 'overdue' : ''}">
                 <div style="min-width:0;flex:1;">
-                  <div style="font-size:13px;font-weight:800;">${escapeHtml(t.title)}</div>
+                  <div style="font-size:13.5px;font-weight:800;">${escapeHtml(t.title)}</div>
                   <div style="font-size:12px;color:var(--primary);font-weight:700;">${c ? c.name : 'General'}</div>
                   <div class="badges" style="margin-top:4px;">
-                    <span class="badge ${isOver ? 'b-fail' : 'b-curr'}">${isOver ? 'Vencida' : 'Vence hoy'} • ${formatDateTime(t.due)}</span>
+                    <span class="badge ${t._tag === 'overdue' ? 'b-fail' : 'b-curr'}">${t._tag === 'overdue' ? 'Vencida' : 'Vence hoy'}</span>
+                    ${t.due ? `<span class="badge b-lock">${formatDateTime(t.due)}</span>` : ""}
                   </div>
                 </div>
                 <button class="btn btn-green btn-sm" onclick="toggleTask('${t.id}')">Listo</button>
               </div>
             `;
-          }).join("") : `<p style="font-size:13px;color:var(--text-muted);margin:0;">Aún no tienes tareas pendientes para hoy. Toca <strong>+ Tarea</strong> arriba para agregar la primera.</p>`}
+          }).join("") : `<p style="font-size:13px;color:var(--text-muted);margin:0;">¡Sin entregas vencidas ni pendientes para hoy! ${upcomingTasks.length ? `Tienes ${upcomingTasks.length} próximas en Tareas.` : ""}</p>`}
         </div>
-      </div>
-
-      <div class="card" style="text-align:center;font-size:13px;color:var(--text-muted);font-style:italic;">
-        ${escapeHtml(quote)}
       </div>
     </div>
   `;
 }
 
-function renderMapTab() {
-  const appCreds = getApprovedCredits();
-  const pct = Math.min(100, Math.round((appCreds / TOTAL_CREDITS_PLAN) * 100));
-
+function getMapResultsHtml() {
   const filtered = COURSES.filter(c => {
     const isApp = state.approvedIds.includes(c.id);
     const isPlan = state.plannedIds.includes(c.id);
@@ -2403,11 +2400,11 @@ function renderMapTab() {
 
   let mapBodyHtml = "";
   if (mapViewMode === "columns") {
-    const sems = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    const sems = [1, 2, 3, 4, 5, 6, 7, 8, 9];
     const colsHtml = sems.map(sem => {
       const list = filtered.filter(c => getSuggestedSemesterNumber(c) === sem);
       if (!list.length) return "";
-      const semLabel = sem === 10 ? "Optativas" : `Semestre ${sem}`;
+      const semLabel = `Semestre ${sem}`;
       return `
         <div class="sem-col-card">
           <div class="sem-col-head">
@@ -2424,13 +2421,13 @@ function renderMapTab() {
       ? `<div class="sem-columns-wrap">${colsHtml}</div>`
       : `<div class="card">No hay materias que coincidan con el filtro.</div>`;
   } else {
-    const levels = ["Principiante", "Intermedio", "Avanzado", "Optativas"];
+    const levels = ["Principiante", "Intermedio", "Avanzado"];
     levels.forEach(lvl => {
       const list = filtered.filter(c => c.level === lvl);
       if (!list.length) return;
       const lvlApp = COURSES.filter(c => c.level === lvl && state.approvedIds.includes(c.id)).length;
       const lvlTot = COURSES.filter(c => c.level === lvl).length;
-      const titleText = lvl === "Optativas" ? "Optativas (48 créd.)" : `Nivel ${lvl}`;
+      const titleText = `Nivel ${lvl}`;
       const isCollapsed = !!collapsedLevels[lvl];
       mapBodyHtml += `
         <div class="level-banner" onclick="toggleLevelCollapse('${lvl}')">
@@ -2442,6 +2439,23 @@ function renderMapTab() {
     });
     if (!mapBodyHtml) mapBodyHtml = `<div class="card">No hay materias que coincidan con el filtro.</div>`;
   }
+  return mapBodyHtml;
+}
+
+function handleMapSearchInput(val) {
+  mapSearch = val;
+  const container = document.getElementById("mapResultsContainer");
+  if (container) {
+    container.innerHTML = getMapResultsHtml();
+  } else {
+    render();
+  }
+}
+
+function renderMapTab() {
+  const appCreds = getApprovedCredits();
+  const pct = Math.min(100, Math.round((appCreds / TOTAL_CREDITS_PLAN) * 100));
+  const mapBodyHtml = getMapResultsHtml();
 
   const r = 21;
   const circ = 2 * Math.PI * r;
@@ -2479,7 +2493,7 @@ function renderMapTab() {
         </div>
       </div>
 
-      <input class="search-input" type="search" placeholder="Buscar materia…" value="${escapeHtml(mapSearch)}" oninput="mapSearch=this.value; render();">
+      <input id="mapSearchInput" class="search-input" type="search" placeholder="Buscar materia…" value="${escapeHtml(mapSearch)}" oninput="handleMapSearchInput(this.value)">
 
       <div class="filters-wrap">
         <div class="filters">
@@ -2494,7 +2508,7 @@ function renderMapTab() {
         </div>
       </div>
 
-      ${mapBodyHtml}
+      <div id="mapResultsContainer">${mapBodyHtml}</div>
     </div>
   `;
 }
@@ -2512,7 +2526,7 @@ function suggestNextSemesterPlan() {
     const aChain = getRelatedTreeSets(a.id).unlockSet.size;
     const bChain = getRelatedTreeSets(b.id).unlockSet.size;
     if (aChain !== bChain) return bChain - aChain;
-    return a.col - b.col;
+    return getSuggestedSemesterNumber(a) - getSuggestedSemesterNumber(b);
   });
 
   if (!candidates.length) {
@@ -2558,10 +2572,12 @@ function slotsOverlap(s1, s2) {
 function getOptionConflicts(option) {
   const entries = [];
   state.plannedIds.forEach(cid => {
+    const courseObj = getCourse(cid);
+    if (!courseObj) return;
     const gid = option.selections[cid];
     const grp = (state.candidateGroups[cid] || []).find(g => g.id === gid);
     if (grp) {
-      grp.slots.forEach(sl => entries.push({ course: getCourse(cid), group: grp, slot: sl }));
+      grp.slots.forEach(sl => entries.push({ course: courseObj, group: grp, slot: sl }));
     }
   });
   const conflicts = [];
@@ -3219,6 +3235,7 @@ function renderCurrentTab() {
           </div>
           ${state.currentIds.length ? state.currentIds.map(cid => {
             const c = getCourse(cid);
+            if (!c) return "";
             const sched = state.currentSchedule.find(s => s.courseId === cid);
             return `
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--border);">
@@ -3368,7 +3385,7 @@ function renderTasksTab() {
           <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Materia asociada</label>
           <select id="pageTaskCourse">
             <option value="">General / Sin materia</option>
-            ${state.currentIds.length ? `<optgroup label="Cursando Actual">${state.currentIds.map(id => `<option value="${id}">${getCourse(id)?.name}</option>`).join("")}</optgroup>` : ""}
+            ${state.currentIds.length ? `<optgroup label="Cursando Actual">${state.currentIds.map(id => `<option value="${id}">${getCourse(id)?.name || id}</option>`).join("")}</optgroup>` : ""}
             <optgroup label="Todas las materias">
               ${COURSES.map(c => `<option value="${c.id}">${c.name}</option>`).join("")}
             </optgroup>
@@ -4151,7 +4168,7 @@ function triggerInstallApp() {
       name: "Psicología UACJ — Planificador Curricular",
       short_name: "Psicología UACJ",
       description: "Mapa curricular, planeador de horarios, tareas y avance de Licenciatura en Psicología UACJ.",
-      version: "2.2.0",
+      version: "2.3.0",
       start_url: "./",
       display: "standalone",
       background_color: "#f4effa",
@@ -4168,7 +4185,7 @@ function triggerInstallApp() {
 
     if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
       const swCode = `
-        const CACHE_NAME = 'psicologia-uacj-v3';
+        const CACHE_NAME = 'psicologia-uacj-v4';
         self.addEventListener('install', (e) => { self.skipWaiting(); });
         self.addEventListener('activate', (e) => {
           e.waitUntil(
