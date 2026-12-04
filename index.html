@@ -1548,78 +1548,14 @@ function defaultState() {
   };
 }
 
-let state = loadInitialState();
-let currentTab = "map";
-let mapFilter = "all";
-let mapTypeFilter = "all";
-let mapSearch = "";
-let mapSelectedSem = "all";
-let currentCalMode = "week";
-let monthCursor = new Date();
-let collapsedLevels = {};
+let undoSnapshot = null;
+let toastTimer = null;
+let deferredInstallPrompt = null;
 let taskFilter = "pending";
 let taskCourseFilter = "all";
 let drawerSection = "settings";
 let groupFormDrafts = {};
-let deferredInstallPrompt = null;
-let undoSnapshot = null;
-
-function rebuildCoursesCatalog() {
-  const overrides = state.courseOverrides || {};
-  const customs = Array.isArray(state.customCourses) ? state.customCourses : [];
-  COURSES = BASE_COURSES.map(c => ({
-    ...c,
-    ...(overrides[c.id] || {})
-  })).concat(customs.map(cc => ({ ...cc })));
-}
-
-function openAppIDB() {
-  return new Promise((resolve, reject) => {
-    if (!("indexedDB" in window)) return reject(new Error("No IndexedDB"));
-    const req = indexedDB.open(IDB_NAME, 1);
-    req.onupgradeneeded = () => {
-      const db = req.result;
-      if (!db.objectStoreNames.contains(IDB_STORE)) {
-        db.createObjectStore(IDB_STORE);
-      }
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
-}
-
-async function saveStateToIDB(payload) {
-  try {
-    const db = await openAppIDB();
-    const tx = db.transaction(IDB_STORE, "readwrite");
-    tx.objectStore(IDB_STORE).put(payload, STORAGE_KEY);
-  } catch (e) {}
-}
-
-async function restoreFromIDBIfNeeded() {
-  try {
-    const db = await openAppIDB();
-    const tx = db.transaction(IDB_STORE, "readonly");
-    const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
-    req.onsuccess = () => {
-      const idbData = req.result;
-      if (!idbData || !Array.isArray(idbData.approvedIds)) return;
-      const localRaw = localStorage.getItem(STORAGE_KEY);
-      const localTime = localRaw ? new Date(JSON.parse(localRaw).updatedAt || 0).getTime() : 0;
-      const idbTime = new Date(idbData.updatedAt || 0).getTime();
-      if (!localRaw || idbTime > localTime) {
-        state = { ...defaultState(), ...idbData };
-        if (state.studentInfo && state.studentInfo.password) delete state.studentInfo.password;
-        rebuildCoursesCatalog();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        applyAppearance();
-        updateTaskBadges();
-        render();
-        showToast("Historial restaurado desde IndexedDB");
-      }
-    };
-  } catch (e) {}
-}
+let monthCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
@@ -1632,63 +1568,182 @@ function loadInitialState() {
     if (hash && hash.startsWith("#data=")) {
       const decoded = JSON.parse(decodeURIComponent(escape(atob(hash.slice(6)))));
       if (decoded && Array.isArray(decoded.approvedIds)) {
-        if (decoded.studentInfo && decoded.studentInfo.password) delete decoded.studentInfo.password;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(decoded));
-        saveStateToIDB(decoded);
         history.replaceState(null, "", window.location.pathname + window.location.search);
         return { ...defaultState(), ...decoded };
       }
     }
     const raw = localStorage.getItem(STORAGE_KEY);
-    const base = raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
-    base.settings = { ...defaultState().settings, ...(base.settings || {}) };
-    base.studentInfo = {
-      matricula: base.studentInfo?.matricula || "",
-      email: base.studentInfo?.email || "",
-      prompted: !!base.studentInfo?.prompted
-    };
-    base.hours = { ...defaultState().hours, ...(base.hours || {}) };
-    base.failedIds = Array.isArray(base.failedIds) ? base.failedIds : [];
-    base.grades = base.grades && typeof base.grades === "object" ? base.grades : {};
-    base.courseOverrides = base.courseOverrides && typeof base.courseOverrides === "object" ? base.courseOverrides : {};
-    base.customCourses = Array.isArray(base.customCourses) ? base.customCourses : [];
-
-    const todayStr = new Date().toISOString().slice(0, 10);
-    const yesterdayStr = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-    if (!base.streak || !base.streak.lastDate) {
-      base.streak = { count: 1, lastDate: todayStr };
-    } else if (base.streak.lastDate === yesterdayStr) {
-      base.streak = { count: (base.streak.count || 1) + 1, lastDate: todayStr };
-    } else if (base.streak.lastDate !== todayStr) {
-      base.streak = { count: 1, lastDate: todayStr };
-    }
-
-    return base;
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    const merged = { ...defaultState(), ...parsed };
+    merged.settings = { ...defaultState().settings, ...(parsed.settings || {}) };
+    merged.hours = { ...defaultState().hours, ...(parsed.hours || {}) };
+    merged.studentInfo = { ...defaultState().studentInfo, ...(parsed.studentInfo || {}) };
+    return merged;
   } catch (e) {
     return defaultState();
   }
 }
 
-rebuildCoursesCatalog();
+function saveToIndexedDB(payload) {
+  try {
+    if (!("indexedDB" in window)) return;
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) {
+        db.createObjectStore(IDB_STORE);
+      }
+    };
+    req.onsuccess = () => {
+      try {
+        const db = req.result;
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(JSON.stringify(payload), STORAGE_KEY);
+      } catch (e) {}
+    };
+  } catch (e) {}
+}
+
+function restoreFromIDBIfNeeded() {
+  try {
+    if (!("indexedDB" in window)) return;
+    const hasLocal = !!localStorage.getItem(STORAGE_KEY);
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) {
+        db.createObjectStore(IDB_STORE);
+      }
+    };
+    req.onsuccess = () => {
+      try {
+        const db = req.result;
+        const tx = db.transaction(IDB_STORE, "readonly");
+        const getReq = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+        getReq.onsuccess = () => {
+          if (!getReq.result) {
+            if (hasLocal) saveToIndexedDB(state);
+            return;
+          }
+          const idbParsed = JSON.parse(getReq.result);
+          if (!hasLocal && idbParsed && Array.isArray(idbParsed.approvedIds)) {
+            state = { ...defaultState(), ...idbParsed };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            rebuildCoursesCatalog();
+            applyAppearance();
+            updateTaskBadges();
+            render();
+          }
+        };
+      } catch (e) {}
+    };
+  } catch (e) {}
+}
 
 function saveState() {
   state.updatedAt = new Date().toISOString();
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    saveStateToIDB(state);
+    saveToIndexedDB(state);
   } catch (e) {}
   updateTaskBadges();
 }
 
-function triggerUndo() {
-  if (!undoSnapshot) return;
-  state = undoSnapshot;
-  undoSnapshot = null;
-  rebuildCoursesCatalog();
-  saveState();
-  applyAppearance();
-  render();
-  document.getElementById("toast")?.classList.remove("show");
+function rebuildCoursesCatalog() {
+  const overrides = state.courseOverrides || {};
+  const custom = Array.isArray(state.customCourses) ? state.customCourses : [];
+  COURSES = BASE_COURSES.map(c => {
+    const ov = overrides[c.id];
+    return ov ? { ...c, ...ov, id: c.id } : { ...c };
+  }).concat(custom.map(c => ({ ...c })));
+}
+
+function getCourse(id) {
+  if (!id) return undefined;
+  return COURSES.find(c => c.id === id);
+}
+
+function getApprovedCredits() {
+  return (state.approvedIds || []).reduce((sum, id) => {
+    const c = getCourse(id);
+    return sum + (c ? (Number(c.credits) || 0) : 0);
+  }, 0);
+}
+
+function getCurrentCredits() {
+  return (state.currentIds || []).reduce((sum, id) => {
+    const c = getCourse(id);
+    return sum + (c ? (Number(c.credits) || 0) : 0);
+  }, 0);
+}
+
+function getPlannedCredits() {
+  return (state.plannedIds || []).reduce((sum, id) => {
+    const c = getCourse(id);
+    return sum + (c ? (Number(c.credits) || 0) : 0);
+  }, 0);
+}
+
+function getAverageGrade() {
+  const grades = state.grades || {};
+  const vals = Object.keys(grades)
+    .filter(id => state.approvedIds.includes(id) && typeof grades[id] === "number" && !isNaN(grades[id]))
+    .map(id => grades[id]);
+  if (!vals.length) return null;
+  const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+  return avg.toFixed(2);
+}
+
+function isCourseUnlocked(course) {
+  if (!course) return false;
+  if (state.approvedIds.includes(course.id)) return true;
+  if (Array.isArray(course.prereqs) && course.prereqs.length) {
+    const missing = course.prereqs.filter(pid => !state.approvedIds.includes(pid));
+    if (missing.length) return false;
+  }
+  if (course.minCredits && getApprovedCredits() < course.minCredits) return false;
+  if (course.minLevel === "Intermedio" && getApprovedCredits() < 135) return false;
+  if (course.minLevel === "Avanzado" && getApprovedCredits() < 273) return false;
+  return true;
+}
+
+function getRelatedTreeSets(courseId) {
+  const prereqSet = new Set();
+  const unlockSet = new Set();
+
+  function walkPrereqs(id) {
+    const c = getCourse(id);
+    if (!c || !Array.isArray(c.prereqs)) return;
+    c.prereqs.forEach(pid => {
+      if (!prereqSet.has(pid)) {
+        prereqSet.add(pid);
+        walkPrereqs(pid);
+      }
+    });
+  }
+
+  function walkUnlocks(id) {
+    COURSES.forEach(other => {
+      if (Array.isArray(other.prereqs) && other.prereqs.includes(id)) {
+        if (!unlockSet.has(other.id)) {
+          unlockSet.add(other.id);
+          walkUnlocks(other.id);
+        }
+      }
+    });
+  }
+
+  walkPrereqs(courseId);
+  walkUnlocks(courseId);
+  return { prereqSet, unlockSet };
+}
+
+function getSuggestedSemesterNumber(course) {
+  const baseMap = { Principiante: 0, Intermedio: 3, Avanzado: 6 };
+  const offset = baseMap[course.level] ?? 0;
+  return offset + (Number(course.col) || 1);
 }
 
 function applyAppearance() {
@@ -1697,29 +1752,46 @@ function applyAppearance() {
   ["theme-teal", "theme-ocean", "theme-rose", "theme-pink", "theme-orange", "theme-gold"].forEach(cls => {
     document.body.classList.remove(cls);
   });
-  if (s.theme && s.theme !== "default") {
-    document.body.classList.add(`theme-${s.theme}`);
-  }
   const themeNames = {
     default: "Morado UACJ",
     gold: "Amarillo Solar",
     ocean: "Azul Océano",
     teal: "Esmeralda",
     rose: "Carmesí",
-    pink: "Rosa Clínico",
-    orange: "Naranja Ámbar"
+    pink: "Rosa",
+    orange: "Naranja"
   };
+  const activeTheme = s.theme || "default";
+  if (activeTheme !== "default") {
+    document.body.classList.add("theme-" + activeTheme);
+  }
   const lbl = document.getElementById("hdrThemeName");
-  if (lbl) lbl.textContent = themeNames[s.theme || "default"] || "Tema";
+  if (lbl) lbl.textContent = themeNames[activeTheme] || "Tema";
 }
 
-function showToast(msg, withUndo = false) {
-  const el = document.getElementById("toast");
-  if (!el) return;
-  el.innerHTML = `<span>${escapeHtml(msg)}</span>${withUndo && undoSnapshot ? `<button type="button" class="toast-undo-btn" onclick="triggerUndo()">Deshacer</button>` : ""}`;
-  el.classList.add("show");
-  clearTimeout(window.__toastTimer);
-  window.__toastTimer = setTimeout(() => el.classList.remove("show"), withUndo ? 4500 : 2600);
+function updateLiquidDockIndicator(tab) {
+  const idx = TAB_ORDER.indexOf(tab);
+  const pill = document.getElementById("liquidPillIndicator");
+  if (!pill) return;
+  if (idx < 0) {
+    pill.style.opacity = "0";
+  } else {
+    pill.style.opacity = "1";
+    pill.style.transform = `translateX(${idx * 100}%)`;
+  }
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
+  document.querySelectorAll(".d-nav-btn").forEach(btn => btn.classList.remove("active"));
+  const mBtn = document.getElementById("nav-" + tab);
+  const dBtn = document.getElementById("dnav-" + tab);
+  if (mBtn) mBtn.classList.add("active");
+  if (dBtn) dBtn.classList.add("active");
+  updateLiquidDockIndicator(tab);
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function openModal(id) {
@@ -1730,517 +1802,337 @@ function closeModal(id) {
   document.getElementById(id)?.classList.remove("open");
 }
 
-function updateLiquidDockIndicator(tab) {
-  const pill = document.getElementById("liquidPillIndicator");
-  if (!pill) return;
-  const idx = TAB_ORDER.indexOf(tab);
-  if (idx === -1) {
-    pill.style.opacity = "0";
+function captureUndoSnapshot() {
+  undoSnapshot = JSON.stringify(state);
+}
+
+function undoLastAction() {
+  if (!undoSnapshot) return;
+  try {
+    state = JSON.parse(undoSnapshot);
+    undoSnapshot = null;
+    rebuildCoursesCatalog();
+    applyAppearance();
+    saveState();
+    render();
+    showToast("Acción deshecha");
+  } catch (e) {}
+}
+
+function showToast(msg, withUndo = false) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  clearTimeout(toastTimer);
+  el.innerHTML = `<span>${escapeHtml(msg)}</span>` + (withUndo && undoSnapshot ? `<button type="button" class="toast-undo-btn" onclick="undoLastAction()">Deshacer</button>` : "");
+  el.classList.add("show");
+  toastTimer = setTimeout(() => el.classList.remove("show"), withUndo ? 4500 : 2600);
+}
+
+function toggleApproved(cid) {
+  const c = getCourse(cid);
+  if (!c) return;
+  if (!state.approvedIds.includes(cid) && !isCourseUnlocked(c)) {
+    showToast("Materia bloqueada: faltan prerrequisitos");
     return;
   }
-  pill.style.opacity = "1";
-  pill.style.transform = `translateX(${idx * 100}%)`;
-}
-
-function switchTab(tab) {
-  currentTab = tab;
-  TAB_ORDER.forEach(t => {
-    document.getElementById(`nav-${t}`)?.classList.toggle("active", t === tab);
-    document.getElementById(`dnav-${t}`)?.classList.toggle("active", t === tab);
-  });
-  updateLiquidDockIndicator(tab);
-  render();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-function getCourse(id) {
-  return COURSES.find(c => c.id === id);
-}
-
-function getApprovedCredits() {
-  return state.approvedIds.reduce((sum, id) => sum + (getCourse(id)?.credits || 0), 0);
-}
-
-function getCurrentCredits() {
-  return state.currentIds.reduce((sum, id) => sum + (getCourse(id)?.credits || 0), 0);
-}
-
-function getPlannedCredits() {
-  return state.plannedIds.reduce((sum, id) => sum + (getCourse(id)?.credits || 0), 0);
-}
-
-function isCourseUnlocked(c) {
-  if (!c) return false;
-  if (state.approvedIds.includes(c.id)) return true;
-  if (c.prereqs && c.prereqs.length) {
-    const allPrereqsDone = c.prereqs.every(pid => state.approvedIds.includes(pid));
-    if (!allPrereqsDone) return false;
-  }
-  if (c.minCredits && getApprovedCredits() < c.minCredits) return false;
-  if (c.minLevel === "Intermedio") {
-    const princCourses = COURSES.filter(x => x.level === "Principiante");
-    const princApp = princCourses.filter(x => state.approvedIds.includes(x.id)).length;
-    if (princApp < Math.ceil(princCourses.length * 0.6)) return false;
-  }
-  return true;
-}
-
-function getLockReasons(c) {
-  const missingCourses = [];
-  const otherReasons = [];
-  if (c.prereqs && c.prereqs.length) {
-    c.prereqs.forEach(pid => {
-      if (!state.approvedIds.includes(pid)) {
-        const pc = getCourse(pid);
-        if (pc) missingCourses.push(pc);
-      }
-    });
-  }
-  if (c.minCredits && getApprovedCredits() < c.minCredits) {
-    otherReasons.push(`Requiere al menos ${c.minCredits} créditos aprobados (llevas ${getApprovedCredits()} créd.).`);
-  }
-  if (c.minLevel === "Intermedio" && !isCourseUnlocked(c) && !missingCourses.length && !otherReasons.length) {
-    otherReasons.push("Requiere haber avanzado al menos 60% del Nivel Principiante (Nivel Intermedio).");
-  }
-  return { missingCourses, otherReasons };
-}
-
-function showLockedCourseModal(id) {
-  const c = getCourse(id);
-  if (!c) return;
-  const { missingCourses, otherReasons } = getLockReasons(c);
-
-  document.getElementById("lockedModalBody").innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-      <div>
-        <span class="badge b-lock">🔒 Materia Bloqueada</span>
-        <h2 style="margin:6px 0 2px;font-size:17px;color:var(--primary);">${escapeHtml(c.name)}</h2>
-        <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(c.code)} • Nivel ${escapeHtml(c.level)} • ${c.credits} créditos</div>
-      </div>
-      <button class="btn btn-outline btn-sm" onclick="closeModal('lockedModal')">✕</button>
-    </div>
-
-    <div class="conflict-box" style="margin-top:12px;">
-      Aún no puedes cursar, planear ni aprobar esta materia porque tiene requisitos pendientes:
-    </div>
-
-    ${missingCourses.length ? `
-      <div style="font-size:13px;font-weight:800;margin-bottom:6px;color:var(--text);">
-        Tienes que cursar y aprobar antes:
-      </div>
-      <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;">
-        ${missingCourses.map(mc => `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;border-radius:11px;background:var(--surface-2);border:1px solid var(--border);">
-            <div style="min-width:0;">
-              <div style="font-size:13px;font-weight:800;">${escapeHtml(mc.name)}</div>
-              <div style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(mc.code)} • Nivel ${escapeHtml(mc.level)}</div>
-            </div>
-            <button class="btn btn-primary btn-sm" onclick="closeModal('lockedModal'); openCourseDetail('${mc.id}');">Ir a materia</button>
-          </div>
-        `).join("")}
-      </div>
-    ` : ""}
-
-    ${otherReasons.length ? `
-      <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:11px;padding:10px 12px;font-size:13px;margin-bottom:12px;">
-        ${otherReasons.map(r => `<div>• ${escapeHtml(r)}</div>`).join("")}
-      </div>
-    ` : ""}
-
-    <div style="display:flex;justify-content:flex-end;">
-      <button class="btn btn-outline" onclick="closeModal('lockedModal')">Entendido</button>
-    </div>
-  `;
-  openModal("lockedModal");
-}
-
-function captureUndoSnapshot() {
-  undoSnapshot = JSON.parse(JSON.stringify(state));
-}
-
-function getSuggestedSemesterNumber(c) {
-  if (!c) return 1;
-  const base = c.level === "Principiante" ? 0 : (c.level === "Intermedio" ? 3 : 6);
-  const col = Math.min(3, Math.max(1, Number(c.col) || 1));
-  return base + col;
-}
-
-function toggleApproved(id) {
-  const c = getCourse(id);
-  if (!c) return;
   captureUndoSnapshot();
-  const idx = state.approvedIds.indexOf(id);
+  const idx = state.approvedIds.indexOf(cid);
   if (idx >= 0) {
     state.approvedIds.splice(idx, 1);
-    delete state.grades[id];
-    showToast(`${c.name} marcada como pendiente`, true);
+    showToast("Marcada como pendiente", true);
   } else {
-    if (!isCourseUnlocked(c)) {
-      showLockedCourseModal(id);
-      return;
-    }
-    state.approvedIds.push(id);
-    state.plannedIds = state.plannedIds.filter(x => x !== id);
-    state.currentIds = state.currentIds.filter(x => x !== id);
-    state.failedIds = state.failedIds.filter(x => x !== id);
+    state.approvedIds.push(cid);
+    state.currentIds = state.currentIds.filter(id => id !== cid);
+    state.plannedIds = state.plannedIds.filter(id => id !== cid);
+    state.failedIds = state.failedIds.filter(id => id !== cid);
     showToast(`✓ ${c.name} aprobada`, true);
   }
   saveState();
   render();
 }
 
-function toggleFailed(id) {
-  const c = getCourse(id);
+function togglePlanned(cid) {
+  const c = getCourse(cid);
   if (!c) return;
-  captureUndoSnapshot();
-  const idx = state.failedIds.indexOf(id);
-  if (idx >= 0) {
-    state.failedIds.splice(idx, 1);
-    showToast(`${c.name} quitada de recursamiento`, true);
-  } else {
-    state.failedIds.push(id);
-    state.approvedIds = state.approvedIds.filter(x => x !== id);
-    delete state.grades[id];
-    showToast(`${c.name} marcada para recursar`, true);
+  if (state.approvedIds.includes(cid)) {
+    showToast("Esta materia ya está aprobada");
+    return;
   }
-  saveState();
-  render();
-}
-
-function setCourseGrade(id, rawVal) {
-  const num = parseFloat(rawVal);
-  if (isNaN(num) || rawVal === "") {
-    delete state.grades[id];
-  } else {
-    state.grades[id] = Math.min(10, Math.max(0, Math.round(num * 10) / 10));
+  if (!state.plannedIds.includes(cid) && !isCourseUnlocked(c)) {
+    showToast("Materia bloqueada: faltan prerrequisitos");
+    return;
   }
-  saveState();
-}
-
-function getAverageGrade() {
-  const vals = Object.entries(state.grades || {})
-    .filter(([cid, val]) => state.approvedIds.includes(cid) && typeof val === "number" && !isNaN(val))
-    .map(([, val]) => val);
-  if (!vals.length) return null;
-  const sum = vals.reduce((a, b) => a + b, 0);
-  return (sum / vals.length).toFixed(2);
-}
-
-function togglePlanned(id) {
-  const c = getCourse(id);
-  if (!c) return;
   captureUndoSnapshot();
-  const idx = state.plannedIds.indexOf(id);
+  const idx = state.plannedIds.indexOf(cid);
   if (idx >= 0) {
     state.plannedIds.splice(idx, 1);
-    showToast(`${c.name} quitada de planeadas`, true);
+    showToast("Quitada del planeador", true);
   } else {
-    if (!isCourseUnlocked(c)) {
-      showLockedCourseModal(id);
-      return;
-    }
-    if (state.approvedIds.includes(id)) {
-      showToast("Esta materia ya está aprobada");
-      return;
-    }
-    state.plannedIds.push(id);
-    state.currentIds = state.currentIds.filter(x => x !== id);
-    showToast(`${c.name} agregada a Planeador`, true);
+    state.plannedIds.push(cid);
+    showToast("Agregada a planeadas", true);
   }
   saveState();
   render();
 }
 
-function toggleCurrent(id) {
-  const c = getCourse(id);
+function toggleCurrent(cid) {
+  const c = getCourse(cid);
   if (!c) return;
   captureUndoSnapshot();
-  const idx = state.currentIds.indexOf(id);
+  const idx = state.currentIds.indexOf(cid);
   if (idx >= 0) {
     state.currentIds.splice(idx, 1);
-    state.currentSchedule = state.currentSchedule.filter(s => s.courseId !== id);
-    showToast(`${c.name} quitada de semestre actual`, true);
+    state.currentSchedule = state.currentSchedule.filter(s => s.courseId !== cid);
+    showToast("Quitada del semestre actual", true);
   } else {
-    if (!isCourseUnlocked(c)) {
-      showLockedCourseModal(id);
-      return;
+    if (!state.approvedIds.includes(cid)) {
+      state.currentIds.push(cid);
+      state.plannedIds = state.plannedIds.filter(id => id !== cid);
+      showToast("Agregada a semestre actual", true);
     }
-    if (state.approvedIds.includes(id)) {
-      showToast("Esta materia ya está aprobada");
-      return;
-    }
-    state.currentIds.push(id);
-    state.plannedIds = state.plannedIds.filter(x => x !== id);
-    showToast(`${c.name} marcada en Semestre Actual`, true);
   }
   saveState();
   render();
 }
 
-function getRelatedTreeSets(targetId) {
-  const prereqSet = new Set();
-  const unlockSet = new Set();
-
-  function collectPrereqs(id) {
-    const c = getCourse(id);
-    if (!c || !c.prereqs) return;
-    c.prereqs.forEach(pid => {
-      if (!prereqSet.has(pid)) {
-        prereqSet.add(pid);
-        collectPrereqs(pid);
-      }
-    });
+function toggleFailed(cid) {
+  captureUndoSnapshot();
+  const idx = state.failedIds.indexOf(cid);
+  if (idx >= 0) {
+    state.failedIds.splice(idx, 1);
+  } else {
+    state.failedIds.push(cid);
+    state.approvedIds = state.approvedIds.filter(id => id !== cid);
   }
-
-  function collectUnlocks(id) {
-    COURSES.forEach(other => {
-      if (other.prereqs && other.prereqs.includes(id) && !unlockSet.has(other.id)) {
-        unlockSet.add(other.id);
-        collectUnlocks(other.id);
-      }
-    });
-  }
-
-  collectPrereqs(targetId);
-  collectUnlocks(targetId);
-  return { prereqSet, unlockSet };
+  saveState();
+  render();
 }
 
-function openCourseDetail(id) {
-  const c = getCourse(id);
-  if (!c) return;
-  const isApp = state.approvedIds.includes(id);
-  const isPlan = state.plannedIds.includes(id);
-  const isCurr = state.currentIds.includes(id);
-  const unlocked = isCourseUnlocked(c);
-  const locked = !unlocked && !isApp && !isPlan && !isCurr;
-  const semNum = getSuggestedSemesterNumber(c);
-  const gradeVal = typeof state.grades?.[id] === "number" ? state.grades[id] : "";
-  const courseTasks = state.tasks.filter(t => t.courseId === id);
+function setCourseGrade(cid, val) {
+  if (!state.grades) state.grades = {};
+  if (val === "" || val === null) {
+    delete state.grades[cid];
+  } else {
+    const num = parseFloat(val);
+    if (!isNaN(num) && num >= 0 && num <= 10) {
+      state.grades[cid] = num;
+    }
+  }
+  saveState();
+  render();
+}
 
-  const directPrereqs = (c.prereqs || []).map(pid => getCourse(pid)).filter(Boolean);
-  const directUnlocks = COURSES.filter(x => x.prereqs && x.prereqs.includes(id));
-
-  let statusPillHtml = `<span class="detail-status-pill is-avail">● Disponible</span>`;
-  if (isApp) statusPillHtml = `<span class="detail-status-pill is-app">✓ Aprobada${gradeVal !== "" ? " · Calif. " + gradeVal : ""}</span>`;
-  else if (isCurr) statusPillHtml = `<span class="detail-status-pill">📘 Cursando semestre actual</span>`;
-  else if (isPlan) statusPillHtml = `<span class="detail-status-pill">☆ Planeada para próximo semestre</span>`;
-  else if (locked) statusPillHtml = `<span class="detail-status-pill">🔒 Bloqueada (faltan requisitos)</span>`;
-
-  document.getElementById("detailModalBody").innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
-      <div>
-        <div class="detail-top-meta">${c.credits} créditos &nbsp;·&nbsp; Semestre ${semNum} &nbsp;·&nbsp; ${escapeHtml(c.level)}</div>
-        <h2 class="detail-title-lg">${escapeHtml(c.name)}</h2>
-        ${statusPillHtml}
-      </div>
-      <button class="btn btn-outline btn-sm" style="border-radius:999px;width:34px;height:34px;padding:0;" onclick="closeModal('detailModal')">✕</button>
-    </div>
-
-    ${locked ? `
-      <div class="conflict-box" style="margin:14px 0;">
-        🔒 Materia bloqueada: aprueba primero sus prerrequisitos para poder planearla o cursarla.
-      </div>
-    ` : `
-      <div class="detail-action-row">
-        <button type="button" class="detail-big-btn btn-soft-green ${isApp ? 'active' : ''}" onclick="toggleApproved('${id}'); if(getCourse('${id}')) openCourseDetail('${id}');">
-          ${isApp ? '✓ Aprobada' : '✓ Marcar aprobada'}
-        </button>
-        <button type="button" class="detail-big-btn btn-soft-blue ${isPlan ? 'active' : ''}" onclick="togglePlanned('${id}'); if(getCourse('${id}')) openCourseDetail('${id}');">
-          ${isPlan ? '★ Planeada' : '☆ Planear semestre'}
-        </button>
-      </div>
-    `}
-
-    ${isApp ? `
-      <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <span style="font-size:12.5px;font-weight:700;">Calificación final (0–10):</span>
-        <input type="number" step="0.1" min="0" max="10" class="input-field" style="margin-bottom:0;max-width:110px;text-align:center;" value="${gradeVal}" placeholder="Ej. 9.5" onchange="setCourseGrade('${id}', this.value); render(); showToast('Calificación guardada');">
-      </div>
-    ` : ""}
-
-    ${directPrereqs.length || c.minCredits || c.minLevel ? `
-      <div class="detail-group-label">PRERREQUISITOS (${directPrereqs.length + (c.minCredits ? 1 : 0) + (c.minLevel ? 1 : 0)})</div>
-      ${directPrereqs.map(p => {
-        const done = state.approvedIds.includes(p.id);
-        return `
-          <div class="relation-card req-card ${done ? 'done' : ''}" onclick="openCourseDetail('${p.id}')">
-            <div style="min-width:0;">
-              <div style="font-size:14px;font-weight:800;">${escapeHtml(p.name)}</div>
-              <div style="font-size:12px;opacity:0.85;margin-top:2px;">${done ? 'Aprobada' : 'Pendiente'} · Semestre ${getSuggestedSemesterNumber(p)}</div>
-            </div>
-            <span style="font-size:16px;font-weight:700;">→</span>
-          </div>
-        `;
-      }).join("")}
-      ${c.minCredits ? `
-        <div class="relation-card req-card ${getApprovedCredits() >= c.minCredits ? 'done' : ''}" style="cursor:default;">
-          <div>
-            <div style="font-size:13.5px;font-weight:800;">Mínimo ${c.minCredits} créditos aprobados</div>
-            <div style="font-size:12px;opacity:0.85;margin-top:2px;">Llevas ${getApprovedCredits()} / ${c.minCredits} créditos</div>
-          </div>
-        </div>
-      ` : ""}
-      ${c.minLevel ? `
-        <div class="relation-card req-card ${unlocked ? 'done' : ''}" style="cursor:default;">
-          <div>
-            <div style="font-size:13.5px;font-weight:800;">Haber alcanzado Nivel ${escapeHtml(c.minLevel)}</div>
-            <div style="font-size:12px;opacity:0.85;margin-top:2px;">60% del nivel Principiante completado</div>
-          </div>
-        </div>
-      ` : ""}
-    ` : `
-      <div class="detail-group-label">PRERREQUISITOS (0)</div>
-      <div style="font-size:13px;color:var(--text-muted);padding:6px 2px;">Sin seriación previa · Puedes cursarla desde el inicio.</div>
-    `}
-
-    <div class="detail-group-label">MATERIAS QUE ABRE (${directUnlocks.length})</div>
-    ${directUnlocks.length ? directUnlocks.map(u => `
-      <div class="relation-card unlock-card" onclick="openCourseDetail('${u.id}')">
-        <div style="min-width:0;">
-          <div style="font-size:14px;font-weight:800;">${escapeHtml(u.name)}</div>
-          <div style="font-size:12px;opacity:0.85;margin-top:2px;">Semestre ${getSuggestedSemesterNumber(u)} · ${u.credits} créd.</div>
-        </div>
-        <span style="font-size:16px;font-weight:700;">→</span>
-      </div>
-    `).join("") : `<div style="font-size:13px;color:var(--text-muted);padding:6px 2px;">Materia terminal · No abre materias posteriores.</div>`}
-
-    <div style="display:grid;grid-template-columns:${locked ? '1fr' : '1fr 1fr'};gap:10px;margin-top:16px;">
-      ${!locked ? `
-        <button type="button" class="btn btn-outline" style="padding:12px;border-radius:14px;" onclick="toggleCurrent('${id}'); openCourseDetail('${id}');">
-          ${isCurr ? '✓ En horario actual' : '📅 Agregar a horario'}
-        </button>
-      ` : ""}
-      <button type="button" class="btn btn-primary" style="padding:12px;border-radius:14px;" onclick="closeModal('detailModal'); openEditCourseModal('${id}');">
-        ✎ Editar materia
-      </button>
-    </div>
-
-    ${courseTasks.length ? `
-      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
-        <div style="font-size:12px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">TAREAS DE ESTA MATERIA (${courseTasks.length})</div>
-        ${courseTasks.map(t => `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 9px;border-radius:10px;background:var(--surface-2);margin-bottom:5px;font-size:12.5px;">
-            <span style="${t.done ? 'text-decoration:line-through;opacity:0.6;' : ''}">${escapeHtml(t.title)}</span>
-            <button class="btn btn-outline btn-sm" style="padding:2px 8px;font-size:11px;" onclick="toggleTask('${t.id}'); openCourseDetail('${id}');">${t.done ? 'Reabrir' : 'Listo'}</button>
-          </div>
-        `).join("")}
-      </div>
-    ` : ""}
-  `;
-  openModal("detailModal");
+function approveWholeLevel(lvl) {
+  captureUndoSnapshot();
+  const inLvl = COURSES.filter(c => c.level === lvl);
+  let added = 0;
+  inLvl.forEach(c => {
+    if (!state.approvedIds.includes(c.id)) {
+      state.approvedIds.push(c.id);
+      state.currentIds = state.currentIds.filter(id => id !== c.id);
+      state.plannedIds = state.plannedIds.filter(id => id !== c.id);
+      added++;
+    }
+  });
+  saveState();
+  showToast(added ? `${added} materias de ${lvl} aprobadas` : `Nivel ${lvl} ya estaba aprobado`, true);
+  render();
 }
 
 function renderCourseCard(c, idx = 0) {
   const isApp = state.approvedIds.includes(c.id);
-  const isPlan = state.plannedIds.includes(c.id);
   const isCurr = state.currentIds.includes(c.id);
+  const isPlan = state.plannedIds.includes(c.id);
   const isFail = state.failedIds.includes(c.id);
   const unlocked = isCourseUnlocked(c);
-  const locked = !unlocked && !isApp && !isPlan && !isCurr;
-  const gradeVal = typeof state.grades?.[c.id] === "number" ? state.grades[c.id] : null;
-  const directUnlocks = COURSES.filter(x => x.prereqs && x.prereqs.includes(c.id));
+  const isLocked = !isApp && !unlocked;
 
-  let stateClass = "";
+  let statusClass = "";
   let badgeHtml = `<span class="badge b-avail">Disponible</span>`;
-
   if (isApp) {
-    stateClass = "approved";
-    badgeHtml = `<span class="badge b-app">✓ Aprobada${gradeVal !== null ? ` (${gradeVal})` : ""}</span>`;
-  } else if (isFail) {
-    stateClass = "failed";
-    badgeHtml = `<span class="badge b-fail">Recursar</span>`;
+    statusClass = "approved";
+    const gr = state.grades?.[c.id];
+    badgeHtml = `<span class="badge b-app">✓ Aprobada${typeof gr === "number" ? " (" + gr + ")" : ""}</span>`;
   } else if (isCurr) {
-    stateClass = "current";
+    statusClass = "current";
     badgeHtml = `<span class="badge b-curr">Cursando</span>`;
   } else if (isPlan) {
-    stateClass = "planned";
-    badgeHtml = `<span class="badge b-plan">★ Planeada</span>`;
-  } else if (locked) {
-    stateClass = "locked";
+    statusClass = "planned";
+    badgeHtml = `<span class="badge b-plan">Planeada</span>`;
+  } else if (isFail) {
+    statusClass = "failed";
+    badgeHtml = `<span class="badge b-fail">Recursando</span>`;
+  } else if (isLocked) {
+    statusClass = "locked";
     badgeHtml = `<span class="badge b-lock">🔒 Bloqueada</span>`;
   }
 
   const reqNames = (c.prereqs || []).map(pid => getCourse(pid)?.name).filter(Boolean);
-  let reqSummary = "Sin seriación previa";
-  if (reqNames.length) reqSummary = `Req: ${reqNames.join(", ")}`;
-  else if (c.minCredits) reqSummary = `Req: Mín. ${c.minCredits} créditos aprobados`;
-  else if (c.minLevel) reqSummary = `Req: Haber alcanzado nivel ${c.minLevel}`;
+  const directUnlocksCount = COURSES.filter(other => Array.isArray(other.prereqs) && other.prereqs.includes(c.id)).length;
 
   return `
-    <div class="course-card ${stateClass}" style="animation-delay:${Math.min(idx * 16, 160)}ms;" onclick="openCourseDetail('${c.id}')">
+    <div class="course-card ${statusClass}" style="animation-delay:${Math.min(idx * 18, 220)}ms;" onclick="openCourseDetail('${c.id}')">
       <div class="course-cred-strip">
         <strong style="font-size:15px;line-height:1;">${c.credits}</strong>
         <span style="font-size:10px;font-weight:700;margin-top:2px;">Créd</span>
       </div>
       <div class="course-body-wide">
         <div>
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
             <div class="course-name">${escapeHtml(c.name)}</div>
             ${badgeHtml}
           </div>
           <div class="course-meta-line">${escapeHtml(c.code)} • ${escapeHtml(c.type)} • Nivel ${escapeHtml(c.level)}</div>
-          <div class="course-req-line">${escapeHtml(reqSummary)}</div>
+          ${reqNames.length ? `<div class="course-req-line"><strong>Requisitos:</strong> ${escapeHtml(reqNames.join(" / "))}</div>` : (c.note ? `<div class="course-req-line">${escapeHtml(c.note)}</div>` : "")}
         </div>
 
         <div class="course-actions-bar" onclick="event.stopPropagation()">
-          <div>
-            ${directUnlocks.length
-              ? `<button type="button" class="mini-card-btn is-route" onclick="openCourseDetail('${c.id}')">Abre ${directUnlocks.length} →</button>`
-              : `<span style="font-size:11px;color:var(--text-muted);">Materia terminal</span>`
-            }
-          </div>
-          ${locked
-            ? `<span style="font-size:11.5px;font-weight:700;color:var(--text-muted);">🔒 Completa requisitos</span>`
-            : `<div style="display:flex;gap:6px;">
-                ${!isApp && !isCurr ? `
-                  <button type="button" class="mini-card-btn ${isPlan ? 'is-plan' : ''}" onclick="togglePlanned('${c.id}')">
-                    ${isPlan ? '★ Planeada' : '☆ Planear'}
-                  </button>
-                ` : ""}
-                <button type="button" class="mini-card-btn ${isApp ? 'is-app' : ''}" onclick="toggleApproved('${c.id}')">
-                  ${isApp ? '✓ Aprobada' : '✓ Aprobar'}
-                </button>
-              </div>`
+          ${directUnlocksCount > 0
+            ? `<button type="button" class="mini-card-btn is-route" onclick="openCourseDetail('${c.id}')">Abre ${directUnlocksCount} →</button>`
+            : `<span style="font-size:11px;color:var(--text-muted);">${isLocked ? "Completa requisitos para desbloquear" : "Materia terminal"}</span>`
           }
+          ${!isLocked ? `
+            <div style="display:flex;gap:5px;">
+              ${!isApp ? `<button type="button" class="mini-card-btn ${isPlan ? 'is-plan' : ''}" onclick="togglePlanned('${c.id}')">${isPlan ? '★ Planeada' : '☆ Planear'}</button>` : ""}
+              <button type="button" class="mini-card-btn ${isApp ? 'is-app' : ''}" onclick="toggleApproved('${c.id}')">${isApp ? '✓ Aprobada' : '✓ Aprobar'}</button>
+            </div>
+          ` : ""}
         </div>
       </div>
     </div>
   `;
 }
 
-function openEditCourseModal(id) {
-  const c = getCourse(id);
+function openCourseDetail(cid) {
+  const c = getCourse(cid);
   if (!c) return;
-  const isCustom = (state.customCourses || []).some(x => x.id === id);
-  const hasOverride = !!(state.courseOverrides && state.courseOverrides[id]);
+  const isApp = state.approvedIds.includes(cid);
+  const isCurr = state.currentIds.includes(cid);
+  const isPlan = state.plannedIds.includes(cid);
+  const isFail = state.failedIds.includes(cid);
+  const unlocked = isCourseUnlocked(c);
+  const isLocked = !isApp && !unlocked;
+  const semNum = getSuggestedSemesterNumber(c);
+  const gradeVal = state.grades?.[cid] ?? "";
+
+  const prereqObjs = (c.prereqs || []).map(pid => getCourse(pid)).filter(Boolean);
+  const directUnlocks = COURSES.filter(other => Array.isArray(other.prereqs) && other.prereqs.includes(cid));
+
+  let statusPill = `<div class="detail-status-pill is-avail">Disponible para cursar</div>`;
+  if (isApp) statusPill = `<div class="detail-status-pill is-app">✓ Materia aprobada</div>`;
+  else if (isLocked) statusPill = `<div class="detail-status-pill">🔒 Bloqueada (faltan requisitos)</div>`;
+  else if (isCurr) statusPill = `<div class="detail-status-pill">Cursando este semestre</div>`;
+  else if (isPlan) statusPill = `<div class="detail-status-pill is-avail">★ En tu planeador</div>`;
+
+  document.getElementById("detailModalBody").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+      <div>
+        <div class="detail-top-meta">${c.credits} créditos · ${escapeHtml(c.code)} · Nivel ${escapeHtml(c.level)}</div>
+        <h2 class="detail-title-lg">${escapeHtml(c.name)}</h2>
+        ${statusPill}
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('detailModal')">✕</button>
+    </div>
+
+    ${!isLocked ? `
+      <div class="detail-action-row">
+        <button type="button" class="detail-big-btn btn-soft-green ${isApp ? 'active' : ''}" onclick="toggleApproved('${cid}'); openCourseDetail('${cid}');">
+          ${isApp ? '✓ Aprobada' : '✓ Marcar aprobada'}
+        </button>
+        <button type="button" class="detail-big-btn btn-soft-blue ${isPlan ? 'active' : ''}" onclick="togglePlanned('${cid}'); openCourseDetail('${cid}');" ${isApp ? 'disabled' : ''}>
+          ${isPlan ? '★ En planeador' : '☆ Planear semestre'}
+        </button>
+      </div>
+    ` : `
+      <div style="margin:14px 0;padding:11px 13px;border-radius:14px;background:var(--surface-2);border:1px dashed var(--border);font-size:12.5px;color:var(--text-muted);">
+        Esta materia está bloqueada. Aprueba primero sus requisitos para poder planearla o acreditarla.
+      </div>
+    `}
+
+    ${isApp ? `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:12px;">
+        <label style="font-size:13px;font-weight:700;">Calificación final (0 - 10):</label>
+        <input type="number" step="0.1" min="0" max="10" value="${gradeVal}" placeholder="Ej. 9.5" style="width:100px;margin-bottom:0;text-align:center;font-weight:800;" onchange="setCourseGrade('${cid}', this.value)">
+      </div>
+    ` : ""}
+
+    ${prereqObjs.length ? `
+      <div class="detail-group-label">PRERREQUISITOS (${prereqObjs.length})</div>
+      ${prereqObjs.map(p => {
+        const pDone = state.approvedIds.includes(p.id);
+        return `
+          <div class="relation-card req-card ${pDone ? 'done' : ''}" onclick="openCourseDetail('${p.id}')">
+            <div>
+              <div style="font-size:13.5px;font-weight:800;">${escapeHtml(p.name)}</div>
+              <div style="font-size:11.5px;opacity:0.85;">${pDone ? '✓ Aprobada' : 'Pendiente'} · Nivel ${escapeHtml(p.level)}</div>
+            </div>
+            <span style="font-weight:800;">→</span>
+          </div>
+        `;
+      }).join("")}
+    ` : ""}
+
+    ${c.minCredits ? `
+      <div class="detail-group-label">REQUISITO DE CRÉDITOS</div>
+      <div class="relation-card req-card ${getApprovedCredits() >= c.minCredits ? 'done' : ''}">
+        <div>
+          <div style="font-size:13px;font-weight:800;">Mínimo ${c.minCredits} créditos aprobados</div>
+          <div style="font-size:11.5px;opacity:0.85;">Llevas ${getApprovedCredits()} / ${c.minCredits} créditos</div>
+        </div>
+      </div>
+    ` : ""}
+
+    ${directUnlocks.length ? `
+      <div class="detail-group-label">MATERIAS QUE ABRE (${directUnlocks.length})</div>
+      ${directUnlocks.map(u => `
+        <div class="relation-card unlock-card" onclick="openCourseDetail('${u.id}')">
+          <div>
+            <div style="font-size:13.5px;font-weight:800;">${escapeHtml(u.name)}</div>
+            <div style="font-size:11.5px;opacity:0.85;">Nivel ${escapeHtml(u.level)} · ${u.credits} créd.</div>
+          </div>
+          <span style="font-weight:800;">→</span>
+        </div>
+      `).join("")}
+    ` : ""}
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid var(--border);">
+      <button type="button" class="btn btn-outline" onclick="toggleCurrent('${cid}'); openCourseDetail('${cid}');" ${isLocked ? 'disabled' : ''}>
+        ${isCurr ? '✓ En curso actual' : '📅 Cursar ahora'}
+      </button>
+      <button type="button" class="btn btn-primary" onclick="closeModal('detailModal'); openEditCourseModal('${cid}');">
+        ✎ Editar materia
+      </button>
+    </div>
+  `;
+  openModal("detailModal");
+}
+
+function openEditCourseModal(cid) {
+  const c = getCourse(cid);
+  if (!c) return;
   document.getElementById("editCourseModalBody").innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h2 style="margin:0;font-size:17px;color:var(--primary);">Editar Materia / Optativa</h2>
+      <h2 style="margin:0;font-size:17px;color:var(--primary);">Editar Materia</h2>
       <button class="btn btn-outline btn-sm" onclick="closeModal('editCourseModal')">✕</button>
     </div>
-    <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 10px;">
-      Personaliza el nombre real de tu Optativa (ej. <em>Psicología Forense</em>, <em>Tanatología</em>) o ajusta sus créditos.
-    </p>
-
-    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Nombre de la materia</label>
-    <input type="text" id="editCourseName" class="input-field" value="${escapeHtml(c.name)}">
+    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Nombre de la materia (ej. nombre real de tu Optativa)</label>
+    <input type="text" id="ecName" class="input-field" value="${escapeHtml(c.name)}">
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
       <div>
-        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Clave / Código</label>
-        <input type="text" id="editCourseCode" class="input-field" value="${escapeHtml(c.code)}">
+        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Clave</label>
+        <input type="text" id="ecCode" class="input-field" value="${escapeHtml(c.code)}">
       </div>
       <div>
         <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Créditos</label>
-        <input type="number" min="1" max="20" id="editCourseCredits" class="input-field" value="${c.credits}">
+        <input type="number" id="ecCredits" class="input-field" min="1" max="20" value="${c.credits}">
       </div>
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
       <div>
         <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Nivel</label>
-        <select id="editCourseLevel">
+        <select id="ecLevel">
           <option value="Principiante" ${c.level === 'Principiante' ? 'selected' : ''}>Principiante</option>
           <option value="Intermedio" ${c.level === 'Intermedio' ? 'selected' : ''}>Intermedio</option>
           <option value="Avanzado" ${c.level === 'Avanzado' ? 'selected' : ''}>Avanzado</option>
@@ -2248,44 +2140,44 @@ function openEditCourseModal(id) {
       </div>
       <div>
         <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Tipo</label>
-        <select id="editCourseType">
+        <select id="ecType">
           <option value="Obligatoria" ${c.type === 'Obligatoria' ? 'selected' : ''}>Obligatoria</option>
           <option value="Optativa" ${c.type === 'Optativa' ? 'selected' : ''}>Optativa</option>
         </select>
       </div>
     </div>
 
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;">
-      ${isCustom
-        ? `<button class="btn btn-red btn-sm" onclick="deleteCustomCourse('${id}')">Eliminar materia</button>`
-        : (hasOverride ? `<button class="btn btn-outline btn-sm" onclick="resetCourseOverride('${id}')">Restaurar original</button>` : `<span></span>`)
-      }
-      <div class="row-flex">
-        <button class="btn btn-outline" onclick="closeModal('editCourseModal')">Cancelar</button>
-        <button class="btn btn-primary" onclick="saveEditedCourse('${id}')">Guardar cambios</button>
-      </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+      <button type="button" class="btn btn-outline" onclick="closeModal('editCourseModal')">Cancelar</button>
+      <button type="button" class="btn btn-primary" onclick="saveEditedCourse('${cid}')">Guardar cambios</button>
     </div>
   `;
   openModal("editCourseModal");
 }
 
-function saveEditedCourse(id) {
-  const name = (document.getElementById("editCourseName")?.value || "").trim();
+function saveEditedCourse(cid) {
+  const name = (document.getElementById("ecName")?.value || "").trim();
+  const code = (document.getElementById("ecCode")?.value || "").trim();
+  const credits = parseInt(document.getElementById("ecCredits")?.value, 10) || 8;
+  const level = document.getElementById("ecLevel")?.value || "Principiante";
+  const type = document.getElementById("ecType")?.value || "Obligatoria";
   if (!name) {
-    showToast("El nombre no puede estar vacío");
+    showToast("Escribe el nombre de la materia");
     return;
   }
-  const code = (document.getElementById("editCourseCode")?.value || "").trim() || "MAT-00";
-  const credits = Math.max(1, Math.min(20, parseInt(document.getElementById("editCourseCredits")?.value, 10) || 8));
-  const level = document.getElementById("editCourseLevel")?.value || "Principiante";
-  const type = document.getElementById("editCourseType")?.value || "Obligatoria";
-
-  const customIdx = (state.customCourses || []).findIndex(x => x.id === id);
-  if (customIdx >= 0) {
-    state.customCourses[customIdx] = { ...state.customCourses[customIdx], name, code, credits, level, type };
-  } else {
+  const isBase = BASE_COURSES.some(b => b.id === cid);
+  if (isBase) {
     if (!state.courseOverrides) state.courseOverrides = {};
-    state.courseOverrides[id] = { name, code, credits, level, type };
+    state.courseOverrides[cid] = { name, code: code || cid, credits, level, type };
+  } else {
+    const customItem = (state.customCourses || []).find(x => x.id === cid);
+    if (customItem) {
+      customItem.name = name;
+      customItem.code = code || cid;
+      customItem.credits = credits;
+      customItem.level = level;
+      customItem.type = type;
+    }
   }
   rebuildCoursesCatalog();
   saveState();
@@ -2294,61 +2186,38 @@ function saveEditedCourse(id) {
   render();
 }
 
-function resetCourseOverride(id) {
-  if (state.courseOverrides) delete state.courseOverrides[id];
-  rebuildCoursesCatalog();
-  saveState();
-  closeModal("editCourseModal");
-  showToast("Nombre y datos restaurados");
-  render();
-}
-
-function deleteCustomCourse(id) {
-  state.customCourses = (state.customCourses || []).filter(x => x.id !== id);
-  state.approvedIds = state.approvedIds.filter(x => x !== id);
-  state.plannedIds = state.plannedIds.filter(x => x !== id);
-  state.currentIds = state.currentIds.filter(x => x !== id);
-  state.failedIds = state.failedIds.filter(x => x !== id);
-  rebuildCoursesCatalog();
-  saveState();
-  closeModal("editCourseModal");
-  showToast("Materia agregada eliminada");
-  render();
-}
-
 function openNewCourseModal() {
   document.getElementById("editCourseModalBody").innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h2 style="margin:0;font-size:17px;color:var(--primary);">Agregar Materia al Plan</h2>
+      <h2 style="margin:0;font-size:17px;color:var(--primary);">+ Agregar Materia / Optativa</h2>
       <button class="btn btn-outline btn-sm" onclick="closeModal('editCourseModal')">✕</button>
     </div>
-
     <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Nombre de la materia</label>
-    <input type="text" id="newCourseName" class="input-field" placeholder="Ej. Neuropsicología Infantil">
+    <input type="text" id="ncName" class="input-field" placeholder="Ej. Psicología Forense, Tanatología...">
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
       <div>
-        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Clave / Código</label>
-        <input type="text" id="newCourseCode" class="input-field" placeholder="Ej. OPT-07">
+        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Clave</label>
+        <input type="text" id="ncCode" class="input-field" placeholder="Ej. OPT-07">
       </div>
       <div>
         <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Créditos</label>
-        <input type="number" min="1" max="20" id="newCourseCredits" class="input-field" value="8">
+        <input type="number" id="ncCredits" class="input-field" min="1" max="20" value="8">
       </div>
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
       <div>
         <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Nivel</label>
-        <select id="newCourseLevel">
+        <select id="ncLevel">
           <option value="Principiante">Principiante</option>
-          <option value="Intermedio">Intermedio</option>
-          <option value="Avanzado" selected>Avanzado</option>
+          <option value="Intermedio" selected>Intermedio</option>
+          <option value="Avanzado">Avanzado</option>
         </select>
       </div>
       <div>
         <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Tipo</label>
-        <select id="newCourseType">
+        <select id="ncType">
           <option value="Optativa" selected>Optativa</option>
           <option value="Obligatoria">Obligatoria</option>
         </select>
@@ -2356,25 +2225,24 @@ function openNewCourseModal() {
     </div>
 
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
-      <button class="btn btn-outline" onclick="closeModal('editCourseModal')">Cancelar</button>
-      <button class="btn btn-primary" onclick="saveNewCourse()">+ Agregar materia</button>
+      <button type="button" class="btn btn-outline" onclick="closeModal('editCourseModal')">Cancelar</button>
+      <button type="button" class="btn btn-primary" onclick="saveNewCourse()">Agregar al mapa</button>
     </div>
   `;
   openModal("editCourseModal");
 }
 
 function saveNewCourse() {
-  const name = (document.getElementById("newCourseName")?.value || "").trim();
+  const name = (document.getElementById("ncName")?.value || "").trim();
+  const code = (document.getElementById("ncCode")?.value || "").trim() || "OPT-EXTRA";
+  const credits = parseInt(document.getElementById("ncCredits")?.value, 10) || 8;
+  const level = document.getElementById("ncLevel")?.value || "Intermedio";
+  const type = document.getElementById("ncType")?.value || "Optativa";
   if (!name) {
     showToast("Escribe el nombre de la materia");
     return;
   }
-  const code = (document.getElementById("newCourseCode")?.value || "").trim() || "EXT-01";
-  const credits = Math.max(1, Math.min(20, parseInt(document.getElementById("newCourseCredits")?.value, 10) || 8));
-  const level = document.getElementById("newCourseLevel")?.value || "Avanzado";
-  const type = document.getElementById("newCourseType")?.value || "Optativa";
-
-  if (!state.customCourses) state.customCourses = [];
+  if (!Array.isArray(state.customCourses)) state.customCourses = [];
   state.customCourses.push({
     id: "custom-" + Date.now(),
     code,
@@ -2383,8 +2251,7 @@ function saveNewCourse() {
     type,
     level,
     col: 3,
-    prereqs: [],
-    note: "Materia agregada"
+    prereqs: []
   });
   rebuildCoursesCatalog();
   saveState();
@@ -2393,218 +2260,105 @@ function saveNewCourse() {
   render();
 }
 
-function getSmartWelcomeMessage(todayClassesCount, nextClass, pendingTasksCount) {
-  const now = new Date();
-  const day = now.getDay();
-  const hour = now.getHours();
-  const pick = (arr) => arr[Math.floor((now.getDate() + hour) % arr.length)];
-
-  if (nextClass) {
-    return {
-      headline: `Siguiente clase: ${nextClass.course.name}`,
-      sub: `${format12h(nextClass.start)} – ${format12h(nextClass.end)}${nextClass.room ? " • " + nextClass.room : ""} • ¡Tú puedes con este bloque!`
-    };
-  }
-  if (day === 5) {
-    return {
-      headline: pick([
-        "¡Viernes libre! Descansa, cerraste otra semana",
-        "Viernes sin clases: recarga energía para el fin de semana",
-        "¡Fin de semana a la vista! Respira y celebra tu avance"
-      ]),
-      sub: pendingTasksCount
-        ? `Solo te quedan ${pendingTasksCount} pendientes por adelantar cuando gustes.`
-        : "No tienes clases hoy. Buen momento para desconectar o repasar tranquilo."
-    };
-  }
-  if (day === 6 || day === 0) {
-    return {
-      headline: pick([
-        "Fin de semana en calma • Cuida tu mente",
-        "Sábado/Domingo de descanso y claridad",
-        "Tiempo para ti: el descanso también es parte del aprendizaje"
-      ]),
-      sub: pendingTasksCount
-        ? `Tienes ${pendingTasksCount} tareas registradas para organizar a tu ritmo.`
-        : "Sin clases ni pendientes urgentes. ¡Disfruta tu día!"
-    };
-  }
-  if (day === 1) {
-    return {
-      headline: pick([
-        "¡Feliz inicio de semana en ICSA!",
-        "Lunes con mente fresca y enfoque claro",
-        "Arrancando semana: paso a paso hacia tu meta"
-      ]),
-      sub: todayClassesCount
-        ? "Ya completaste tus clases de hoy. Revisa tus pendientes de la semana."
-        : "Sin clases programadas hoy. Ideal para adelantar lecturas o tareas."
-    };
-  }
-  if (hour < 12) {
-    return {
-      headline: pick([
-        "Buenos días, futura/o psicóloga/o",
-        "Mañana productiva: un paso más en tu carrera",
-        "¡Hola! Qué gusto verte de vuelta por aquí"
-      ]),
-      sub: "Revisa tu agenda del día, tus créditos o tus entregas pendientes."
-    };
-  }
-  return {
-    headline: pick([
-      "¡Qué bien verte de nuevo por aquí!",
-      "Sigue construyendo tu camino en Psicología UACJ",
-      "Cada materia aprobada te acerca más a tu titulación"
-    ]),
-    sub: "Tu progreso y herramientas están listos para ti."
-  };
-}
-
 function renderTodayTab() {
   const now = new Date();
-  const jsDay = now.getDay();
-  const todayName = jsDay >= 1 && jsDay <= 6 ? DAYS[jsDay - 1] : null;
-  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const hr = now.getHours();
+  const greeting = hr < 12 ? "Buenos días" : (hr < 19 ? "Buenas tardes" : "Buenas noches");
+  const dateLabel = now.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" });
+  const quote = PSYCH_QUOTES[now.getDate() % PSYCH_QUOTES.length];
+
+  const dayNamesEs = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+  const todayName = dayNamesEs[now.getDay()];
 
   const todayClasses = [];
-  if (todayName) {
-    state.currentSchedule.forEach(item => {
-      const c = getCourse(item.courseId);
-      if (!c) return;
-      (item.slots || []).forEach(sl => {
-        if (sl.day === todayName) {
-          todayClasses.push({
-            course: c,
-            groupName: item.groupName,
-            room: item.room,
-            start: sl.start,
-            end: sl.end,
-            startMin: timeToMin(sl.start),
-            endMin: timeToMin(sl.end)
-          });
-        }
-      });
+  state.currentSchedule.forEach(item => {
+    const c = getCourse(item.courseId);
+    if (!c) return;
+    (item.slots || []).forEach(sl => {
+      if (sl.day === todayName) {
+        todayClasses.push({ course: c, groupName: item.groupName, room: item.room, slot: sl });
+      }
     });
-  }
-  todayClasses.sort((a, b) => a.startMin - b.startMin);
-  const nextClass = todayClasses.find(cl => cl.endMin > nowMin);
-
-  const overdueTasks = [];
-  const todayTasks = [];
-  const upcomingTasks = [];
-  const todayStr = now.toISOString().slice(0, 10);
-
-  state.tasks.filter(t => !t.done).forEach(t => {
-    if (!t.due) {
-      upcomingTasks.push(t);
-      return;
-    }
-    const dueMs = new Date(t.due).getTime();
-    if (!isNaN(dueMs) && dueMs < now.getTime()) {
-      overdueTasks.push(t);
-    } else if (t.due.startsWith(todayStr)) {
-      todayTasks.push(t);
-    } else {
-      upcomingTasks.push(t);
-    }
   });
+  todayClasses.sort((a, b) => timeToMin(a.slot.start) - timeToMin(b.slot.start));
 
-  const dateLabel = now.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" });
-  const welcome = getSmartWelcomeMessage(todayClasses.length, nextClass, state.tasks.filter(t => !t.done).length);
-  const streakCount = state.streak?.count || 1;
+  const pendingTasks = state.tasks
+    .filter(t => !t.done)
+    .sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999"));
 
   return `
     <div class="tab-view-enter">
       <div class="hero-banner">
         <div style="min-width:0;flex:1;">
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
-            <span style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.6px;opacity:0.9;">${escapeHtml(dateLabel)}</span>
-            <span style="background:rgba(255,255,255,0.22);border:1px solid rgba(255,255,255,0.35);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;">
-              🔥 Racha: ${streakCount} día${streakCount > 1 ? "s" : ""}
-            </span>
-          </div>
-          <div style="font-size:18px;font-weight:800;line-height:1.25;">${escapeHtml(welcome.headline)}</div>
-          <div style="font-size:12.5px;opacity:0.92;margin-top:4px;">${escapeHtml(welcome.sub)}</div>
-        </div>
-        <div class="row-flex">
-          <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.22);color:#fff;border:1px solid rgba(255,255,255,0.35);" onclick="switchTab('current')">Horario</button>
-          <button type="button" class="btn btn-sm" style="background:#fff;color:var(--primary);" onclick="switchTab('tasks')">+ Tarea</button>
+          <div style="font-size:12px;font-weight:700;opacity:0.88;text-transform:capitalize;">${escapeHtml(dateLabel)}</div>
+          <div style="font-size:20px;font-weight:800;margin:3px 0 5px;">${greeting}, Psicología UACJ</div>
+          <div style="font-size:12px;opacity:0.9;line-height:1.35;">${escapeHtml(quote)}</div>
         </div>
       </div>
 
       <div class="split-layout">
         <div class="card">
           <div class="section-title">
-            <span>Clases de Hoy (${todayName || "Domingo"})</span>
-            <button class="btn btn-outline btn-sm" onclick="switchTab('current')">Ver semana</button>
+            <span>Clases de Hoy (${todayName})</span>
+            <button class="btn btn-outline btn-sm" onclick="switchTab('current')">Ver horario</button>
           </div>
-          ${todayClasses.length ? todayClasses.map(cl => {
-            const isPast = cl.endMin <= nowMin;
-            const isNow = cl.startMin <= nowMin && cl.endMin > nowMin;
-            return `
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;border:1px solid ${isNow ? 'var(--primary)' : 'var(--border)'};background:${isNow ? 'var(--primary-soft)' : 'var(--surface-solid)'};margin-bottom:8px;opacity:${isPast ? '0.6' : '1'};">
-                <div style="min-width:0;">
-                  <div style="font-size:13.5px;font-weight:800;">${escapeHtml(cl.course.name)}</div>
-                  <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(cl.groupName)}${cl.room ? " • " + escapeHtml(cl.room) : ""}</div>
+          ${todayClasses.length ? todayClasses.map(cl => `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:8px;">
+              <div style="min-width:0;">
+                <strong style="font-size:14px;color:var(--primary);">${escapeHtml(cl.course.name)}</strong>
+                <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">
+                  ${escapeHtml(cl.groupName || "Grupo")} ${cl.room ? "• " + escapeHtml(cl.room) : ""}
                 </div>
-                <span class="badge ${isNow ? 'b-avail' : 'b-lock'}">${format12h(cl.start)} – ${format12h(cl.end)}</span>
               </div>
-            `;
-          }).join("") : `<p style="font-size:13px;color:var(--text-muted);margin:0;">No tienes clases programadas para hoy.</p>`}
+              <span class="badge b-avail" style="flex-shrink:0;">${format12h(cl.slot.start)} - ${format12h(cl.slot.end)}</span>
+            </div>
+          `).join("") : `<p style="font-size:13px;color:var(--text-muted);margin:0;">No tienes clases programadas para ${todayName}.</p>`}
         </div>
 
         <div class="card">
           <div class="section-title">
-            <span>Tareas y Pendientes (${overdueTasks.length + todayTasks.length + upcomingTasks.length})</span>
-            <button class="btn btn-primary btn-sm" onclick="switchTab('tasks')">Ir a Tareas</button>
+            <span>Tareas y Pendientes (${pendingTasks.length})</span>
+            <button class="btn btn-primary btn-sm" onclick="switchTab('tasks')">+ Tarea</button>
           </div>
-          ${[...overdueTasks, ...todayTasks, ...upcomingTasks].slice(0, 5).map(t => {
+          ${pendingTasks.length ? pendingTasks.slice(0, 6).map(t => {
             const c = getCourse(t.courseId);
-            const over = isTaskOverdue(t);
+            const overdue = isTaskOverdue(t);
             return `
-              <div class="task-item ${over ? 'overdue' : ''}">
-                <div style="min-width:0;">
-                  <div style="font-size:13px;font-weight:800;">${escapeHtml(t.title)}</div>
-                  <div style="font-size:11.5px;color:var(--text-muted);">${c ? escapeHtml(c.name) : "General"}${t.due ? " • " + formatDateTime(t.due) : ""}</div>
+              <div class="task-item ${overdue ? 'overdue' : ''}" onclick="toggleTask('${t.id}')" style="cursor:pointer;">
+                <div style="display:flex;align-items:flex-start;gap:8px;min-width:0;">
+                  <input type="checkbox" style="margin-top:3px;">
+                  <div style="min-width:0;">
+                    <div style="font-size:13.5px;font-weight:800;">${escapeHtml(t.title)}</div>
+                    <div style="font-size:11.5px;color:var(--primary);font-weight:700;">${c ? escapeHtml(c.name) : "General"}</div>
+                  </div>
                 </div>
-                <button class="btn btn-green btn-sm" onclick="toggleTask('${t.id}')">Listo</button>
+                <span class="badge ${overdue ? 'b-fail' : 'b-avail'}" style="flex-shrink:0;">${t.due ? formatDateTime(t.due) : "Sin fecha"}</span>
               </div>
             `;
-          }).join("") || `<p style="font-size:13px;color:var(--text-muted);margin:0;">Sin entregas pendientes. ¡Todo despejado!</p>`}
+          }).join("") : `<p style="font-size:13px;color:var(--text-muted);margin:0;">¡Todo al día! No tienes entregas pendientes.</p>`}
         </div>
       </div>
     </div>
   `;
 }
 
-function approveWholeLevel(levelName) {
-  captureUndoSnapshot();
-  const list = COURSES.filter(c => c.level === levelName);
-  let added = 0;
-  list.forEach(c => {
-    if (!state.approvedIds.includes(c.id)) {
-      state.approvedIds.push(c.id);
-      state.plannedIds = state.plannedIds.filter(x => x !== c.id);
-      state.currentIds = state.currentIds.filter(x => x !== c.id);
-      state.failedIds = state.failedIds.filter(x => x !== c.id);
-      added++;
-    }
-  });
-  saveState();
-  showToast(added ? `✓ Nivel ${levelName} aprobado (${added} materias)` : `Todas las de ${levelName} ya estaban aprobadas`, true);
-  render();
-}
-
+let state = loadInitialState();
+rebuildCoursesCatalog();
+let currentTab = "map";
+let mapFilter = "all";
+let mapTypeFilter = "all";
+let mapSearch = "";
+let mapSelectedLevel = "all";
+let currentCalMode = "week";
+// ... existing code ... -->
 function getMapResultsHtml() {
   const filtered = COURSES.filter(c => {
     const isApp = state.approvedIds.includes(c.id);
     const isPlan = state.plannedIds.includes(c.id);
     const isFail = state.failedIds.includes(c.id);
     const unlocked = isCourseUnlocked(c);
-    const semNum = getSuggestedSemesterNumber(c);
 
-    if (mapSelectedSem !== "all" && String(semNum) !== String(mapSelectedSem)) return false;
+    if (mapSelectedLevel !== "all" && c.level !== mapSelectedLevel) return false;
     if (mapTypeFilter === "obligatorias" && c.type !== "Obligatoria") return false;
     if (mapTypeFilter === "optativas" && c.type !== "Optativa") return false;
 
@@ -2623,22 +2377,18 @@ function getMapResultsHtml() {
     return true;
   });
 
-  const sems = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-  const semLevelName = {
-    1: "Principiante", 2: "Principiante", 3: "Principiante",
-    4: "Intermedio", 5: "Intermedio", 6: "Intermedio",
-    7: "Avanzado", 8: "Avanzado", 9: "Avanzado"
-  };
-
+  const levels = ["Principiante", "Intermedio", "Avanzado"];
   let html = "";
-  sems.forEach(sem => {
-    const list = filtered.filter(c => getSuggestedSemesterNumber(c) === sem);
+  levels.forEach(lvl => {
+    const list = filtered.filter(c => c.level === lvl);
     if (!list.length) return;
-    const semCreds = list.reduce((acc, x) => acc + x.credits, 0);
+    const allInLevel = COURSES.filter(c => c.level === lvl);
+    const appInLevel = allInLevel.filter(c => state.approvedIds.includes(c.id)).length;
+    const lvlCreds = list.reduce((acc, x) => acc + x.credits, 0);
     html += `
       <div class="sem-section-header">
-        <div class="sem-section-title">Semestre ${sem} <span>· ${semLevelName[sem]}</span></div>
-        <div class="sem-section-creds">${semCreds} créd.</div>
+        <div class="sem-section-title">Nivel ${lvl} <span>· ${appInLevel}/${allInLevel.length} aprobadas</span></div>
+        <div class="sem-section-creds">${lvlCreds} créd.</div>
       </div>
       <div class="courses-grid">
         ${list.map((c, idx) => renderCourseCard(c, idx)).join("")}
@@ -2683,7 +2433,7 @@ function renderMapTab() {
     levelSub = `Faltan ${Math.max(0, 273 - appCreds)} cr. p/ nivel Avanzado`;
   }
 
-  const sems = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const levels = ["Principiante", "Intermedio", "Avanzado"];
   const mapBodyHtml = getMapResultsHtml();
 
   return `
@@ -2763,13 +2513,13 @@ function renderMapTab() {
       </div>
 
       <div class="sem-pills-strip">
-        <button type="button" class="sem-pill ${mapSelectedSem === 'all' ? 'active' : ''}" onclick="mapSelectedSem='all'; render();">Todos</button>
-        ${sems.map(sem => {
-          const inSem = COURSES.filter(c => getSuggestedSemesterNumber(c) === sem);
-          const doneSem = inSem.filter(c => state.approvedIds.includes(c.id)).length;
+        <button type="button" class="sem-pill ${mapSelectedLevel === 'all' ? 'active' : ''}" onclick="mapSelectedLevel='all'; render();">Todos los niveles</button>
+        ${levels.map(lvl => {
+          const inLvl = COURSES.filter(c => c.level === lvl);
+          const doneLvl = inLvl.filter(c => state.approvedIds.includes(c.id)).length;
           return `
-            <button type="button" class="sem-pill ${String(mapSelectedSem) === String(sem) ? 'active' : ''}" onclick="mapSelectedSem='${sem}'; render();">
-              Sem ${sem} <small>${doneSem}/${inSem.length}</small>
+            <button type="button" class="sem-pill ${mapSelectedLevel === lvl ? 'active' : ''}" onclick="mapSelectedLevel='${lvl}'; render();">
+              ${lvl} <small>${doneLvl}/${inLvl.length}</small>
             </button>
           `;
         }).join("")}
