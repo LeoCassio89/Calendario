@@ -3050,9 +3050,184 @@ function confirmFinalScheduleOption() {
   state.scheduleOptions = [{ id: "opt-1", name: "Opción A", selections: {} }];
   state.activeOptionId = "opt-1";
   saveState();
-  closeModal("newTaskModal");
-  showToast("Tarea guardada");
-  render();
+  showToast("Horario confirmado y cargado al semestre actual", true);
+  switchTab("current");
+}
+
+function renderPlannerTab() {
+  const plannedCreds = getPlannedCredits();
+  const overCredits = plannedCreds > MAX_SEMESTER_CREDITS;
+  if (!state.scheduleOptions.length) {
+    state.scheduleOptions = [{ id: "opt-1", name: "Opción A", selections: {} }];
+  }
+  const activeOpt = state.scheduleOptions.find(o => o.id === state.activeOptionId) || state.scheduleOptions[0];
+  state.activeOptionId = activeOpt.id;
+  const { entries, conflicts } = getOptionConflicts(activeOpt);
+
+  return `
+    <div class="tab-view-enter">
+      <div class="card">
+        <div class="section-title">
+          <span>Planeador de Próximo Semestre</span>
+          <span class="badge ${overCredits ? 'b-fail' : 'b-plan'}">${plannedCreds} / ${MAX_SEMESTER_CREDITS} créditos</span>
+        </div>
+        ${overCredits ? `<div class="conflict-box">Excedes el límite reglamentario de ${MAX_SEMESTER_CREDITS} créditos por semestre (${plannedCreds} créd.).</div>` : ""}
+        <div class="row-flex">
+          <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('map')">+ Elegir materias en Mapa</button>
+          ${state.plannedIds.length ? `<button type="button" class="btn btn-primary btn-sm" onclick="autoGenerateNonConflictingOptions()">⚡ Armar opciones sin empalme</button>` : ""}
+        </div>
+      </div>
+
+      ${!state.plannedIds.length ? `
+        <div class="card">
+          <p style="margin:0;font-size:13.5px;color:var(--text-muted);">
+            Aún no has seleccionado materias para el próximo semestre. Ve al <strong>Mapa</strong> y toca <strong>☆ Planear</strong> en las materias que quieras cursar, o usa <strong>Sugerir semestre óptimo</strong>.
+          </p>
+        </div>
+      ` : `
+        <div class="split-layout">
+          <div>
+            ${state.plannedIds.map(cid => {
+              const c = getCourse(cid);
+              if (!c) return "";
+              const groups = state.candidateGroups[cid] || [];
+              const d = getDraft(cid);
+              const selectedGid = activeOpt.selections[cid] || "";
+
+              return `
+                <div class="card">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">
+                    <div style="min-width:0;">
+                      <strong style="font-size:14.5px;color:var(--primary);">${escapeHtml(c.name)}</strong>
+                      <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(c.code)} · ${c.credits} créd.</div>
+                    </div>
+                    <div class="row-flex" style="flex-shrink:0;">
+                      <button type="button" class="btn btn-primary btn-sm" onclick="openNewGroupForm('${cid}')">+ Grupo</button>
+                      <button type="button" class="btn btn-outline btn-sm" onclick="togglePlanned('${cid}')">✕</button>
+                    </div>
+                  </div>
+
+                  ${groups.length ? `
+                    <div style="margin-bottom:8px;">
+                      <label style="font-size:11.5px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">Grupo elegido en "${escapeHtml(activeOpt.name)}":</label>
+                      <select style="margin-bottom:6px;font-weight:700;" onchange="selectGroupForOption('${cid}', this.value)">
+                        <option value="">-- Sin grupo asignado --</option>
+                        ${groups.map(g => `
+                          <option value="${g.id}" ${selectedGid === g.id ? 'selected' : ''}>
+                            ${escapeHtml(g.groupName)}${g.teacher ? ' · ' + escapeHtml(g.teacher) : ''} (${g.slots.map(s => s.day.slice(0,3) + ' ' + s.start + '-' + s.end).join(', ')})
+                          </option>
+                        `).join("")}
+                      </select>
+                      <div style="display:flex;flex-direction:column;gap:5px;">
+                        ${groups.map(g => `
+                          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 10px;border-radius:11px;background:var(--surface-2);border:1px solid ${selectedGid === g.id ? 'var(--primary)' : 'var(--border)'};font-size:12px;">
+                            <div style="min-width:0;">
+                              <strong>${escapeHtml(g.groupName)}</strong>${g.teacher ? ` · ${escapeHtml(g.teacher)}` : ""}${g.room ? ` · ${escapeHtml(g.room)}` : ""}
+                              <div style="color:var(--text-muted);font-size:11px;">${g.slots.map(s => `${s.day.slice(0,3)} ${s.start}-${s.end}`).join(" · ")}</div>
+                            </div>
+                            <div class="row-flex" style="gap:4px;flex-shrink:0;">
+                              <button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px;font-size:11px;" onclick="openEditGroupForm('${cid}', '${g.id}')">✎</button>
+                              <button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px;font-size:11px;" onclick="removeCandidateGroup('${cid}', '${g.id}')">✕</button>
+                            </div>
+                          </div>
+                        `).join("")}
+                      </div>
+                    </div>
+                  ` : `<div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">Sin grupos cargados aún. Toca <strong>+ Grupo</strong> para agregar opciones de horario.</div>`}
+
+                  ${d.open ? `
+                    <div style="margin-top:10px;padding:12px;border-radius:15px;background:var(--surface-2);border:1.5px solid var(--primary-border);">
+                      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                        <strong style="font-size:13px;color:var(--primary);">${d.editGroupId ? 'Editar grupo' : 'Nuevo grupo / horario'}</strong>
+                        <button type="button" class="btn btn-outline btn-sm" style="padding:3px 8px;" onclick="closeGroupForm('${cid}')">✕</button>
+                      </div>
+
+                      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                        <input type="text" id="dfGroup_${cid}" class="input-field" style="margin-bottom:6px;" placeholder="Grupo (ej. A, B, M1)" value="${escapeHtml(d.groupName)}">
+                        <input type="text" id="dfRoom_${cid}" class="input-field" style="margin-bottom:6px;" placeholder="Aula / Edificio" value="${escapeHtml(d.room)}">
+                      </div>
+                      <input type="text" id="dfTeacher_${cid}" class="input-field" style="margin-bottom:8px;" placeholder="Docente (opcional)" value="${escapeHtml(d.teacher)}">
+
+                      <div style="font-size:11.5px;font-weight:700;margin-bottom:4px;">Días de clase:</div>
+                      <div class="days-pill-grid">
+                        ${DAYS.map((day, i) => `
+                          <button type="button" class="day-pill-btn ${d.days.includes(day) ? 'active' : ''}" onclick="toggleDraftDay('${cid}', '${day}')">${DAYS_SHORT[i]}</button>
+                        `).join("")}
+                      </div>
+
+                      <div class="mode-switch-wrap">
+                        <button type="button" class="mode-switch-btn ${d.sameMode ? 'active' : ''}" onclick="setDraftSameMode('${cid}', true)">Misma hora todos los días</button>
+                        <button type="button" class="mode-switch-btn ${!d.sameMode ? 'active' : ''}" onclick="setDraftSameMode('${cid}', false)">Hora distinta por día</button>
+                      </div>
+
+                      ${d.sameMode ? `
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                          <div>
+                            <label style="font-size:11px;font-weight:700;">Inicio</label>
+                            <input type="time" id="dfStart_${cid}" class="input-field" style="margin-bottom:6px;" value="${escapeHtml(d.start)}">
+                          </div>
+                          <div>
+                            <label style="font-size:11px;font-weight:700;">Fin</label>
+                            <input type="time" id="dfEnd_${cid}" class="input-field" style="margin-bottom:6px;" value="${escapeHtml(d.end)}">
+                          </div>
+                        </div>
+                      ` : `
+                        ${d.days.map(day => {
+                          const pair = d.perDay[day] || { start: d.start, end: d.end };
+                          return `
+                            <div style="display:grid;grid-template-columns:80px 1fr 1fr;gap:6px;align-items:center;margin-bottom:6px;">
+                              <span style="font-size:12px;font-weight:700;">${day}</span>
+                              <input type="time" id="dfDayStart_${cid}_${day}" class="input-field" style="margin-bottom:0;" value="${escapeHtml(pair.start)}">
+                              <input type="time" id="dfDayEnd_${cid}_${day}" class="input-field" style="margin-bottom:0;" value="${escapeHtml(pair.end)}">
+                            </div>
+                          `;
+                        }).join("")}
+                      `}
+
+                      <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:8px;">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="closeGroupForm('${cid}')">Cancelar</button>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="saveDraftGroup('${cid}')">Guardar grupo</button>
+                      </div>
+                    </div>
+                  ` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="card sticky-col">
+            <div class="section-title">
+              <span>Vista Previa de Horario</span>
+              <button type="button" class="btn btn-outline btn-sm" onclick="addScheduleOption()">+ Opción</button>
+            </div>
+
+            <div class="filters" style="margin-bottom:8px;">
+              ${state.scheduleOptions.map(opt => `
+                <button type="button" class="chip ${opt.id === activeOpt.id ? 'active' : ''}" onclick="state.activeOptionId='${opt.id}'; saveState(); render();">
+                  ${escapeHtml(opt.name)}
+                </button>
+              `).join("")}
+            </div>
+
+            ${conflicts.length ? `
+              <div class="conflict-box">
+                ⚠ Empalmes detectados:<br>
+                ${conflicts.map(msg => `• ${escapeHtml(msg)}`).join("<br>")}
+              </div>
+            ` : (entries.length ? `<div class="ok-box">✓ Sin empalmes de horario en esta opción.</div>` : "")}
+
+            ${renderVisualCalendarGrid(entries)}
+
+            <div style="margin-top:12px;">
+              <button type="button" class="btn btn-green" style="width:100%;" onclick="confirmFinalScheduleOption()" ${conflicts.length || overCredits ? 'disabled' : ''}>
+                ✓ Confirmar y pasar a Semestre Actual
+              </button>
+            </div>
+          </div>
+        </div>
+      `}
+    </div>
+  `;
 }
 
 function applyQuickTaskTemplate(prefix, priority = "media", defaultNote = "") {
@@ -4304,7 +4479,6 @@ function checkDueTaskReminders() {
 }
 
 function buildOfflineQrMatrix(text) {
-  // Generador compacto determinista de matriz QR Version 6-14 (Byte Mode, ECC L) 100% offline
   const bytes = Array.from(new TextEncoder().encode(text));
   const versions = [
     { v: 6, cap: 134, ec: 18 },
@@ -4376,7 +4550,6 @@ function buildOfflineQrMatrix(text) {
     }
   }
 
-  // Empaquetado de bits (Modo Byte 0100 + longitud 16 bits + datos)
   const bits = [];
   const pushBits = (val, len) => {
     for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
@@ -4398,7 +4571,6 @@ function buildOfflineQrMatrix(text) {
     codewords.push(padBytes[codewords.length % 2]);
   }
 
-  // ECC Reed-Solomon en GF(256)
   const gfExp = new Array(512);
   const gfLog = new Array(256);
   let x = 1;
@@ -4431,9 +4603,6 @@ function buildOfflineQrMatrix(text) {
     }
   }
   const fullStream = codewords.concat(rem.slice(codewords.length));
-  const streamBits = [];
-  fullStream.forEach(cw => pushBits.call({ push: v => streamBits.push(v) }, cw, 8));
-  // Fallback directo de bits
   const allBits = [];
   fullStream.forEach(cw => { for (let i = 7; i >= 0; i--) allBits.push((cw >> i) & 1); });
 
@@ -4455,7 +4624,6 @@ function buildOfflineQrMatrix(text) {
     up = !up;
   }
 
-  // Formato estándar Mask 0, ECC L (01 000 -> 111011111000100)
   const fmtBits = [1,1,1,0,1,1,1,1,1,0,0,0,1,0,0];
   for (let i = 0; i < 6; i++) mod[8][i] = fmtBits[i] === 1;
   mod[8][7] = fmtBits[6] === 1;
