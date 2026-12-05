@@ -9,6 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Psicología UACJ">
 <title>Mapa Curricular — Psicología UACJ</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <style>
   :root {
     --bg: #f4effa;
@@ -1353,17 +1355,9 @@
     <span>Ir a Progreso y Horas</span>
     <span id="drawerMenuProgressPct" class="badge b-app">0%</span>
   </button>
-  <button class="drawer-menu-item" onclick="closeDrawer(); switchTab('tasks');">
-    <span>Ir a Página de Tareas</span>
-    <span id="drawerMenuTaskCount" class="badge b-avail">0</span>
-  </button>
   <button class="drawer-menu-item" onclick="closeDrawer(); switchTab('settings');">
     <span>Ir a Ajustes y Respaldos</span>
     <span class="badge b-avail">Abrir</span>
-  </button>
-  <button class="drawer-menu-item" onclick="closeDrawer(); openNewCourseModal();">
-    <span>+ Agregar Materia / Optativa</span>
-    <span class="badge b-plan">Plan</span>
   </button>
   <a class="drawer-menu-item" href="https://escolar.uacj.mx/alumnos/info_linea/frmDefault.aspx" target="_blank" rel="noopener noreferrer" onclick="closeDrawer();" style="text-decoration:none;">
     <span>Información en Línea UACJ</span>
@@ -1397,6 +1391,10 @@
 
 <div class="modal-backdrop" id="editCourseModal" onclick="if(event.target===this) closeModal('editCourseModal')">
   <div class="modal-card" id="editCourseModalBody"></div>
+</div>
+
+<div class="modal-backdrop" id="qrSyncModal" onclick="if(event.target===this) closeQrSyncModal()">
+  <div class="modal-card" id="qrSyncModalBody"></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -1552,6 +1550,9 @@ let taskCourseFilter = "all";
 let drawerSection = "settings";
 let groupFormDrafts = {};
 let monthCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let qrCameraStream = null;
+let qrScanRaf = null;
+let pendingScannedState = null;
 
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
@@ -4331,20 +4332,352 @@ function renderSettingsTab() {
           </div>
 
           <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px;">
-            <strong style="font-size:13px;color:var(--primary);">Código Rápido entre dispositivos</strong>
-            <textarea id="exportCodeBox" rows="2" readonly onclick="this.select()" style="font-size:11.5px;margin:6px 0 8px;font-family:monospace;">${currentCode}</textarea>
-            <button class="btn btn-primary btn-sm" style="width:100%;" onclick="copyTransferCode()">Copiar Código Rápido</button>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <strong style="font-size:13px;color:var(--primary);">Sincronización QR entre Dispositivos</strong>
+              <span class="badge b-lock">Privado</span>
+            </div>
+            <p style="font-size:12px;color:var(--text-muted);margin:6px 0 10px;">
+              El QR solo se muestra cuando tú lo pides. Puedes enviar tus datos o escanear el QR de otro equipo para <strong>combinar ambos</strong> sin perder información.
+            </p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button class="btn btn-primary btn-sm" onclick="openShowQrModal()">Mostrar mi QR</button>
+              <button class="btn btn-green btn-sm" onclick="openScanQrModal()">Leer QR con cámara</button>
+            </div>
           </div>
 
           <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px;">
-            <strong style="font-size:13px;color:var(--primary);">Restaurar desde Código Rápido</strong>
-            <textarea id="importCodeBox" rows="2" style="font-size:11.5px;margin:6px 0 8px;font-family:monospace;" placeholder="Pega aquí tu código rápido..."></textarea>
-            <button class="btn btn-green btn-sm" style="width:100%;" onclick="importTransferCode()">Cargar datos desde código</button>
+            <strong style="font-size:13px;color:var(--primary);">Respaldo Manual por Código</strong>
+            <textarea id="importCodeBox" rows="2" style="font-size:11.5px;margin:6px 0 8px;font-family:monospace;" placeholder="Pega aquí un código de respaldo..."></textarea>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button class="btn btn-outline btn-sm" onclick="copyTransferCode()">Copiar mi código</button>
+              <button class="btn btn-outline btn-sm" onclick="previewCodeFromInput()">Revisar y cargar</button>
+            </div>
           </div>
         </div>
       </div>
     </div>
   `;
+}
+
+function stopQrCamera() {
+  if (qrScanRaf) {
+    cancelAnimationFrame(qrScanRaf);
+    qrScanRaf = null;
+  }
+  if (qrCameraStream) {
+    qrCameraStream.getTracks().forEach(t => t.stop());
+    qrCameraStream = null;
+  }
+}
+
+function closeQrSyncModal() {
+  stopQrCamera();
+  closeModal("qrSyncModal");
+}
+
+function openShowQrModal() {
+  stopQrCamera();
+  const code = getTransferCode();
+  const appCount = (state.approvedIds || []).length;
+  const tasksCount = (state.tasks || []).length;
+
+  document.getElementById("qrSyncModalBody").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div>
+        <span class="badge b-avail">Paso 1 · Enviar datos</span>
+        <h2 style="margin:4px 0 0;font-size:17px;color:var(--primary);">Mi Código QR Privado</h2>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="closeQrSyncModal()">✕</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--text-muted);margin:4px 0 10px;">
+      Abre la app en tu otro dispositivo, entra a <strong>Ajustes → Leer QR con cámara</strong> y apunta hacia este código.
+    </p>
+    <div onclick="copyTransferCode()" title="Toca el QR para copiar el código" style="margin:8px auto;padding:16px;background:#ffffff;border-radius:20px;border:1.5px solid var(--primary-border);width:fit-content;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,0.08);">
+      <div id="modalQrCanvas" style="width:200px;height:200px;display:flex;align-items:center;justify-content:center;"></div>
+      <span style="font-size:11.5px;font-weight:800;color:#6b21a8;">📋 Tocar QR para copiar código</span>
+    </div>
+    <div style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:6px;">
+      Contiene: <strong>${appCount} materias aprobadas</strong> · <strong>${tasksCount} tareas</strong>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
+      <button class="btn btn-outline" onclick="openScanQrModal()">Leer QR del otro equipo</button>
+      <button class="btn btn-primary" onclick="closeQrSyncModal()">Listo</button>
+    </div>
+  `;
+  openModal("qrSyncModal");
+
+  setTimeout(() => {
+    const container = document.getElementById("modalQrCanvas");
+    if (!container) return;
+    container.innerHTML = "";
+    const qrPayload = "UJCPSI:" + code;
+    if (typeof QRCode !== "undefined") {
+      try {
+        new QRCode(container, {
+          text: qrPayload,
+          width: 200,
+          height: 200,
+          colorDark: "#1b1028",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.L
+        });
+        return;
+      } catch (e) {}
+    }
+    container.innerHTML = `<div style="font-size:12px;color:#5a4a6e;text-align:center;padding:12px;">Toca aquí para copiar tu código</div>`;
+  }, 40);
+}
+
+function parseIncomingPayload(rawText) {
+  if (!rawText) return null;
+  let clean = String(rawText).trim();
+  if (clean.startsWith("UJCPSI:")) clean = clean.slice(7);
+  else if (clean.includes("#data=")) clean = clean.split("#data=")[1];
+  const parsed = JSON.parse(decodeURIComponent(escape(atob(clean))));
+  if (!parsed || !Array.isArray(parsed.approvedIds)) return null;
+  if (parsed.studentInfo && parsed.studentInfo.password) delete parsed.studentInfo.password;
+  return parsed;
+}
+
+function openScanQrModal() {
+  stopQrCamera();
+  document.getElementById("qrSyncModalBody").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div>
+        <span class="badge b-app">Lector Integrado</span>
+        <h2 style="margin:4px 0 0;font-size:17px;color:var(--primary);">Escanear QR del Otro Equipo</h2>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="closeQrSyncModal()">✕</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--text-muted);margin:4px 0 10px;">
+      Apunta la cámara al QR generado en tu otro dispositivo. Podrás elegir si deseas <strong>combinar ambos</strong> o reemplazar.
+    </p>
+    <div style="position:relative;border-radius:16px;overflow:hidden;background:#0f0a17;aspect-ratio:1/1;max-height:260px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;">
+      <video id="qrVideoFeed" playsinline muted style="width:100%;height:100%;object-fit:cover;"></video>
+      <div style="position:absolute;inset:22px;border:2px solid rgba(255,255,255,0.75);border-radius:16px;pointer-events:none;"></div>
+      <div id="qrCameraStatus" style="position:absolute;bottom:8px;left:8px;right:8px;text-align:center;font-size:11.5px;font-weight:700;color:#fff;background:rgba(0,0,0,0.55);padding:4px 8px;border-radius:999px;">
+        Iniciando cámara...
+      </div>
+    </div>
+    <canvas id="qrScanCanvas" style="display:none;"></canvas>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <label class="btn btn-outline btn-sm" style="margin:0;cursor:pointer;">
+        Subir foto del QR
+        <input type="file" accept="image/*" style="display:none;" onchange="decodeQrFromImageFile(event)">
+      </label>
+      <button class="btn btn-outline btn-sm" onclick="openShowQrModal()">Mostrar mi QR</button>
+    </div>
+  `;
+  openModal("qrSyncModal");
+  startQrCameraScanner();
+}
+
+async function startQrCameraScanner() {
+  const video = document.getElementById("qrVideoFeed");
+  const statusEl = document.getElementById("qrCameraStatus");
+  const canvas = document.getElementById("qrScanCanvas");
+  if (!video || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    if (statusEl) statusEl.textContent = "Cámara no disponible; usa 'Subir foto del QR'";
+    return;
+  }
+  try {
+    qrCameraStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment" },
+      audio: false
+    });
+    video.srcObject = qrCameraStream;
+    await video.play();
+    if (statusEl) statusEl.textContent = "Buscando código QR de Psicología UACJ...";
+
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const scanLoop = () => {
+      if (!qrCameraStream || !video || video.readyState < 2) {
+        qrScanRaf = requestAnimationFrame(scanLoop);
+        return;
+      }
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      if (typeof jsQR !== "undefined") {
+        const result = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: "dontInvert" });
+        if (result && result.data) {
+          const parsed = parseIncomingPayload(result.data);
+          if (parsed) {
+            stopQrCamera();
+            showSyncComparisonModal(parsed);
+            return;
+          } else if (statusEl) {
+            statusEl.textContent = "Este QR no pertenece a Psicología UACJ";
+          }
+        }
+      }
+      qrScanRaf = requestAnimationFrame(scanLoop);
+    };
+    qrScanRaf = requestAnimationFrame(scanLoop);
+  } catch (err) {
+    if (statusEl) statusEl.textContent = "Permiso de cámara denegado; usa 'Subir foto del QR'";
+  }
+}
+
+function decodeQrFromImageFile(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const img = new Image();
+  const url = URL.createObjectURL(file);
+  img.onload = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = img.width;
+    canvas.height = img.height;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0);
+    URL.revokeObjectURL(url);
+    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    if (typeof jsQR !== "undefined") {
+      const result = jsQR(imgData.data, imgData.width, imgData.height);
+      if (result && result.data) {
+        const parsed = parseIncomingPayload(result.data);
+        if (parsed) {
+          stopQrCamera();
+          showSyncComparisonModal(parsed);
+          return;
+        }
+      }
+    }
+    showToast("No se detectó un QR válido en la imagen");
+  };
+  img.src = url;
+}
+
+function previewCodeFromInput() {
+  const raw = document.getElementById("importCodeBox")?.value.trim();
+  if (!raw) {
+    showToast("Pega primero el código de respaldo");
+    return;
+  }
+  try {
+    const parsed = parseIncomingPayload(raw);
+    if (!parsed) throw new Error("Inválido");
+    showSyncComparisonModal(parsed);
+  } catch (e) {
+    showToast("El código pegado no es válido");
+  }
+}
+
+function showSyncComparisonModal(remoteData) {
+  pendingScannedState = remoteData;
+  const localApp = (state.approvedIds || []).length;
+  const remoteApp = (remoteData.approvedIds || []).length;
+  const localTasks = (state.tasks || []).length;
+  const remoteTasks = (remoteData.tasks || []).length;
+
+  document.getElementById("qrSyncModalBody").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div>
+        <span class="badge b-app">QR Detectado</span>
+        <h2 style="margin:4px 0 0;font-size:17px;color:var(--primary);">¿Cómo deseas sincronizar?</h2>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="closeQrSyncModal()">✕</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;">
+      <div style="padding:10px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);">
+        <div style="font-size:11.5px;font-weight:800;color:var(--text-muted);">ESTE DISPOSITIVO</div>
+        <div style="font-size:14px;font-weight:800;margin-top:4px;">${localApp} aprobadas</div>
+        <div style="font-size:12px;color:var(--text-muted);">${localTasks} tareas · ${(state.currentIds || []).length} cursando</div>
+      </div>
+      <div style="padding:10px;border-radius:14px;background:var(--primary-soft);border:1px solid var(--primary-border);">
+        <div style="font-size:11.5px;font-weight:800;color:var(--primary);">OTRO DISPOSITIVO (QR)</div>
+        <div style="font-size:14px;font-weight:800;margin-top:4px;">${remoteApp} aprobadas</div>
+        <div style="font-size:12px;color:var(--text-muted);">${remoteTasks} tareas · ${(remoteData.currentIds || []).length} cursando</div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
+      <button class="btn btn-green" onclick="applySyncMerge()">
+        ⇄ Combinar ambos dispositivos (Sin perder datos)
+      </button>
+      <button class="btn btn-outline" onclick="applySyncReplace()">
+        Reemplazar este dispositivo con los datos del QR
+      </button>
+    </div>
+  `;
+  openModal("qrSyncModal");
+}
+
+function applySyncMerge() {
+  if (!pendingScannedState) return;
+  captureUndoSnapshot();
+  const r = pendingScannedState;
+
+  const mergedApproved = Array.from(new Set([...(state.approvedIds || []), ...(r.approvedIds || [])]));
+  const mergedCurrent = Array.from(new Set([...(state.currentIds || []), ...(r.currentIds || [])])).filter(id => !mergedApproved.includes(id));
+  const mergedPlanned = Array.from(new Set([...(state.plannedIds || []), ...(r.plannedIds || [])])).filter(id => !mergedApproved.includes(id) && !mergedCurrent.includes(id));
+  const mergedFailed = Array.from(new Set([...(state.failedIds || []), ...(r.failedIds || [])])).filter(id => !mergedApproved.includes(id));
+
+  const mergedGrades = { ...(r.grades || {}), ...(state.grades || {}) };
+  const mergedOverrides = { ...(r.courseOverrides || {}), ...(state.courseOverrides || {}) };
+
+  const customMap = new Map();
+  [...(r.customCourses || []), ...(state.customCourses || [])].forEach(c => {
+    if (c && c.id) customMap.set(c.id, c);
+  });
+
+  const taskMap = new Map();
+  [...(r.tasks || []), ...(state.tasks || [])].forEach(t => {
+    if (!t) return;
+    const key = t.id || `${t.title}-${t.due}`;
+    const prev = taskMap.get(key);
+    if (!prev) taskMap.set(key, { ...t });
+    else taskMap.set(key, { ...prev, ...t, done: !!(prev.done || t.done) });
+  });
+
+  const schedMap = new Map();
+  [...(r.currentSchedule || []), ...(state.currentSchedule || [])].forEach(s => {
+    if (s && s.courseId) schedMap.set(s.courseId, s);
+  });
+
+  state.approvedIds = mergedApproved;
+  state.currentIds = mergedCurrent;
+  state.plannedIds = mergedPlanned;
+  state.failedIds = mergedFailed;
+  state.grades = mergedGrades;
+  state.courseOverrides = mergedOverrides;
+  state.customCourses = Array.from(customMap.values());
+  state.tasks = Array.from(taskMap.values());
+  state.currentSchedule = Array.from(schedMap.values());
+  state.hours = {
+    practicasDone: Math.max(state.hours?.practicasDone || 0, r.hours?.practicasDone || 0),
+    practicasGoal: state.hours?.practicasGoal || r.hours?.practicasGoal || 240,
+    servicioDone: Math.max(state.hours?.servicioDone || 0, r.hours?.servicioDone || 0),
+    servicioGoal: state.hours?.servicioGoal || r.hours?.servicioGoal || 480
+  };
+  state.studentInfo = {
+    matricula: state.studentInfo?.matricula || r.studentInfo?.matricula || "",
+    email: state.studentInfo?.email || r.studentInfo?.email || "",
+    prompted: true
+  };
+
+  pendingScannedState = null;
+  rebuildCoursesCatalog();
+  saveState();
+  render();
+  showToast("¡Datos combinados! Ahora puedes mostrar tu QR para actualizar el otro equipo", true);
+  openShowQrModal();
+}
+
+function applySyncReplace() {
+  if (!pendingScannedState) return;
+  captureUndoSnapshot();
+  state = { ...defaultState(), ...pendingScannedState };
+  pendingScannedState = null;
+  rebuildCoursesCatalog();
+  applyAppearance();
+  saveState();
+  closeQrSyncModal();
+  showToast("Datos reemplazados desde el QR", true);
+  render();
 }
 
 function getSanitizedExportObject() {
@@ -4361,14 +4694,9 @@ function getTransferCode() {
 
 function copyTransferCode() {
   const code = getTransferCode();
-  const outBox = document.getElementById("exportCodeBox");
-  if (outBox) {
-    outBox.value = code;
-    outBox.select();
-  }
   state.lastBackupAt = new Date().toISOString();
   saveState();
-  copyTextValue(code, "Código rápido copiado");
+  copyTextValue(code, "Código de respaldo copiado");
 }
 
 function exportJsonBackup() {
