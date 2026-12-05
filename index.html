@@ -4,33 +4,33 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#6b21a8" id="metaThemeColor">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Psicología UACJ">
 <title>Mapa Curricular — Psicología UACJ</title>
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <style>
   :root {
     --bg: #f4effa;
     --bg-gradient:
-      radial-gradient(circle at 10% 6%, rgba(147, 51, 234, 0.24), transparent 40%),
-      radial-gradient(circle at 90% 14%, rgba(236, 72, 153, 0.18), transparent 42%),
-      radial-gradient(circle at 50% 92%, rgba(59, 130, 246, 0.16), transparent 45%),
-      #efe8fa;
-    --surface: rgba(255, 255, 255, 0.56);
+      radial-gradient(circle at 10% 6%, rgba(147, 51, 234, 0.22), transparent 40%),
+      radial-gradient(circle at 90% 14%, rgba(236, 72, 153, 0.16), transparent 42%),
+      radial-gradient(circle at 50% 92%, rgba(59, 130, 246, 0.14), transparent 46%),
+      #f4effa;
+    --surface: rgba(255, 255, 255, 0.68);
     --surface-solid: #ffffff;
-    --surface-2: rgba(243, 235, 252, 0.65);
-    --glass-border: rgba(255, 255, 255, 0.88);
-    --glass-highlight: inset 0 1.5px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(107, 33, 168, 0.08);
+    --surface-2: rgba(243, 235, 252, 0.72);
+    --glass-border: rgba(255, 255, 255, 0.85);
+    --glass-highlight: inset 0 1.5px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(255, 255, 255, 0.35);
     --primary: #6b21a8;
     --primary-2: #9333ea;
     --accent-glow: rgba(147, 51, 234, 0.28);
     --primary-soft: rgba(147, 51, 234, 0.13);
-    --primary-border: rgba(168, 85, 247, 0.35);
+    --primary-border: rgba(168, 85, 247, 0.38);
     --text: #1b1028;
     --text-muted: #5a4a6e;
     --border: rgba(180, 155, 215, 0.36);
@@ -43,30 +43,30 @@
     --red: #dc2626;
     --red-bg: rgba(220, 38, 38, 0.15);
     --radius: 20px;
-    --shadow: 0 12px 32px rgba(88, 28, 135, 0.11), 0 2px 8px rgba(88, 28, 135, 0.05);
-    --shadow-hover: 0 18px 42px rgba(107, 33, 168, 0.20);
+    --shadow: 0 12px 32px rgba(88, 28, 135, 0.1);
+    --shadow-hover: 0 18px 40px rgba(107, 33, 168, 0.2);
   }
 
   body.dark-mode {
     --bg: #0c0714;
     --bg-gradient:
       radial-gradient(circle at 12% 8%, rgba(168, 85, 247, 0.28), transparent 44%),
-      radial-gradient(circle at 88% 18%, rgba(236, 72, 153, 0.22), transparent 44%),
-      radial-gradient(circle at 50% 95%, rgba(56, 189, 248, 0.18), transparent 46%),
+      radial-gradient(circle at 88% 18%, rgba(236, 72, 153, 0.2), transparent 44%),
+      radial-gradient(circle at 50% 95%, rgba(56, 189, 248, 0.16), transparent 46%),
       #0c0714;
-    --surface: rgba(28, 18, 44, 0.56);
+    --surface: rgba(26, 17, 40, 0.68);
     --surface-solid: #181026;
-    --surface-2: rgba(40, 26, 62, 0.62);
-    --glass-border: rgba(255, 255, 255, 0.18);
-    --glass-highlight: inset 0 1.5px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+    --surface-2: rgba(38, 25, 58, 0.72);
+    --glass-border: rgba(255, 255, 255, 0.16);
+    --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
     --primary: #b57bff;
-    --primary-2: #d8b4fe;
-    --accent-glow: rgba(181, 123, 255, 0.38);
-    --primary-soft: rgba(181, 123, 255, 0.22);
-    --primary-border: rgba(216, 180, 254, 0.38);
+    --primary-2: #f472b6;
+    --accent-glow: rgba(168, 85, 247, 0.35);
+    --primary-soft: rgba(168, 85, 247, 0.22);
+    --primary-border: rgba(192, 132, 252, 0.38);
     --text: #f5effd;
     --text-muted: #b09ec7;
-    --border: rgba(139, 92, 246, 0.24);
+    --border: rgba(139, 92, 246, 0.26);
     --green: #34d399;
     --green-bg: rgba(16, 185, 129, 0.2);
     --blue: #60a5fa;
@@ -75,8 +75,8 @@
     --amber-bg: rgba(245, 158, 11, 0.2);
     --red: #f87171;
     --red-bg: rgba(239, 68, 68, 0.2);
-    --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-    --shadow-hover: 0 18px 42px rgba(0, 0, 0, 0.62);
+    --shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
+    --shadow-hover: 0 20px 44px rgba(0, 0, 0, 0.65);
   }
 
   body.theme-teal { --primary: #0f766e; --primary-2: #0284c7; --accent-glow: rgba(20, 184, 166, 0.3); --primary-soft: rgba(20, 184, 166, 0.14); --primary-border: rgba(45, 212, 191, 0.4); }
@@ -104,60 +104,6 @@
     color: var(--text);
     padding-bottom: 104px;
     transition: background 0.35s ease, color 0.25s ease;
-    position: relative;
-  }
-
-  /* LIQUID GLASS V2: ANIMATED AURORA ORBS */
-  body::before,
-  body::after {
-    content: "";
-    position: fixed;
-    border-radius: 50%;
-    filter: blur(88px);
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0.55;
-  }
-  body::before {
-    width: 340px;
-    height: 340px;
-    top: -60px;
-    left: -70px;
-    background: radial-gradient(circle, var(--primary-2), transparent 70%);
-    animation: aurA 16s ease-in-out infinite alternate;
-  }
-  body::after {
-    width: 380px;
-    height: 380px;
-    bottom: 40px;
-    right: -80px;
-    background: radial-gradient(circle, rgba(236, 72, 153, 0.42), transparent 70%);
-    animation: aurB 20s ease-in-out infinite alternate;
-  }
-  @keyframes aurA {
-    0% { transform: translate3d(0, 0, 0) scale(1); }
-    100% { transform: translate3d(65px, 45px, 0) scale(1.16); }
-  }
-  @keyframes aurB {
-    0% { transform: translate3d(0, 0, 0) scale(1.05); }
-    100% { transform: translate3d(-55px, -50px, 0) scale(0.92); }
-  }
-  @keyframes shimmerSweep {
-    0% { transform: translateX(-120%); }
-    100% { transform: translateX(220%); }
-  }
-  @keyframes burstParticle {
-    0% { opacity: 1; transform: translate(0, 0) scale(1); }
-    100% { opacity: 0; transform: translate(var(--bx), var(--by)) scale(0.2); }
-  }
-  .burst {
-    position: fixed;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 120;
-    animation: burstParticle 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 
   @media (min-width: 880px) {
@@ -183,7 +129,7 @@
 
   /* CLEAN LIQUID GLASS TOP HEADER */
   header {
-    background: rgba(255, 255, 255, 0.74);
+    background: rgba(255, 255, 255, 0.72);
     color: var(--text);
     padding: 11px 16px;
     position: sticky;
@@ -191,12 +137,12 @@
     z-index: 40;
     border-bottom: 1px solid var(--glass-border);
     box-shadow: 0 6px 24px rgba(24, 16, 40, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    backdrop-filter: blur(22px) saturate(185%);
-    -webkit-backdrop-filter: blur(22px) saturate(185%);
+    backdrop-filter: blur(24px) saturate(190%);
+    -webkit-backdrop-filter: blur(24px) saturate(190%);
   }
   body.dark-mode header {
-    background: rgba(20, 13, 32, 0.76);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(20, 13, 32, 0.74);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow: 0 8px 28px rgba(0, 0, 0, 0.38);
   }
 
@@ -228,7 +174,7 @@
     justify-content: center;
     font-weight: 900;
     font-size: 18px;
-    box-shadow: 0 4px 12px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.4);
+    box-shadow: 0 4px 12px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.45);
     flex-shrink: 0;
   }
 
@@ -340,30 +286,9 @@
     border-radius: 22px;
     padding: 16px;
     box-shadow: var(--shadow), var(--glass-highlight);
-    border: 1.5px solid var(--glass-border);
+    border: 1px solid var(--glass-border);
     margin-bottom: 14px;
     min-width: 0;
-    position: relative;
-    overflow: hidden;
-  }
-  .card::after,
-  .ov-card::after,
-  .course-card::after,
-  .stat-box::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.36), transparent 70%);
-    opacity: 0;
-    transition: opacity 0.22s ease;
-  }
-  .card:hover::after,
-  .ov-card:hover::after,
-  .course-card:hover::after,
-  .stat-box:hover::after {
-    opacity: 1;
   }
 
   .section-title {
@@ -389,7 +314,7 @@
     background: var(--surface);
     backdrop-filter: blur(24px) saturate(190%);
     -webkit-backdrop-filter: blur(24px) saturate(190%);
-    border: 1.5px solid var(--glass-border);
+    border: 1px solid var(--glass-border);
     box-shadow: var(--shadow), var(--glass-highlight);
     border-radius: 20px;
     padding: 14px 15px;
@@ -397,8 +322,6 @@
     flex-direction: column;
     justify-content: space-between;
     min-width: 0;
-    position: relative;
-    overflow: hidden;
   }
   .ov-top {
     display: flex;
@@ -428,7 +351,7 @@
     margin-top: 5px;
   }
   .ov-bar-track {
-    height: 6px;
+    height: 7px;
     border-radius: 999px;
     background: var(--border);
     overflow: hidden;
@@ -439,40 +362,7 @@
     border-radius: 999px;
     background: linear-gradient(90deg, var(--primary), var(--primary-2));
     transition: width 0.35s ease;
-    position: relative;
-    overflow: hidden;
   }
-  .ov-bar-fill::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
-    animation: shimmerSweep 2.4s infinite;
-  }
-
-  details.fold {
-    background: var(--surface);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid var(--glass-border);
-    border-radius: 16px;
-    padding: 10px 14px;
-    margin-bottom: 12px;
-    box-shadow: var(--shadow), var(--glass-highlight);
-  }
-  details.fold summary {
-    list-style: none;
-    cursor: pointer;
-    font-size: 13px;
-    font-weight: 800;
-    color: var(--primary);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    user-select: none;
-  }
-  details.fold summary::-webkit-details-marker { display: none; }
-  details.fold[open] summary { margin-bottom: 10px; }
 
   .stats-grid {
     display: grid;
@@ -485,37 +375,19 @@
   }
   .stat-box {
     background: var(--surface);
-    backdrop-filter: blur(24px) saturate(190%);
-    -webkit-backdrop-filter: blur(24px) saturate(190%);
-    border: 1.5px solid var(--glass-border);
+    backdrop-filter: blur(22px) saturate(185%);
+    -webkit-backdrop-filter: blur(22px) saturate(185%);
+    border: 1px solid var(--glass-border);
     box-shadow: var(--shadow), var(--glass-highlight);
     border-radius: 20px;
-    padding: 15px;
+    padding: 14px;
     min-width: 0;
-    position: relative;
-    overflow: hidden;
-  }
-  .stat-box-btn {
-    text-align: left;
-    cursor: pointer;
-    width: 100%;
-    font-family: inherit;
-    color: inherit;
-    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
-  }
-  .stat-box-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-hover), var(--glass-highlight);
-    border-color: var(--primary-border);
-  }
-  .stat-box-btn:active {
-    transform: scale(0.97);
   }
   .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 700; }
   .stat-val { font-size: 22px; font-weight: 800; color: var(--primary); margin-top: 3px; letter-spacing: -0.4px; }
   .stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 
-  /* SEMESTER PILLS BAR */
+  /* LEVEL PILLS BAR */
   .sem-pills-strip {
     display: flex;
     gap: 7px;
@@ -528,8 +400,8 @@
   .sem-pill {
     border: 1px solid var(--glass-border);
     background: var(--surface);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     box-shadow: 0 4px 12px rgba(0,0,0,0.04), var(--glass-highlight);
     color: var(--text);
     padding: 8px 13px;
@@ -566,7 +438,7 @@
   .chip {
     border: 1px solid var(--glass-border);
     background: var(--surface);
-    backdrop-filter: blur(12px);
+    backdrop-filter: blur(14px);
     color: var(--text);
     padding: 7px 14px;
     border-radius: 999px;
@@ -636,6 +508,161 @@
     .courses-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
+  /* HORIZONTAL CURRICULUM MATRIX & CURVED ARROWS */
+  .hmap-outer {
+    position: relative;
+    overflow-x: auto;
+    padding: 12px 6px 18px;
+    border-radius: 20px;
+    background: var(--surface-2);
+    border: 1.5px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.45);
+  }
+  .hmap-canvas-wrap {
+    position: relative;
+    min-width: 1180px;
+  }
+  .hmap-svg-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 4;
+    overflow: visible;
+  }
+  @keyframes dashFlow {
+    to { stroke-dashoffset: -28; }
+  }
+  .hmap-arrow-path {
+    fill: none;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-dasharray: 7 5;
+    animation: dashFlow 1.1s linear infinite;
+    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.18));
+  }
+  .hmap-arrow-prereq {
+    stroke: #f59e0b;
+  }
+  .hmap-arrow-unlock {
+    stroke: #06b6d4;
+  }
+  .hmap-levels-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(370px, 1fr));
+    gap: 16px;
+    position: relative;
+    z-index: 2;
+  }
+  .hmap-level-box {
+    background: var(--surface);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1.5px solid var(--glass-border);
+    border-radius: 18px;
+    padding: 10px;
+    box-shadow: var(--shadow);
+  }
+  .hmap-level-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 6px 9px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--primary);
+  }
+  .hmap-cols-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .hmap-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .hmap-col-label {
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    border-radius: 8px;
+    padding: 3px 4px;
+  }
+  .hmap-node {
+    background: var(--surface-solid);
+    border: 1.5px solid var(--border);
+    border-radius: 13px;
+    padding: 8px 9px;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, opacity 0.2s ease;
+    position: relative;
+  }
+  .hmap-node:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+  }
+  .hmap-node.approved {
+    border-color: rgba(16, 185, 129, 0.55);
+    background: linear-gradient(135deg, var(--surface-solid), rgba(16, 185, 129, 0.12));
+  }
+  .hmap-node.current {
+    border-color: rgba(245, 158, 11, 0.65);
+    background: linear-gradient(135deg, var(--surface-solid), rgba(245, 158, 11, 0.12));
+  }
+  .hmap-node.planned {
+    border-color: rgba(59, 130, 246, 0.6);
+    background: linear-gradient(135deg, var(--surface-solid), rgba(59, 130, 246, 0.12));
+  }
+  .hmap-node.locked {
+    border-style: dashed;
+    opacity: 0.65;
+  }
+  .hmap-node.dimmed {
+    opacity: 0.34;
+    filter: grayscale(0.4);
+  }
+  .hmap-node.is-selected {
+    border: 2px solid var(--primary);
+    box-shadow: 0 0 0 4px var(--primary-soft), 0 10px 24px var(--accent-glow);
+    transform: scale(1.03);
+    opacity: 1;
+    filter: none;
+    z-index: 5;
+  }
+  .hmap-node.is-prereq-rel {
+    border: 2px dashed #f59e0b;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+    opacity: 1;
+    filter: none;
+    z-index: 3;
+  }
+  .hmap-node.is-unlock-rel {
+    border: 2px dashed #06b6d4;
+    box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.22);
+    opacity: 1;
+    filter: none;
+    z-index: 3;
+  }
+  .hmap-legend-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--glass-border);
+    font-size: 12px;
+  }
+
   /* CLEAN MINIMAL GLASS COURSE ROW CARD */
   .course-card {
     display: flex;
@@ -645,14 +672,13 @@
     padding: 0;
     overflow: hidden;
     background: var(--surface);
-    backdrop-filter: blur(24px) saturate(190%);
-    -webkit-backdrop-filter: blur(24px) saturate(190%);
-    border: 1.5px solid var(--glass-border);
-    border-radius: 20px;
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1.5px solid var(--primary-border);
+    border-radius: 18px;
     cursor: pointer;
     min-width: 0;
-    position: relative;
-    box-shadow: var(--shadow), var(--glass-highlight);
+    box-shadow: 0 6px 20px rgba(24, 16, 40, 0.06), var(--glass-highlight);
     transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
     animation: cardPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
@@ -924,8 +950,8 @@
     width: 100%;
     max-width: 540px;
     background: rgba(255, 255, 255, 0.72);
-    backdrop-filter: blur(26px) saturate(200%);
-    -webkit-backdrop-filter: blur(26px) saturate(200%);
+    backdrop-filter: blur(28px) saturate(210%);
+    -webkit-backdrop-filter: blur(28px) saturate(210%);
     border: 1px solid rgba(255, 255, 255, 0.9);
     box-shadow:
       0 14px 36px rgba(24, 16, 40, 0.14),
@@ -1019,19 +1045,6 @@
     background: linear-gradient(135deg, var(--primary), var(--primary-2));
     color: #fff;
     box-shadow: 0 5px 15px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.35);
-    position: relative;
-    overflow: hidden;
-  }
-  .btn-primary::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 45%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
-    animation: shimmerSweep 3.2s infinite;
-    pointer-events: none;
   }
   .btn-blue { background: linear-gradient(135deg, #2563eb, #0ea5e9); color: #fff; }
   .btn-green { background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
@@ -1076,8 +1089,8 @@
   .mini-task-card {
     min-width: 215px;
     max-width: 250px;
-    background: var(--surface-solid);
-    border: 1.5px solid var(--border);
+    background: var(--surface);
+    border: 1.5px solid var(--glass-border);
     border-radius: 14px;
     padding: 10px 12px;
     flex-shrink: 0;
@@ -1254,8 +1267,8 @@
     position: fixed;
     inset: 0;
     background: rgba(15, 10, 23, 0.46);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     display: none;
     align-items: flex-end;
     justify-content: center;
@@ -1330,12 +1343,13 @@
     top: 72px;
     left: 50%;
     transform: translateX(-50%) translateY(-8px);
-    background: rgba(24, 15, 38, 0.92);
-    backdrop-filter: blur(14px);
+    background: rgba(24, 15, 38, 0.88);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
     color: #fff;
     padding: 9px 15px;
     border-radius: 999px;
-    border: 1px solid rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.22);
     font-size: 12.5px;
     font-weight: 700;
     z-index: 95;
@@ -1343,7 +1357,8 @@
     pointer-events: none;
     transition: opacity 0.22s ease, transform 0.22s ease;
     box-shadow: 0 10px 26px rgba(0,0,0,0.28);
-    max-width: 92vw;
+    width: max-content;
+    max-width: min(92vw, 420px);
     display: inline-flex;
     align-items: center;
     gap: 10px;
@@ -1368,14 +1383,14 @@
     align-items: center;
     gap: 8px;
     padding: 11px 12px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--glass-border);
     border-radius: 14px;
     margin-bottom: 7px;
-    background: var(--surface-solid);
+    background: var(--surface);
   }
   .task-item.overdue {
     border-color: var(--red);
-    background: linear-gradient(135deg, var(--surface-solid), var(--red-bg));
+    background: linear-gradient(135deg, var(--surface), var(--red-bg));
   }
   .task-item.done { opacity: 0.58; text-decoration: line-through; }
 
@@ -1401,51 +1416,152 @@
   .swatch-btn.active { border-color: var(--primary); background: var(--primary-soft); }
   .swatch-dot { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; }
 
-  @media print {
-    body {
-      background: #ffffff !important;
-      color: #111827 !important;
-      padding: 0 !important;
-    }
-    header, .bottom-nav-wrap, .drawer-backdrop, .drawer-panel, .modal-backdrop, .toast, .no-print {
-      display: none !important;
-    }
-    main {
-      max-width: 100% !important;
-      padding: 0 !important;
-      margin: 0 !important;
-    }
-    .card, .stat-box {
-      box-shadow: none !important;
-      border: 1px solid #d1d5db !important;
-      background: #ffffff !important;
-      break-inside: avoid;
-    }
-    .print-only-header {
-      display: block !important;
-      border-bottom: 2px solid #6b21a8;
-      padding-bottom: 10px;
-      margin-bottom: 14px;
-    }
+  /* ===== Liquid Glass v2 & Animated Aurora ===== */
+  body::before, body::after {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: 50%;
+    filter: blur(65px);
+    opacity: 0.58;
+  }
+  body::before {
+    width: 62vmax;
+    height: 62vmax;
+    left: -20vmax;
+    top: -16vmax;
+    background: radial-gradient(circle, var(--primary) 0, transparent 68%);
+    animation: aurA 24s ease-in-out infinite alternate;
+  }
+  body::after {
+    width: 54vmax;
+    height: 54vmax;
+    right: -18vmax;
+    bottom: -14vmax;
+    background: radial-gradient(circle, var(--primary-2, #ec4899) 0, transparent 68%);
+    animation: aurB 30s ease-in-out infinite alternate;
+  }
+  body.dark-mode::before, body.dark-mode::after { opacity: 0.36; }
+  @keyframes aurA { to { transform: translate(14vmax, 10vmax) scale(1.15); } }
+  @keyframes aurB { to { transform: translate(-12vmax, -9vmax) scale(1.1); } }
+  @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+  @keyframes burst { to { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; } }
+
+  .card, .ov-card, .stat-box, .task-item, .mini-task-card {
+    -webkit-backdrop-filter: blur(26px) saturate(195%) brightness(1.04);
+    backdrop-filter: blur(26px) saturate(195%) brightness(1.04);
+    background-image:
+      radial-gradient(280px circle at var(--mx, 30%) var(--my, -10%), rgba(255,255,255,0.52), transparent 62%),
+      linear-gradient(135deg, rgba(255,255,255,0.56), rgba(255,255,255,0.08) 45%, rgba(255,255,255,0.22));
+    box-shadow:
+      0 14px 34px rgba(88,28,135,0.11),
+      0 2px 6px rgba(88,28,135,0.06),
+      inset 0 1.5px 0 rgba(255,255,255,0.96),
+      inset 0 -1px 0 rgba(255,255,255,0.35),
+      inset 0 0 24px rgba(255,255,255,0.22);
+    transition: transform 0.35s cubic-bezier(0.22,1,0.36,1), box-shadow 0.35s ease;
+  }
+  body.dark-mode .card, body.dark-mode .ov-card, body.dark-mode .stat-box, body.dark-mode .task-item, body.dark-mode .mini-task-card {
+    background-image:
+      radial-gradient(280px circle at var(--mx, 30%) var(--my, -10%), rgba(255,255,255,0.18), transparent 62%),
+      linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03) 45%, rgba(255,255,255,0.07));
+    box-shadow:
+      0 16px 38px rgba(0,0,0,0.48),
+      inset 0 1px 0 rgba(255,255,255,0.24),
+      inset 0 0 26px rgba(255,255,255,0.05);
+  }
+  .course-card {
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    background-image:
+      radial-gradient(240px circle at var(--mx, 30%) var(--my, -20%), rgba(255,255,255,0.42), transparent 62%),
+      linear-gradient(135deg, rgba(255,255,255,0.44), rgba(255,255,255,0.06) 50%, rgba(255,255,255,0.16));
+    transition: transform 0.3s cubic-bezier(0.22,1,0.36,1), box-shadow 0.3s ease;
+  }
+  body.dark-mode .course-card {
+    background-image:
+      radial-gradient(240px circle at var(--mx, 30%) var(--my, -20%), rgba(255,255,255,0.14), transparent 62%),
+      linear-gradient(135deg, rgba(255,255,255,0.09), rgba(255,255,255,0.02) 50%, rgba(255,255,255,0.05));
+  }
+  @media (hover: hover) {
+    .ov-card:hover, .task-item:hover, .mini-task-card:hover { transform: translateY(-3px); }
+    .course-card:hover { transform: translateY(-4px) scale(1.012); }
+  }
+  .course-card:active, .ov-card:active { transform: scale(0.985); }
+
+  .btn { position: relative; overflow: hidden; transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.25s, filter 0.2s; }
+  .btn:active { transform: scale(0.94); }
+  .btn-primary { box-shadow: 0 8px 22px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.45); }
+  .btn-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.45) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 0.7s;
+    pointer-events: none;
+  }
+  .btn-primary:hover::after { transform: translateX(120%); }
+
+  .ov-bar-fill { position: relative; overflow: hidden; transition: width 1s cubic-bezier(0.22,1,0.36,1); }
+  .ov-bar-fill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+    animation: shimmer 2.6s infinite;
   }
 
+  details.fold > summary {
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--primary);
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 2px 6px;
+  }
+  details.fold > summary::-webkit-details-marker { display: none; }
+  details.fold > summary::after { content: "▾"; transition: transform 0.3s; }
+  details.fold[open] > summary::after { transform: rotate(180deg); }
+
+  .burst {
+    position: fixed;
+    z-index: 200;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: burst 0.8s cubic-bezier(0.2,0.8,0.3,1) forwards;
+  }
+
+  .no-anim .tab-view-enter, .no-anim .tab-view-enter > *, .no-anim .courses-grid > * { animation: none !important; }
+  select { text-overflow: ellipsis; }
+
+  @media (max-width: 600px) { .ov-card { padding: 12px; } .overview-grid-2x2 { gap: 8px; } }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    header, .card, .ov-card, .stat-box, .sem-pill, .chip, .course-card, .bottom-nav {
-      background: var(--surface-solid) !important;
+    .card, .ov-card, .stat-box, .task-item, .mini-task-card, .bottom-nav, header { background-color: var(--surface-solid); }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .card, .ov-card, .stat-box, .task-item, .mini-task-card, .course-card {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background-color: var(--surface-solid);
     }
+    body::before, body::after { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
-    header, .card, .ov-card, .stat-box, .sem-pill, .chip, .course-card, .bottom-nav {
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-      background: var(--surface-solid) !important;
-    }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+  @media print {
+    header, .bottom-nav-wrap, .drawer-backdrop, .drawer-panel, .modal-backdrop, .toast, .no-print { display: none !important; }
+    body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+    body::before, body::after { display: none !important; }
+    .card, .stat-box { background: #fff !important; border: 1px solid #ccc !important; box-shadow: none !important; backdrop-filter: none !important; }
   }
 </style>
 </head>
@@ -1547,8 +1663,12 @@
   <div class="modal-card" id="detailModalBody"></div>
 </div>
 
-<div class="modal-backdrop" id="studentInfoModal" onclick="if(event.target===this) closeModal('studentInfoModal')">
-  <div class="modal-card" id="studentInfoModalBody"></div>
+<div class="modal-backdrop" id="newTaskModal" onclick="if(event.target===this) closeModal('newTaskModal')">
+  <div class="modal-card" id="newTaskModalBody"></div>
+</div>
+
+<div class="modal-backdrop" id="taskListModal" onclick="if(event.target===this) closeModal('taskListModal')">
+  <div class="modal-card" id="taskListModalBody"></div>
 </div>
 
 <div class="modal-backdrop" id="editTaskModal" onclick="if(event.target===this) closeModal('editTaskModal')">
@@ -1565,14 +1685,6 @@
 
 <div class="modal-backdrop" id="hoursEditModal" onclick="if(event.target===this) closeModal('hoursEditModal')">
   <div class="modal-card" id="hoursEditModalBody"></div>
-</div>
-
-<div class="modal-backdrop" id="newTaskModal" onclick="if(event.target===this) closeModal('newTaskModal')">
-  <div class="modal-card" id="newTaskModalBody"></div>
-</div>
-
-<div class="modal-backdrop" id="taskCategoryModal" onclick="if(event.target===this) closeModal('taskCategoryModal')">
-  <div class="modal-card" id="taskCategoryModalBody"></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -1942,30 +2054,10 @@ function toggleApproved(cid) {
     state.currentIds = state.currentIds.filter(id => id !== cid);
     state.plannedIds = state.plannedIds.filter(id => id !== cid);
     state.failedIds = state.failedIds.filter(id => id !== cid);
-    triggerCelebrateBurst();
     showToast(`✓ ${c.name} aprobada`, true);
   }
   saveState();
   render();
-}
-
-function triggerCelebrateBurst() {
-  const colors = ["#9333ea", "#ec4899", "#10b981", "#f59e0b", "#3b82f6"];
-  const cx = window.innerWidth / 2;
-  const cy = window.innerHeight / 2;
-  for (let i = 0; i < 16; i++) {
-    const dot = document.createElement("span");
-    dot.className = "burst";
-    const angle = (Math.PI * 2 * i) / 16;
-    const dist = 55 + Math.random() * 65;
-    dot.style.left = `${cx}px`;
-    dot.style.top = `${cy}px`;
-    dot.style.background = colors[i % colors.length];
-    dot.style.setProperty("--bx", `${Math.cos(angle) * dist}px`);
-    dot.style.setProperty("--by", `${Math.sin(angle) * dist}px`);
-    document.body.appendChild(dot);
-    setTimeout(() => dot.remove(), 700);
-  }
 }
 
 function togglePlanned(cid) {
@@ -2420,7 +2512,7 @@ function renderTodayTab() {
         <div class="card">
           <div class="section-title">
             <span>Tareas y Pendientes (${pendingTasks.length})</span>
-            <button class="btn btn-primary btn-sm" onclick="switchTab('tasks')">+ Tarea</button>
+            <button class="btn btn-primary btn-sm" onclick="openNewTaskModal()">+ Tarea</button>
           </div>
           ${pendingTasks.length ? pendingTasks.slice(0, 6).map(t => {
             const c = getCourse(t.courseId);
@@ -2451,81 +2543,271 @@ let mapFilter = "all";
 let mapTypeFilter = "all";
 let mapSearch = "";
 let mapSelectedLevel = "all";
-let mapFiltersOpen = false;
+let mapOrientation = "vertical";
+let hMapSelectedCourseId = null;
 let currentCalMode = "week";
+
+function toggleMapOrientation(mode) {
+  mapOrientation = mode || (mapOrientation === "vertical" ? "horizontal" : "vertical");
+  if (mapOrientation === "vertical") {
+    hMapSelectedCourseId = null;
+  }
+  render();
+}
+
+function selectHorizontalCourseNode(cid) {
+  if (hMapSelectedCourseId === cid) {
+    openCourseDetail(cid);
+    return;
+  }
+  hMapSelectedCourseId = cid;
+  render();
+}
+
+function clearHorizontalSelection() {
+  hMapSelectedCourseId = null;
+  render();
+}
+
+function handleHorizontalBgClick(e) {
+  if (!hMapSelectedCourseId) return;
+  if (!e.target.closest(".hmap-node") && !e.target.closest("button")) {
+    clearHorizontalSelection();
+  }
+}
+
+function drawHorizontalMapArrows() {
+  const svg = document.getElementById("hmapSvgLayer");
+  const wrap = document.getElementById("hmapCanvasWrap");
+  if (!svg || !wrap) return;
+  svg.innerHTML = "";
+  if (!hMapSelectedCourseId) return;
+
+  const selCourse = getCourse(hMapSelectedCourseId);
+  const selEl = document.getElementById("hnode-" + hMapSelectedCourseId);
+  if (!selCourse || !selEl) return;
+
+  const wrapRect = wrap.getBoundingClientRect();
+  svg.setAttribute("width", wrap.scrollWidth);
+  svg.setAttribute("height", wrap.scrollHeight);
+
+  const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+  defs.innerHTML = `
+    <marker id="arrowPrereq" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#f59e0b" />
+    </marker>
+    <marker id="arrowUnlock" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#06b6d4" />
+    </marker>
+  `;
+  svg.appendChild(defs);
+
+  const getBox = (el) => {
+    const r = el.getBoundingClientRect();
+    return {
+      left: r.left - wrapRect.left,
+      right: r.right - wrapRect.left,
+      top: r.top - wrapRect.top,
+      bottom: r.bottom - wrapRect.top,
+      cx: r.left - wrapRect.left + r.width / 2,
+      cy: r.top - wrapRect.top + r.height / 2
+    };
+  };
+
+  const sBox = getBox(selEl);
+
+  const addCurve = (fromBox, toBox, typeClass, markerId, bendSign = 1) => {
+    const sameCol = Math.abs(fromBox.cx - toBox.cx) < 40;
+    const x1 = sameCol ? fromBox.right : (fromBox.cx < toBox.cx ? fromBox.right : fromBox.left);
+    const y1 = fromBox.cy;
+    const x2 = sameCol ? toBox.right : (fromBox.cx < toBox.cx ? toBox.left : toBox.right);
+    const y2 = toBox.cy;
+
+    const dx = Math.abs(x2 - x1);
+    const arc = sameCol ? 55 * bendSign : Math.max(48, dx * 0.42);
+    const c1x = sameCol ? x1 + arc : x1 + (x2 >= x1 ? arc : -arc);
+    const c1y = y1 - 22 * bendSign;
+    const c2x = sameCol ? x2 + arc : x2 - (x2 >= x1 ? arc : -arc);
+    const c2y = y2 + 22 * bendSign;
+
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", `M ${x1} ${y1} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${x2} ${y2}`);
+    path.setAttribute("class", `hmap-arrow-path ${typeClass}`);
+    path.setAttribute("marker-end", `url(#${markerId})`);
+    svg.appendChild(path);
+  };
+
+  (selCourse.prereqs || []).forEach((pid, idx) => {
+    const pEl = document.getElementById("hnode-" + pid);
+    if (pEl) addCurve(getBox(pEl), sBox, "hmap-arrow-prereq", "arrowPrereq", idx % 2 === 0 ? 1 : -1);
+  });
+
+  COURSES.forEach((other, idx) => {
+    if (Array.isArray(other.prereqs) && other.prereqs.includes(selCourse.id)) {
+      const uEl = document.getElementById("hnode-" + other.id);
+      if (uEl) addCurve(sBox, getBox(uEl), "hmap-arrow-unlock", "arrowUnlock", idx % 2 === 0 ? 1 : -1);
+    }
+  });
+}
+
+function renderHorizontalMapMatrix(filteredCourses) {
+  const levels = ["Principiante", "Intermedio", "Avanzado"];
+  const visibleIds = new Set(filteredCourses.map(c => c.id));
+  const selCourse = hMapSelectedCourseId ? getCourse(hMapSelectedCourseId) : null;
+  const rel = selCourse ? getRelatedTreeSets(selCourse.id) : { prereqSet: new Set(), unlockSet: new Set() };
+
+  return `
+    <div class="hmap-legend-bar">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        ${selCourse ? `
+          <span><strong>Seleccionada:</strong> ${escapeHtml(selCourse.name)}</span>
+          <span style="color:#d97706;font-weight:800;">⇢ Prerrequisitos (${(selCourse.prereqs || []).length})</span>
+          <span style="color:#0891b2;font-weight:800;">⇢ Materias que abre (${COURSES.filter(o => (o.prereqs || []).includes(selCourse.id)).length})</span>
+        ` : `
+          <span style="color:var(--text-muted);">Toca cualquier materia para ver las <strong>flechas curvas de seriación</strong>. Toca una segunda vez para abrir su detalle.</span>
+        `}
+      </div>
+      ${selCourse ? `
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="openCourseDetail('${selCourse.id}')">Ver detalle / Aprobar</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="clearHorizontalSelection()">Limpiar selección ✕</button>
+        </div>
+      ` : ""}
+    </div>
+
+    <div class="hmap-outer" onclick="handleHorizontalBgClick(event)">
+      <div class="hmap-canvas-wrap" id="hmapCanvasWrap">
+        <svg class="hmap-svg-layer" id="hmapSvgLayer"></svg>
+        <div class="hmap-levels-row">
+          ${levels.map(lvl => {
+            const allInLvl = COURSES.filter(c => c.level === lvl);
+            const doneInLvl = allInLvl.filter(c => state.approvedIds.includes(c.id)).length;
+            return `
+              <div class="hmap-level-box">
+                <div class="hmap-level-head">
+                  <span>Nivel ${lvl}</span>
+                  <span class="badge b-avail">${doneInLvl}/${allInLvl.length}</span>
+                </div>
+                <div class="hmap-cols-grid">
+                  ${[1, 2, 3].map(colNum => {
+                    const colCourses = allInLvl.filter(c => (c.col || 1) === colNum && visibleIds.has(c.id));
+                    return `
+                      <div class="hmap-col">
+                        <div class="hmap-col-label">Bloque ${colNum}</div>
+                        ${colCourses.map(c => {
+                          const isApp = state.approvedIds.includes(c.id);
+                          const isCurr = state.currentIds.includes(c.id);
+                          const isPlan = state.plannedIds.includes(c.id);
+                          const isLocked = !isApp && !isCourseUnlocked(c);
+                          let stClass = isApp ? "approved" : (isCurr ? "current" : (isPlan ? "planned" : (isLocked ? "locked" : "")));
+
+                          let relClass = "";
+                          if (hMapSelectedCourseId) {
+                            if (c.id === hMapSelectedCourseId) relClass = "is-selected";
+                            else if (rel.prereqSet.has(c.id)) relClass = "is-prereq-rel";
+                            else if (rel.unlockSet.has(c.id)) relClass = "is-unlock-rel";
+                            else relClass = "dimmed";
+                          }
+
+                          const unlocksCount = COURSES.filter(o => (o.prereqs || []).includes(c.id)).length;
+                          const isSelectedNode = hMapSelectedCourseId === c.id;
+                          return `
+                            <div id="hnode-${c.id}" class="hmap-node ${stClass} ${relClass}" onclick="selectHorizontalCourseNode('${c.id}')">
+                              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:3px;">
+                                <span style="font-size:9.5px;font-weight:800;color:var(--text-muted);">${escapeHtml(c.code)}</span>
+                                <div style="display:flex;align-items:center;gap:4px;">
+                                  <span style="font-size:9.5px;font-weight:800;color:var(--primary);">${c.credits} cr.</span>
+                                  ${isSelectedNode ? `<button type="button" onclick="event.stopPropagation(); clearHorizontalSelection();" title="Quitar selección" style="border:none;background:var(--primary);color:#fff;width:16px;height:16px;border-radius:50%;font-size:10px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;">✕</button>` : ""}
+                                </div>
+                              </div>
+                              <div style="font-size:11.5px;font-weight:800;line-height:1.22;color:var(--text);">${escapeHtml(c.name)}</div>
+                              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px;font-size:9.5px;font-weight:700;color:var(--text-muted);">
+                                <span>${isApp ? '✓ Aprobada' : (isLocked ? '🔒 Bloqueada' : (isPlan ? '★ Planeada' : 'Disponible'))}</span>
+                                ${unlocksCount > 0 ? `<span style="color:var(--primary);">+${unlocksCount}</span>` : ""}
+                              </div>
+                            </div>
+                          `;
+                        }).join("")}
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function getMapResultsHtml() {
+  const filtered = COURSES.filter(c => {
+    const isApp = state.approvedIds.includes(c.id);
+    const isPlan = state.plannedIds.includes(c.id);
+    const isFail = state.failedIds.includes(c.id);
+    const unlocked = isCourseUnlocked(c);
+
+    if (mapOrientation === "vertical" && mapSelectedLevel !== "all" && c.level !== mapSelectedLevel) return false;
+    if (mapTypeFilter === "obligatorias" && c.type !== "Obligatoria") return false;
+    if (mapTypeFilter === "optativas" && c.type !== "Optativa") return false;
+
+    if (mapFilter === "available" && (!unlocked || isApp)) return false;
+    if (mapFilter === "locked" && (unlocked || isApp)) return false;
+    if (mapFilter === "missing" && isApp) return false;
+    if (mapFilter === "planned" && !isPlan) return false;
+    if (mapFilter === "failed" && !isFail) return false;
+    if (mapFilter === "approved" && !isApp) return false;
+    if (mapFilter === "ungraded" && (!isApp || (typeof state.grades?.[c.id] === "number" && !isNaN(state.grades[c.id])))) return false;
+
+    if (mapSearch.trim()) {
+      const q = mapSearch.toLowerCase();
+      if (!c.name.toLowerCase().includes(q) && !c.code.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (!filtered.length) {
+    return `<div class="card" style="text-align:center;color:var(--text-muted);font-size:13.5px;">No hay materias que coincidan con tu búsqueda o filtro.</div>`;
+  }
+
+  if (mapOrientation === "horizontal") {
+    return renderHorizontalMapMatrix(filtered);
+  }
+
+  const levels = ["Principiante", "Intermedio", "Avanzado"];
+  let html = "";
+  levels.forEach(lvl => {
+    const list = filtered.filter(c => c.level === lvl);
+    if (!list.length) return;
+    const allInLevel = COURSES.filter(c => c.level === lvl);
+    const appInLevel = allInLevel.filter(c => state.approvedIds.includes(c.id)).length;
+    const lvlCreds = list.reduce((acc, x) => acc + x.credits, 0);
+    html += `
+      <div class="sem-section-header">
+        <div class="sem-section-title">Nivel ${lvl} <span>· ${appInLevel}/${allInLevel.length} aprobadas</span></div>
+        <div class="sem-section-creds">${lvlCreds} créd.</div>
+      </div>
+      <div class="courses-grid">
+        ${list.map((c, idx) => renderCourseCard(c, idx)).join("")}
+      </div>
+    `;
+  });
+
+  return html;
+}
 
 function handleMapSearchInput(val) {
   mapSearch = val;
   const container = document.getElementById("mapResultsContainer");
   if (container) {
     container.innerHTML = getMapResultsHtml();
+    if (mapOrientation === "horizontal") {
+      requestAnimationFrame(drawHorizontalMapArrows);
+    }
   } else {
     render();
   }
-}
-
-function getMapResultsHtml() {
-  const q = (mapSearch || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
-
-  const filtered = COURSES.filter(c => {
-    const isApp = state.approvedIds.includes(c.id);
-    const isPlan = state.plannedIds.includes(c.id);
-    const isFail = state.failedIds.includes(c.id);
-    const unlocked = isCourseUnlocked(c);
-    const isLocked = !isApp && !unlocked;
-
-    if (mapSelectedLevel !== "all" && c.level !== mapSelectedLevel) return false;
-    if (mapTypeFilter === "obligatorias" && c.type !== "Obligatoria") return false;
-    if (mapTypeFilter === "optativas" && c.type !== "Optativa") return false;
-
-    if (mapFilter === "available" && (isApp || isLocked)) return false;
-    if (mapFilter === "locked" && !isLocked) return false;
-    if (mapFilter === "missing" && isApp) return false;
-    if (mapFilter === "planned" && !isPlan) return false;
-    if (mapFilter === "approved" && !isApp) return false;
-    if (mapFilter === "failed" && !isFail) return false;
-    if (mapFilter === "ungraded" && (!isApp || typeof state.grades?.[c.id] === "number")) return false;
-
-    if (q) {
-      const hay = `${c.name} ${c.code} ${c.level} ${c.type} ${c.note || ""}`
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
-
-  if (!filtered.length) {
-    return `<div class="card"><p style="margin:0;font-size:13.5px;color:var(--text-muted);">No se encontraron materias con ese filtro o búsqueda.</p></div>`;
-  }
-
-  const levelsToShow = mapSelectedLevel === "all"
-    ? ["Principiante", "Intermedio", "Avanzado"]
-    : [mapSelectedLevel];
-
-  return levelsToShow.map(lvl => {
-    const group = filtered.filter(c => c.level === lvl);
-    if (!group.length) return "";
-    const allInLvl = COURSES.filter(c => c.level === lvl);
-    const doneInLvl = allInLvl.filter(c => state.approvedIds.includes(c.id));
-    const doneCreds = doneInLvl.reduce((a, b) => a + (b.credits || 0), 0);
-    const totCreds = allInLvl.reduce((a, b) => a + (b.credits || 0), 0);
-
-    return `
-      <div class="sem-section-header">
-        <div class="sem-section-title">Nivel ${lvl} <span>(${doneInLvl.length}/${allInLvl.length} aprobadas)</span></div>
-        <div class="sem-section-creds">${doneCreds}/${totCreds} créd.</div>
-      </div>
-      <div class="courses-grid">
-        ${group.map((c, idx) => renderCourseCard(c, idx)).join("")}
-      </div>
-    `;
-  }).join("");
 }
 
 function renderMapTab() {
@@ -2542,121 +2824,111 @@ function renderMapTab() {
     .filter(c => state.approvedIds.includes(c.id))
     .reduce((a, b) => a + b.credits, 0);
 
-  const obligPct = Math.min(100, Math.round((obligAppCreds / OBLIGATORY_CREDITS_PLAN) * 100));
-  const optPct = Math.min(100, Math.round((optAppCreds / OPTATIVE_CREDITS_PLAN) * 100));
-
   let estimatedLevel = "Principiante";
-  let nextLevelInfo = `${Math.max(0, 135 - appCreds)} cr. para Nivel Intermedio`;
+  let levelSub = `Faltan ${Math.max(0, 135 - appCreds)} cr. p/ nivel Intermedio`;
   if (appCreds >= 273) {
     estimatedLevel = "Avanzado";
-    nextLevelInfo = remainingCreds > 0 ? `${remainingCreds} cr. para egresar` : "¡Nivel máximo alcanzado!";
+    levelSub = `Faltan ${remainingCreds} cr. para egresar`;
   } else if (appCreds >= 135) {
     estimatedLevel = "Intermedio";
-    nextLevelInfo = `${Math.max(0, 273 - appCreds)} cr. para Nivel Avanzado`;
+    levelSub = `Faltan ${Math.max(0, 273 - appCreds)} cr. p/ nivel Avanzado`;
   }
 
-  const availableCount = COURSES.filter(c => !state.approvedIds.includes(c.id) && isCourseUnlocked(c)).length;
-  const activeFilterCount = (mapFilter !== "all" ? 1 : 0) + (mapTypeFilter !== "all" ? 1 : 0);
   const levels = ["Principiante", "Intermedio", "Avanzado"];
   const mapBodyHtml = getMapResultsHtml();
 
   return `
     <div class="tab-view-enter">
       <div class="overview-grid-2x2">
-        <div class="ov-card">
+        <div class="ov-card" style="grid-column: 1 / -1;">
           <div class="ov-top">
-            <span>Progreso Total</span>
-            <span class="badge b-app">${pct}%</span>
+            <span>Avance de carrera</span>
+            <span style="color:var(--primary);font-weight:800;font-size:13.5px;">${pct}%</span>
           </div>
           <div class="ov-big">${appCreds} <span class="muted-unit">/ ${TOTAL_CREDITS_PLAN} cr.</span></div>
-          <div class="ov-bar-track"><div class="ov-bar-fill" style="width:${pct}%;"></div></div>
-          <div class="ov-sub">${remainingCreds > 0 ? `Faltan ${remainingCreds} créditos` : "¡Carrera completada!"}</div>
+          <div class="ov-bar-track" style="height:8px;"><div class="ov-bar-fill" style="width:${pct}%;"></div></div>
+          <div class="ov-sub" style="margin-top:7px;font-weight:700;">
+            ${remainingCreds > 0 ? `Te faltan <strong style="color:var(--primary);">${remainingCreds} créditos</strong> para terminar la licenciatura` : `¡Felicidades! Completaste todos los créditos de la carrera`}
+          </div>
         </div>
 
         <div class="ov-card">
           <div class="ov-top">
-            <span>Nivel Estimado</span>
-            <span class="badge b-avail">${estimatedLevel}</span>
+            <span>Obligatorias / Optativas</span>
           </div>
+          <div style="margin-top:6px;display:flex;flex-direction:column;gap:4px;font-variant-numeric:tabular-nums;">
+            <div style="display:flex;justify-content:space-between;font-size:13.5px;">
+              <span style="color:var(--text-muted);font-weight:600;">Oblig:</span>
+              <strong style="color:var(--green);">${obligAppCreds}/${OBLIGATORY_CREDITS_PLAN}</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13.5px;">
+              <span style="color:var(--text-muted);font-weight:600;">Optat:</span>
+              <strong style="color:var(--primary);">${optAppCreds}/${OPTATIVE_CREDITS_PLAN}</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="ov-card">
+          <div class="ov-top"><span>Nivel estimado</span></div>
           <div class="ov-big" style="font-size:18px;">${estimatedLevel}</div>
-          <div class="ov-sub" style="font-weight:700;color:var(--primary);">${nextLevelInfo}</div>
-          <div class="ov-sub">${availableCount} materias disponibles</div>
-        </div>
-
-        <div class="ov-card">
-          <div class="ov-top">
-            <span>Obligatorias</span>
-            <span style="color:var(--green);">${obligPct}%</span>
-          </div>
-          <div class="ov-big">${obligAppCreds} <span class="muted-unit">/ ${OBLIGATORY_CREDITS_PLAN}</span></div>
-          <div class="ov-bar-track"><div class="ov-bar-fill" style="width:${obligPct}%;background:linear-gradient(90deg,#059669,#10b981);"></div></div>
-          <div class="ov-sub">Faltan ${Math.max(0, OBLIGATORY_CREDITS_PLAN - obligAppCreds)} cr.</div>
-        </div>
-
-        <div class="ov-card">
-          <div class="ov-top">
-            <span>Optativas</span>
-            <span style="color:var(--primary);">${optPct}%</span>
-          </div>
-          <div class="ov-big">${optAppCreds} <span class="muted-unit">/ ${OPTATIVE_CREDITS_PLAN}</span></div>
-          <div class="ov-bar-track"><div class="ov-bar-fill" style="width:${optPct}%;"></div></div>
-          <div class="ov-sub">Faltan ${Math.max(0, OPTATIVE_CREDITS_PLAN - optAppCreds)} cr.</div>
+          <div class="ov-sub">${levelSub}</div>
         </div>
       </div>
 
-      <details class="fold">
-        <summary>
-          <span>⚡ Acciones rápidas del mapa curricular</span>
-          <span style="font-size:11px;color:var(--text-muted);">Tocar para desplegar ▾</span>
-        </summary>
-        <div class="row-flex">
-          <button type="button" class="btn btn-soft-approve btn-sm" onclick="approveWholeLevel('Principiante')">✓ Aprobar Principiante</button>
-          <button type="button" class="btn btn-primary btn-sm" onclick="suggestNextSemesterPlan()">Sugerir semestre óptimo (≤52 cr.)</button>
+      <div class="card" style="padding:14px;">
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
+          <input id="mapSearchInput" class="search-input" style="margin-bottom:0;flex:1;min-width:190px;" type="search" placeholder="🔍 Buscar obligatoria, optativa, clave..." value="${escapeHtml(mapSearch)}" oninput="handleMapSearchInput(this.value)">
+          <button type="button" class="btn ${mapOrientation === 'horizontal' ? 'btn-primary' : 'btn-outline'} btn-sm" style="white-space:nowrap;height:40px;" onclick="toggleMapOrientation()" title="Cambiar entre vista vertical y mapa horizontal con flechas curvas de seriación">
+            ${mapOrientation === "horizontal" ? "☰ Vista Vertical" : "⇄ Vista Horizontal"}
+          </button>
         </div>
-      </details>
 
-      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
-        <input id="mapSearchInput" class="search-input" style="margin-bottom:0;flex:1;" type="search" placeholder="🔍 Buscar materia, optativa o clave..." value="${escapeHtml(mapSearch)}" oninput="handleMapSearchInput(this.value)">
-        <button type="button" class="btn ${mapFiltersOpen || activeFilterCount ? 'btn-primary' : 'btn-outline'} btn-sm" style="white-space:nowrap;height:40px;" onclick="mapFiltersOpen=!mapFiltersOpen; render();">
-          ⚙ Filtros${activeFilterCount ? ` (${activeFilterCount})` : ""}
-        </button>
+        <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px;align-items:center;margin-bottom:10px;">
+          <select aria-label="Estado" style="margin-bottom:0;font-weight:700;" onchange="mapFilter=this.value; render();">
+            <option value="all" ${mapFilter==='all'?'selected':''}>Estados</option>
+            <option value="available" ${mapFilter==='available'?'selected':''}>Disponibles</option>
+            <option value="locked" ${mapFilter==='locked'?'selected':''}>Bloqueadas</option>
+            <option value="missing" ${mapFilter==='missing'?'selected':''}>Faltantes</option>
+            <option value="planned" ${mapFilter==='planned'?'selected':''}>Planeadas</option>
+            <option value="approved" ${mapFilter==='approved'?'selected':''}>Aprobadas</option>
+            <option value="failed" ${mapFilter==='failed'?'selected':''}>Recursando</option>
+            <option value="ungraded" ${mapFilter==='ungraded'?'selected':''}>Sin calificar</option>
+          </select>
+          <select aria-label="Tipo" style="margin-bottom:0;font-weight:700;" onchange="mapTypeFilter=this.value; render();">
+            <option value="all" ${mapTypeFilter==='all'?'selected':''}>Todas (${COURSES.length})</option>
+            <option value="obligatorias" ${mapTypeFilter==='obligatorias'?'selected':''}>Obligatorias (${obligatoryCourses.length})</option>
+            <option value="optativas" ${mapTypeFilter==='optativas'?'selected':''}>Optativas (${optativeCourses.length})</option>
+          </select>
+        </div>
+
+        <details class="fold">
+          <summary>Herramientas y acciones</summary>
+          <div class="row-flex" style="margin-bottom:10px;">
+            <button type="button" class="btn btn-soft-approve btn-sm" onclick="approveWholeLevel('Principiante')">✓ Aprobar Principiante</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openNewCourseModal()">+ Nueva materia</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="suggestNextSemesterPlan()">Sugerir semestre</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--text-muted);padding-top:8px;border-top:1px solid var(--border);">
+            <span>Mapa único con <strong>${obligatoryCourses.length} obligatorias</strong> y <strong>${optativeCourses.length} optativas</strong>.</span>
+            <strong style="color:var(--primary);">Optativas: ${optAppCreds} / ${OPTATIVE_CREDITS_PLAN} créd.</strong>
+          </div>
+        </details>
       </div>
 
-      ${mapFiltersOpen ? `
-        <div class="card" style="padding:12px;margin-bottom:10px;">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-            <select aria-label="Estado" style="margin-bottom:0;font-weight:700;" onchange="mapFilter=this.value; render();">
-              <option value="all" ${mapFilter==='all'?'selected':''}>Todos los estados</option>
-              <option value="available" ${mapFilter==='available'?'selected':''}>Disponibles</option>
-              <option value="locked" ${mapFilter==='locked'?'selected':''}>Bloqueadas</option>
-              <option value="missing" ${mapFilter==='missing'?'selected':''}>Faltantes</option>
-              <option value="planned" ${mapFilter==='planned'?'selected':''}>Planeadas</option>
-              <option value="approved" ${mapFilter==='approved'?'selected':''}>Aprobadas</option>
-              <option value="failed" ${mapFilter==='failed'?'selected':''}>Recursando</option>
-              <option value="ungraded" ${mapFilter==='ungraded'?'selected':''}>Sin calificar</option>
-            </select>
-            <select aria-label="Tipo" style="margin-bottom:0;font-weight:700;" onchange="mapTypeFilter=this.value; render();">
-              <option value="all" ${mapTypeFilter==='all'?'selected':''}>Todas (${COURSES.length})</option>
-              <option value="obligatorias" ${mapTypeFilter==='obligatorias'?'selected':''}>Obligatorias (${obligatoryCourses.length})</option>
-              <option value="optativas" ${mapTypeFilter==='optativas'?'selected':''}>Optativas (${optativeCourses.length})</option>
-            </select>
-          </div>
-          ${activeFilterCount ? `<button type="button" class="btn btn-outline btn-sm" onclick="mapFilter='all'; mapTypeFilter='all'; render();">Limpiar filtros</button>` : ""}
+      ${mapOrientation === "vertical" ? `
+        <div class="sem-pills-strip">
+          <button type="button" class="sem-pill ${mapSelectedLevel === 'all' ? 'active' : ''}" onclick="mapSelectedLevel='all'; render();">Todos los niveles</button>
+          ${levels.map(lvl => {
+            const inLvl = COURSES.filter(c => c.level === lvl);
+            const doneLvl = inLvl.filter(c => state.approvedIds.includes(c.id)).length;
+            return `
+              <button type="button" class="sem-pill ${mapSelectedLevel === lvl ? 'active' : ''}" onclick="mapSelectedLevel='${lvl}'; render();">
+                ${lvl} <small>${doneLvl}/${inLvl.length}</small>
+              </button>
+            `;
+          }).join("")}
         </div>
       ` : ""}
-
-      <div class="sem-pills-strip">
-        <button type="button" class="sem-pill ${mapSelectedLevel === 'all' ? 'active' : ''}" onclick="mapSelectedLevel='all'; render();">Todos</button>
-        ${levels.map(lvl => {
-          const inLvl = COURSES.filter(c => c.level === lvl);
-          const doneLvl = inLvl.filter(c => state.approvedIds.includes(c.id)).length;
-          return `
-            <button type="button" class="sem-pill ${mapSelectedLevel === lvl ? 'active' : ''}" onclick="mapSelectedLevel='${lvl}'; render();">
-              ${lvl} <small>${doneLvl}/${inLvl.length}</small>
-            </button>
-          `;
-        }).join("")}
-      </div>
 
       <div id="mapResultsContainer">${mapBodyHtml}</div>
     </div>
@@ -3050,422 +3322,218 @@ function confirmFinalScheduleOption() {
   state.scheduleOptions = [{ id: "opt-1", name: "Opción A", selections: {} }];
   state.activeOptionId = "opt-1";
   saveState();
-  showToast("Horario confirmado y cargado al semestre actual", true);
+  showToast("Horario confirmado en Semestre Actual", true);
   switchTab("current");
 }
 
 function renderPlannerTab() {
-  const plannedCreds = getPlannedCredits();
-  const overCredits = plannedCreds > MAX_SEMESTER_CREDITS;
-  if (!state.scheduleOptions.length) {
+  state.plannedIds = (state.plannedIds || []).filter(cid => !!getCourse(cid));
+  if (!Array.isArray(state.scheduleOptions) || !state.scheduleOptions.length) {
     state.scheduleOptions = [{ id: "opt-1", name: "Opción A", selections: {} }];
   }
+  const planCreds = getPlannedCredits();
   const activeOpt = state.scheduleOptions.find(o => o.id === state.activeOptionId) || state.scheduleOptions[0];
-  state.activeOptionId = activeOpt.id;
+  if (activeOpt && activeOpt.id !== state.activeOptionId) state.activeOptionId = activeOpt.id;
+  if (!activeOpt.selections || typeof activeOpt.selections !== "object") activeOpt.selections = {};
+
+  if (!state.plannedIds.length) {
+    return `
+      <div class="tab-view-enter">
+        <div class="card">
+          <div class="section-title"><span>Materias Planeadas (0)</span></div>
+          <p style="margin:0 0 12px;font-size:13.5px;color:var(--text-muted);">Aún no tienes materias planeadas para el siguiente semestre. Puedes seleccionarlas en el Mapa o generar una sugerencia automática.</p>
+          <div class="row-flex">
+            <button class="btn btn-primary" onclick="suggestNextSemesterPlan()">Sugerir semestre óptimo (≤52 cr.)</button>
+            <button class="btn btn-outline" onclick="switchTab('map')">Ir al Mapa</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  const coursesHtml = state.plannedIds.map(cid => {
+    const c = getCourse(cid);
+    if (!c) return "";
+    const groups = state.candidateGroups[cid] || [];
+    const d = getDraft(cid);
+
+    let formHtml = "";
+    if (d.open) {
+      formHtml = `
+        <div style="margin-top:10px;padding:12px;background:var(--surface-2);border:1.5px solid var(--primary-border);border-radius:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div>
+              <div style="font-size:14px;font-weight:800;color:var(--primary);">${d.editGroupId ? 'Editar opción de horario' : 'Nueva opción de horario'}</div>
+              <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(c.name)} (${escapeHtml(c.code)})</div>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="closeGroupForm('${cid}')">✕</button>
+          </div>
+
+          <input class="input-field" id="dfTeacher_${cid}" value="${escapeHtml(d.teacher)}" placeholder="Nombre del docente / sede de prácticas">
+
+          <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;">Días de sesión / práctica</div>
+          <div class="days-pill-grid">
+            ${DAYS.map((day, idx) => `
+              <button type="button" class="day-pill-btn ${d.days.includes(day) ? 'active' : ''}" onclick="toggleDraftDay('${cid}', '${day}')">
+                ${DAYS_SHORT[idx]}
+              </button>
+            `).join("")}
+          </div>
+
+          <div class="mode-switch-wrap">
+            <button type="button" class="mode-switch-btn ${d.sameMode ? 'active' : ''}" onclick="setDraftSameMode('${cid}', true)">
+              Misma hora todos los días
+            </button>
+            <button type="button" class="mode-switch-btn ${!d.sameMode ? 'active' : ''}" onclick="setDraftSameMode('${cid}', false)">
+              Hora distinta por día
+            </button>
+          </div>
+
+          ${d.sameMode ? `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div>
+                <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Hora inicio</label>
+                <input type="time" id="dfStart_${cid}" value="${d.start}" class="input-field">
+              </div>
+              <div>
+                <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Hora fin</label>
+                <input type="time" id="dfEnd_${cid}" value="${d.end}" class="input-field">
+              </div>
+            </div>
+          ` : `
+            <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;">
+              ${d.days.map(day => {
+                const pair = d.perDay[day] || { start: d.start, end: d.end };
+                return `
+                  <div style="display:grid;grid-template-columns:82px 1fr 1fr;gap:6px;align-items:center;">
+                    <span style="font-size:12.5px;font-weight:800;color:var(--primary);">${day}</span>
+                    <input type="time" id="dfDayStart_${cid}_${day}" value="${pair.start}" class="input-field" style="margin-bottom:0;">
+                    <input type="time" id="dfDayEnd_${cid}_${day}" value="${pair.end}" class="input-field" style="margin-bottom:0;">
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `}
+
+          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Aula / Cámara de Gesell / Sede (opcional)</label>
+          <input class="input-field" id="dfRoom_${cid}" value="${escapeHtml(d.room)}" placeholder="Ej. Edif. X-204, Cámara de Gesell">
+
+          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Grupo / NRC (opcional)</label>
+          <input class="input-field" id="dfGroup_${cid}" value="${escapeHtml(d.groupName)}" placeholder="Ej. Grupo A">
+
+          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Nota / prioridad (opcional)</label>
+          <input class="input-field" id="dfNote_${cid}" value="${escapeHtml(d.note)}" placeholder="Ej. Opción 1">
+
+          <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
+            <button type="button" class="btn btn-primary" onclick="saveDraftGroup('${cid}')">
+              ${d.editGroupId ? 'Actualizar opción' : 'Guardar opción'}
+            </button>
+            <button type="button" class="btn btn-outline" onclick="closeGroupForm('${cid}')">Cancelar</button>
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div style="min-width:0;">
+            <strong style="font-size:14px;color:var(--primary);">${escapeHtml(c.name)}</strong>
+            <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(c.code)} • ${c.credits} créd.</div>
+          </div>
+          <div class="row-flex">
+            ${!d.open ? `<button class="btn btn-primary btn-sm" onclick="openNewGroupForm('${cid}')">+ Grupo / Horario</button>` : ""}
+            <button class="btn btn-outline btn-sm" onclick="togglePlanned('${cid}')">Quitar</button>
+          </div>
+        </div>
+
+        ${groups.length ? `
+          <div style="margin-top:10px;display:flex;flex-direction:column;gap:6px;">
+            ${groups.map(g => `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:11px;background:var(--surface-2);border:1px solid var(--border);font-size:12.5px;">
+                <div style="min-width:0;">
+                  <strong>${escapeHtml(g.groupName)}</strong> ${g.teacher ? `• ${escapeHtml(g.teacher)}` : ""} ${g.room ? `• ${escapeHtml(g.room)}` : ""}
+                  <div style="color:var(--text-muted);font-size:12px;">
+                    ${g.slots.map(s => `${s.day.slice(0,3)} ${format12h(s.start)}-${format12h(s.end)}`).join(" | ")}
+                  </div>
+                </div>
+                <div class="row-flex" style="gap:4px;">
+                  <button class="btn btn-outline btn-sm" onclick="openEditGroupForm('${cid}', '${g.id}')">Editar</button>
+                  <button class="btn btn-outline btn-sm" onclick="removeCandidateGroup('${cid}', '${g.id}')">✕</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        ` : (!d.open ? `<div style="font-size:12.5px;color:var(--text-muted);margin-top:8px;">Sin opciones de horario cargadas aún.</div>` : "")}
+
+        ${formHtml}
+      </div>
+    `;
+  }).join("");
+
   const { entries, conflicts } = getOptionConflicts(activeOpt);
 
   return `
     <div class="tab-view-enter">
       <div class="card">
         <div class="section-title">
-          <span>Planeador de Próximo Semestre</span>
-          <span class="badge ${overCredits ? 'b-fail' : 'b-plan'}">${plannedCreds} / ${MAX_SEMESTER_CREDITS} créditos</span>
+          <span>Carga Planeada (${state.plannedIds.length} materias)</span>
+          <span style="color:${planCreds > MAX_SEMESTER_CREDITS ? 'var(--red)' : 'var(--primary)'};">${planCreds} / ${MAX_SEMESTER_CREDITS} créd.</span>
         </div>
-        ${overCredits ? `<div class="conflict-box">Excedes el límite reglamentario de ${MAX_SEMESTER_CREDITS} créditos por semestre (${plannedCreds} créd.).</div>` : ""}
+        ${planCreds > MAX_SEMESTER_CREDITS ? `<div class="conflict-box">Excedes el límite de ${MAX_SEMESTER_CREDITS} créditos por semestre. Quita alguna materia antes de inscribir.</div>` : ""}
         <div class="row-flex">
-          <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('map')">+ Elegir materias en Mapa</button>
-          ${state.plannedIds.length ? `<button type="button" class="btn btn-primary btn-sm" onclick="autoGenerateNonConflictingOptions()">⚡ Armar opciones sin empalme</button>` : ""}
+          <button class="btn btn-primary btn-sm" onclick="autoGenerateNonConflictingOptions()">Auto-armar sin empalmes</button>
+          <button class="btn btn-outline btn-sm" onclick="addScheduleOption()">+ Nueva Opción</button>
         </div>
       </div>
 
-      ${!state.plannedIds.length ? `
-        <div class="card">
-          <p style="margin:0;font-size:13.5px;color:var(--text-muted);">
-            Aún no has seleccionado materias para el próximo semestre. Ve al <strong>Mapa</strong> y toca <strong>☆ Planear</strong> en las materias que quieras cursar, o usa <strong>Sugerir semestre óptimo</strong>.
-          </p>
-        </div>
-      ` : `
-        <div class="split-layout">
-          <div>
+      <div class="split-layout">
+        <div>${coursesHtml}</div>
+
+        <div class="card sticky-col">
+          <div class="section-title"><span>Comparador de Horarios</span></div>
+          <div class="filters">
+            ${state.scheduleOptions.map(o => `
+              <button class="chip ${o.id === activeOpt.id ? 'active' : ''}" onclick="state.activeOptionId='${o.id}'; saveState(); render();">
+                ${escapeHtml(o.name)}
+              </button>
+            `).join("")}
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px;">
             ${state.plannedIds.map(cid => {
               const c = getCourse(cid);
               if (!c) return "";
               const groups = state.candidateGroups[cid] || [];
-              const d = getDraft(cid);
               const selectedGid = activeOpt.selections[cid] || "";
-
               return `
-                <div class="card">
-                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">
-                    <div style="min-width:0;">
-                      <strong style="font-size:14.5px;color:var(--primary);">${escapeHtml(c.name)}</strong>
-                      <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(c.code)} · ${c.credits} créd.</div>
-                    </div>
-                    <div class="row-flex" style="flex-shrink:0;">
-                      <button type="button" class="btn btn-primary btn-sm" onclick="openNewGroupForm('${cid}')">+ Grupo</button>
-                      <button type="button" class="btn btn-outline btn-sm" onclick="togglePlanned('${cid}')">✕</button>
-                    </div>
-                  </div>
-
-                  ${groups.length ? `
-                    <div style="margin-bottom:8px;">
-                      <label style="font-size:11.5px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">Grupo elegido en "${escapeHtml(activeOpt.name)}":</label>
-                      <select style="margin-bottom:6px;font-weight:700;" onchange="selectGroupForOption('${cid}', this.value)">
-                        <option value="">-- Sin grupo asignado --</option>
-                        ${groups.map(g => `
-                          <option value="${g.id}" ${selectedGid === g.id ? 'selected' : ''}>
-                            ${escapeHtml(g.groupName)}${g.teacher ? ' · ' + escapeHtml(g.teacher) : ''} (${g.slots.map(s => s.day.slice(0,3) + ' ' + s.start + '-' + s.end).join(', ')})
-                          </option>
-                        `).join("")}
-                      </select>
-                      <div style="display:flex;flex-direction:column;gap:5px;">
-                        ${groups.map(g => `
-                          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 10px;border-radius:11px;background:var(--surface-2);border:1px solid ${selectedGid === g.id ? 'var(--primary)' : 'var(--border)'};font-size:12px;">
-                            <div style="min-width:0;">
-                              <strong>${escapeHtml(g.groupName)}</strong>${g.teacher ? ` · ${escapeHtml(g.teacher)}` : ""}${g.room ? ` · ${escapeHtml(g.room)}` : ""}
-                              <div style="color:var(--text-muted);font-size:11px;">${g.slots.map(s => `${s.day.slice(0,3)} ${s.start}-${s.end}`).join(" · ")}</div>
-                            </div>
-                            <div class="row-flex" style="gap:4px;flex-shrink:0;">
-                              <button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px;font-size:11px;" onclick="openEditGroupForm('${cid}', '${g.id}')">✎</button>
-                              <button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px;font-size:11px;" onclick="removeCandidateGroup('${cid}', '${g.id}')">✕</button>
-                            </div>
-                          </div>
-                        `).join("")}
-                      </div>
-                    </div>
-                  ` : `<div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">Sin grupos cargados aún. Toca <strong>+ Grupo</strong> para agregar opciones de horario.</div>`}
-
-                  ${d.open ? `
-                    <div style="margin-top:10px;padding:12px;border-radius:15px;background:var(--surface-2);border:1.5px solid var(--primary-border);">
-                      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                        <strong style="font-size:13px;color:var(--primary);">${d.editGroupId ? 'Editar grupo' : 'Nuevo grupo / horario'}</strong>
-                        <button type="button" class="btn btn-outline btn-sm" style="padding:3px 8px;" onclick="closeGroupForm('${cid}')">✕</button>
-                      </div>
-
-                      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                        <input type="text" id="dfGroup_${cid}" class="input-field" style="margin-bottom:6px;" placeholder="Grupo (ej. A, B, M1)" value="${escapeHtml(d.groupName)}">
-                        <input type="text" id="dfRoom_${cid}" class="input-field" style="margin-bottom:6px;" placeholder="Aula / Edificio" value="${escapeHtml(d.room)}">
-                      </div>
-                      <input type="text" id="dfTeacher_${cid}" class="input-field" style="margin-bottom:8px;" placeholder="Docente (opcional)" value="${escapeHtml(d.teacher)}">
-
-                      <div style="font-size:11.5px;font-weight:700;margin-bottom:4px;">Días de clase:</div>
-                      <div class="days-pill-grid">
-                        ${DAYS.map((day, i) => `
-                          <button type="button" class="day-pill-btn ${d.days.includes(day) ? 'active' : ''}" onclick="toggleDraftDay('${cid}', '${day}')">${DAYS_SHORT[i]}</button>
-                        `).join("")}
-                      </div>
-
-                      <div class="mode-switch-wrap">
-                        <button type="button" class="mode-switch-btn ${d.sameMode ? 'active' : ''}" onclick="setDraftSameMode('${cid}', true)">Misma hora todos los días</button>
-                        <button type="button" class="mode-switch-btn ${!d.sameMode ? 'active' : ''}" onclick="setDraftSameMode('${cid}', false)">Hora distinta por día</button>
-                      </div>
-
-                      ${d.sameMode ? `
-                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                          <div>
-                            <label style="font-size:11px;font-weight:700;">Inicio</label>
-                            <input type="time" id="dfStart_${cid}" class="input-field" style="margin-bottom:6px;" value="${escapeHtml(d.start)}">
-                          </div>
-                          <div>
-                            <label style="font-size:11px;font-weight:700;">Fin</label>
-                            <input type="time" id="dfEnd_${cid}" class="input-field" style="margin-bottom:6px;" value="${escapeHtml(d.end)}">
-                          </div>
-                        </div>
-                      ` : `
-                        ${d.days.map(day => {
-                          const pair = d.perDay[day] || { start: d.start, end: d.end };
-                          return `
-                            <div style="display:grid;grid-template-columns:80px 1fr 1fr;gap:6px;align-items:center;margin-bottom:6px;">
-                              <span style="font-size:12px;font-weight:700;">${day}</span>
-                              <input type="time" id="dfDayStart_${cid}_${day}" class="input-field" style="margin-bottom:0;" value="${escapeHtml(pair.start)}">
-                              <input type="time" id="dfDayEnd_${cid}_${day}" class="input-field" style="margin-bottom:0;" value="${escapeHtml(pair.end)}">
-                            </div>
-                          `;
-                        }).join("")}
-                      `}
-
-                      <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:8px;">
-                        <button type="button" class="btn btn-outline btn-sm" onclick="closeGroupForm('${cid}')">Cancelar</button>
-                        <button type="button" class="btn btn-primary btn-sm" onclick="saveDraftGroup('${cid}')">Guardar grupo</button>
-                      </div>
-                    </div>
-                  ` : ""}
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;">
+                  <span style="font-weight:700;min-width:0;flex:1;">${escapeHtml(c.name)}</span>
+                  <select style="width:auto;min-width:145px;margin-bottom:0;padding:6px 8px;font-size:12px;" onchange="selectGroupForOption('${cid}', this.value)">
+                    <option value="">-- Elegir grupo --</option>
+                    ${groups.map(g => `<option value="${g.id}" ${selectedGid === g.id ? 'selected' : ''}>${escapeHtml(g.groupName)}</option>`).join("")}
+                  </select>
                 </div>
               `;
             }).join("")}
           </div>
 
-          <div class="card sticky-col">
-            <div class="section-title">
-              <span>Vista Previa de Horario</span>
-              <button type="button" class="btn btn-outline btn-sm" onclick="addScheduleOption()">+ Opción</button>
+          ${conflicts.length
+            ? `<div class="conflict-box">${conflicts.map(msg => `<div>• ${escapeHtml(msg)}</div>`).join("")}</div>`
+            : (entries.length ? `<div class="ok-box">✓ Sin empalmes en esta opción</div>` : "")}
+
+          ${activeOpt.partialMissing && activeOpt.partialMissing.length ? `
+            <div style="background:var(--amber-bg);border:1px solid rgba(217,119,6,0.35);color:var(--amber);padding:9px 11px;border-radius:11px;font-size:12px;font-weight:700;margin-bottom:10px;">
+              Sugerencia parcial: <strong>${escapeHtml(activeOpt.partialMissing.join(", "))}</strong> chocaba con las demás materias. Agrega otro horario para esa materia si deseas incluirla.
             </div>
+          ` : ""}
 
-            <div class="filters" style="margin-bottom:8px;">
-              ${state.scheduleOptions.map(opt => `
-                <button type="button" class="chip ${opt.id === activeOpt.id ? 'active' : ''}" onclick="state.activeOptionId='${opt.id}'; saveState(); render();">
-                  ${escapeHtml(opt.name)}
-                </button>
-              `).join("")}
-            </div>
+          ${entries.length ? renderVisualCalendarGrid(entries) : `<p style="font-size:13px;color:var(--text-muted);">Selecciona grupos arriba para previsualizar el horario semanal.</p>`}
 
-            ${conflicts.length ? `
-              <div class="conflict-box">
-                ⚠ Empalmes detectados:<br>
-                ${conflicts.map(msg => `• ${escapeHtml(msg)}`).join("<br>")}
-              </div>
-            ` : (entries.length ? `<div class="ok-box">✓ Sin empalmes de horario en esta opción.</div>` : "")}
-
-            ${renderVisualCalendarGrid(entries)}
-
-            <div style="margin-top:12px;">
-              <button type="button" class="btn btn-green" style="width:100%;" onclick="confirmFinalScheduleOption()" ${conflicts.length || overCredits ? 'disabled' : ''}>
-                ✓ Confirmar y pasar a Semestre Actual
-              </button>
-            </div>
-          </div>
-        </div>
-      `}
-    </div>
-  `;
-}
-
-function applyQuickTaskTemplate(prefix, priority = "media", defaultNote = "") {
-  const titleEl = document.getElementById("pageTaskTitle");
-  const prioEl = document.getElementById("pageTaskPrio");
-  const notesEl = document.getElementById("pageTaskNotes");
-  if (titleEl) {
-    const currentVal = titleEl.value.trim();
-    titleEl.value = currentVal ? `${prefix}: ${currentVal}` : `${prefix} — `;
-    titleEl.focus();
-  }
-  if (prioEl) prioEl.value = priority;
-  if (notesEl && !notesEl.value.trim() && defaultNote) {
-    notesEl.value = defaultNote;
-  }
-  showToast(`Plantilla "${prefix}" aplicada`);
-}
-
-function openNewTaskModal() {
-  document.getElementById("newTaskModalBody").innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <div>
-        <span class="badge b-avail">Nueva entrega</span>
-        <h2 style="margin:4px 0 0;font-size:17px;color:var(--primary);">Agregar Tarea o Trabajo</h2>
-      </div>
-      <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('newTaskModal')">✕</button>
-    </div>
-
-    <div style="margin-bottom:10px;">
-      <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);margin-bottom:5px;">Plantillas rápidas (Psicología UACJ):</div>
-      <div class="row-flex" style="gap:5px;">
-        <button type="button" class="chip" style="padding:5px 10px;font-size:11.5px;" onclick="applyQuickTaskTemplate('Reporte de Práctica', 'alta', 'Incluir marco teórico, observaciones y anexos')">Reporte de Práctica</button>
-        <button type="button" class="chip" style="padding:5px 10px;font-size:11.5px;" onclick="applyQuickTaskTemplate('Análisis de Caso', 'alta', 'Historia clínica, impresión diagnóstica y plan')">Análisis de Caso</button>
-        <button type="button" class="chip" style="padding:5px 10px;font-size:11.5px;" onclick="applyQuickTaskTemplate('Cámara de Gesell', 'alta', 'Guía de entrevista y consentimiento informado')">Cámara de Gesell</button>
-        <button type="button" class="chip" style="padding:5px 10px;font-size:11.5px;" onclick="applyQuickTaskTemplate('Ensayo APA 7', 'media', 'Formato APA 7ma edición, mín. 5 referencias')">Ensayo APA 7</button>
-        <button type="button" class="chip" style="padding:5px 10px;font-size:11.5px;" onclick="applyQuickTaskTemplate('Examen Parcial', 'alta', 'Repasar lecturas y apuntes de clase')">Examen Parcial</button>
-      </div>
-    </div>
-
-    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Materia asociada</label>
-    <select id="pageTaskCourse">
-      <option value="">General / Sin materia</option>
-      ${state.currentIds.length ? `<optgroup label="Cursando Actual">${state.currentIds.map(id => `<option value="${id}">${escapeHtml(getCourse(id)?.name || id)}</option>`).join("")}</optgroup>` : ""}
-      <optgroup label="Todas las materias">
-        ${COURSES.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("")}
-      </optgroup>
-    </select>
-
-    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Título del trabajo / examen / práctica</label>
-    <input type="text" id="pageTaskTitle" class="input-field" placeholder="Ej. Informe psicométrico, análisis de caso, ensayo...">
-
-    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Notas o detalles (opcional)</label>
-    <input type="text" id="pageTaskNotes" class="input-field" placeholder="Ej. Formato APA 7, subir a Campus Virtual...">
-
-    <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;">
-      <div>
-        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Fecha y hora de entrega</label>
-        <input type="datetime-local" id="pageTaskDue" class="input-field">
-      </div>
-      <div>
-        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Prioridad</label>
-        <select id="pageTaskPrio">
-          <option value="media">Media</option>
-          <option value="alta">Alta</option>
-          <option value="baja">Baja</option>
-        </select>
-      </div>
-    </div>
-
-    <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:14px;cursor:pointer;">
-      <input type="checkbox" id="pageTaskRemind" checked>
-      <span>Recordarme antes de la entrega</span>
-    </label>
-
-    <div style="display:flex;justify-content:flex-end;gap:8px;">
-      <button type="button" class="btn btn-outline" onclick="closeModal('newTaskModal')">Cancelar</button>
-      <button type="button" class="btn btn-primary" onclick="addPageTask()">+ Guardar tarea</button>
-    </div>
-  `;
-  openModal("newTaskModal");
-}
-
-function openTaskCategoryModal(category) {
-  taskFilter = category || "pending";
-  const titles = {
-    pending: "Tareas Pendientes",
-    overdue: "Tareas Vencidas",
-    done: "Tareas Completadas",
-    all: "Todas las Tareas"
-  };
-  const prioBadge = { alta: "b-curr", media: "b-plan", baja: "b-lock" };
-
-  const list = state.tasks.filter(t => {
-    if (taskFilter === "pending" && t.done) return false;
-    if (taskFilter === "overdue" && !isTaskOverdue(t)) return false;
-    if (taskFilter === "done" && !t.done) return false;
-    return true;
-  }).sort((a, b) => {
-    if (a.done !== b.done) return a.done ? 1 : -1;
-    return (a.due || "9999").localeCompare(b.due || "9999");
-  });
-
-  document.getElementById("taskCategoryModalBody").innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <div>
-        <span class="badge ${taskFilter === 'overdue' ? 'b-fail' : (taskFilter === 'done' ? 'b-app' : 'b-avail')}">${list.length} elementos</span>
-        <h2 style="margin:4px 0 0;font-size:17px;color:var(--primary);">${titles[taskFilter] || "Tareas"}</h2>
-      </div>
-      <div class="row-flex" style="gap:6px;">
-        <button type="button" class="btn btn-primary btn-sm" onclick="closeModal('taskCategoryModal'); openNewTaskModal();">+ Agregar</button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('taskCategoryModal')">✕</button>
-      </div>
-    </div>
-
-    <div class="filters" style="margin-bottom:10px;">
-      <button type="button" class="chip ${taskFilter === 'pending' ? 'active' : ''}" onclick="openTaskCategoryModal('pending')">Pendientes (${state.tasks.filter(t => !t.done).length})</button>
-      <button type="button" class="chip ${taskFilter === 'overdue' ? 'active' : ''}" onclick="openTaskCategoryModal('overdue')">Vencidas (${state.tasks.filter(isTaskOverdue).length})</button>
-      <button type="button" class="chip ${taskFilter === 'done' ? 'active' : ''}" onclick="openTaskCategoryModal('done')">Completadas (${state.tasks.filter(t => t.done).length})</button>
-      <button type="button" class="chip ${taskFilter === 'all' ? 'active' : ''}" onclick="openTaskCategoryModal('all')">Todas (${state.tasks.length})</button>
-    </div>
-
-    <div style="max-height:58vh;overflow-y:auto;">
-      ${list.length ? list.map(t => {
-        const c = getCourse(t.courseId);
-        const overdue = isTaskOverdue(t);
-        return `
-          <div class="task-item ${t.done ? 'done' : (overdue ? 'overdue' : '')}">
-            <div style="display:flex;align-items:flex-start;gap:9px;flex:1;min-width:0;cursor:pointer;" onclick="toggleTask('${t.id}'); openTaskCategoryModal('${taskFilter}');">
-              <input type="checkbox" ${t.done ? 'checked' : ''} style="margin-top:3px;">
-              <div style="min-width:0;">
-                <div style="font-size:13.5px;font-weight:800;word-break:break-word;">${escapeHtml(t.title)}</div>
-                <div style="font-size:12px;color:var(--primary);font-weight:700;">${c ? escapeHtml(c.name) : 'General'}</div>
-                ${t.notes ? `<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${escapeHtml(t.notes)}</div>` : ""}
-                <div class="badges" style="margin-top:5px;">
-                  ${overdue ? `<span class="badge b-fail">Vencida</span>` : ""}
-                  <span class="badge ${prioBadge[t.priority] || 'b-plan'}">Prioridad ${escapeHtml(t.priority || 'media')}</span>
-                  ${t.due ? `<span class="badge ${overdue ? 'b-fail' : 'b-avail'}">Entrega: ${formatDateTime(t.due)}</span>` : ""}
-                </div>
-              </div>
-            </div>
-            <div class="row-flex" style="gap:4px;flex-shrink:0;">
-              ${t.due ? `<button type="button" class="btn btn-outline btn-sm" title="Exportar alarma .ICS" onclick="exportSingleTaskICS('${t.id}')">.ICS</button>` : ""}
-              <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('taskCategoryModal'); openEditTaskModal('${t.id}');">Editar</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="deleteTask('${t.id}'); openTaskCategoryModal('${taskFilter}');">✕</button>
-            </div>
-          </div>
-        `;
-      }).join("") : `<p style="font-size:13px;color:var(--text-muted);padding:14px 4px;margin:0;">No hay tareas en esta categoría.</p>`}
-    </div>
-  `;
-  openModal("taskCategoryModal");
-}
-
-function renderTasksTab() {
-  const notifStatus = ("Notification" in window) ? Notification.permission : "unsupported";
-  const pendingCount = state.tasks.filter(t => !t.done).length;
-  const overdueCount = state.tasks.filter(isTaskOverdue).length;
-  const doneCount = state.tasks.filter(t => t.done).length;
-  const totalCount = state.tasks.length;
-
-  const leadOptions = [
-    { val: 15, label: "15 min antes" },
-    { val: 30, label: "30 min antes" },
-    { val: 60, label: "1 hora antes" },
-    { val: 180, label: "3 horas antes" },
-    { val: 720, label: "12 horas antes" },
-    { val: 1440, label: "1 día antes" }
-  ];
-
-  return `
-    <div class="tab-view-enter">
-      <div class="card">
-        <div class="section-title" style="margin-bottom:0;">
-          <div>
-            <span>Tareas y Entregas</span>
-            <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-top:2px;">Toca cualquier tarjeta para abrir su listado</div>
-          </div>
-          <div class="row-flex">
-            ${state.tasks.some(t => !t.done && t.due) ? `<button type="button" class="btn btn-outline btn-sm" onclick="exportAllTasksICS()">Exportar .ICS</button>` : ""}
-            <button type="button" class="btn btn-primary" onclick="openNewTaskModal()">+ Agregar tarea</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="stats-grid">
-        <button type="button" class="stat-box stat-box-btn" onclick="openTaskCategoryModal('pending')">
-          <div class="stat-label" style="display:flex;justify-content:space-between;align-items:center;">
-            <span>Pendientes</span>
-            <span style="color:var(--primary);font-weight:800;">Ver →</span>
-          </div>
-          <div class="stat-val">${pendingCount}</div>
-          <div class="stat-sub">Trabajos y prácticas activas</div>
-        </button>
-
-        <button type="button" class="stat-box stat-box-btn" onclick="openTaskCategoryModal('overdue')" style="border-color:rgba(220,38,38,0.45);">
-          <div class="stat-label" style="color:var(--red);display:flex;justify-content:space-between;align-items:center;">
-            <span>Vencidas</span>
-            <span style="font-weight:800;">Ver →</span>
-          </div>
-          <div class="stat-val" style="color:var(--red);">${overdueCount}</div>
-          <div class="stat-sub">Entregas pasadas de fecha</div>
-        </button>
-
-        <button type="button" class="stat-box stat-box-btn" onclick="openTaskCategoryModal('done')">
-          <div class="stat-label" style="display:flex;justify-content:space-between;align-items:center;">
-            <span>Completadas</span>
-            <span style="color:var(--green);font-weight:800;">Ver →</span>
-          </div>
-          <div class="stat-val" style="color:var(--green);">${doneCount}</div>
-          <div class="stat-sub">Historial terminado</div>
-        </button>
-
-        <button type="button" class="stat-box stat-box-btn" onclick="openTaskCategoryModal('all')">
-          <div class="stat-label" style="display:flex;justify-content:space-between;align-items:center;">
-            <span>Todas las tareas</span>
-            <span style="color:var(--primary);font-weight:800;">Ver →</span>
-          </div>
-          <div class="stat-val">${totalCount}</div>
-          <div class="stat-sub">Registro completo</div>
-        </button>
-      </div>
-
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-          <div style="min-width:0;flex:1 1 220px;">
-            <div style="font-size:14px;font-weight:800;color:var(--primary);">Avisos de Entregas</div>
-            <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">
-              Notifica mientras la app está abierta. Para alarmas en tu teléfono, exporta el calendario <code>.ICS</code>.
-            </div>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;max-width:340px;">
-            <select style="flex:1;min-width:130px;margin-bottom:0;font-size:12.5px;padding:7px 10px;" onchange="updateNotifyLead(this.value)">
-              ${leadOptions.map(o => `<option value="${o.val}" ${(state.settings.notifyBeforeMin || 60) === o.val ? "selected" : ""}>Avisar ${o.label}</option>`).join("")}
-            </select>
-            ${notifStatus !== "granted"
-              ? `<button class="btn btn-primary btn-sm" style="flex:1;white-space:nowrap;" onclick="requestNotificationsPermission()">Activar avisos</button>`
-              : `<button class="btn btn-outline btn-sm" style="flex:1;white-space:nowrap;" onclick="sendTestTaskNotification()">Probar aviso</button>`
-            }
+          <div style="margin-top:12px;">
+            <button class="btn btn-green" style="width:100%;" onclick="confirmFinalScheduleOption()">
+              Confirmar horario en Semestre Actual
+            </button>
           </div>
         </div>
       </div>
@@ -3742,7 +3810,7 @@ function renderCurrentTab() {
       <div class="card">
         <div class="section-title">
           <span>Tareas, Entrevistas y Prácticas Pendientes (${pendingAll.length})</span>
-          <button class="btn btn-primary btn-sm" onclick="switchTab('tasks')">Ver todas / + Nueva</button>
+          <button class="btn btn-primary btn-sm" onclick="openNewTaskModal()">+ Nueva tarea</button>
         </div>
         ${pendingAll.length ? `
           <div class="quick-task-strip">
@@ -3763,7 +3831,7 @@ function renderCurrentTab() {
               `;
             }).join("")}
           </div>
-        ` : `<div style="font-size:13px;color:var(--text-muted);">Aún no tienes tareas pendientes. Toca <strong>Ver todas / + Nueva</strong> para agregar la primera.</div>`}
+        ` : `<div style="font-size:13px;color:var(--text-muted);">Aún no tienes tareas pendientes. Toca <strong>+ Nueva tarea</strong> para agregar la primera.</div>`}
       </div>
 
       <div class="split-layout">
@@ -3937,6 +4005,86 @@ function exportAllTasksICS() {
   showToast(`${datedTasks.length} entregas exportadas a .ICS`);
 }
 
+function applyTaskTemplate(prefix, prio = "media") {
+  const titleInput = document.getElementById("pageTaskTitle");
+  const prioSelect = document.getElementById("pageTaskPrio");
+  if (titleInput) {
+    titleInput.value = prefix + " ";
+    titleInput.focus();
+  }
+  if (prioSelect) prioSelect.value = prio;
+}
+
+function openNewTaskModal() {
+  const templates = [
+    { label: "Reporte de Práctica", prio: "alta" },
+    { label: "Análisis de Caso", prio: "alta" },
+    { label: "Cámara de Gesell", prio: "media" },
+    { label: "Ensayo APA 7", prio: "media" },
+    { label: "Examen Parcial", prio: "alta" }
+  ];
+
+  document.getElementById("newTaskModalBody").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div>
+        <span class="badge b-avail">Nueva entrega</span>
+        <h2 style="margin:4px 0 0;font-size:17px;color:var(--primary);">Agregar Tarea o Trabajo</h2>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('newTaskModal')">✕</button>
+    </div>
+
+    <div style="font-size:11.5px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">Plantillas rápidas (Psicología):</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+      ${templates.map(tp => `
+        <button type="button" class="chip" style="font-size:11.5px;padding:5px 10px;" onclick="applyTaskTemplate('${tp.label}', '${tp.prio}')">
+          + ${tp.label}
+        </button>
+      `).join("")}
+    </div>
+
+    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Materia asociada</label>
+    <select id="pageTaskCourse">
+      <option value="">General / Sin materia</option>
+      ${state.currentIds.length ? `<optgroup label="Cursando Actual">${state.currentIds.map(id => `<option value="${id}">${escapeHtml(getCourse(id)?.name || id)}</option>`).join("")}</optgroup>` : ""}
+      <optgroup label="Todas las materias">
+        ${COURSES.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("")}
+      </optgroup>
+    </select>
+
+    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Título del trabajo / examen / práctica</label>
+    <input type="text" id="pageTaskTitle" class="input-field" placeholder="Ej. Informe psicométrico, análisis de caso...">
+
+    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Notas o detalles (opcional)</label>
+    <input type="text" id="pageTaskNotes" class="input-field" placeholder="Ej. Formato APA 7, subir a Campus Virtual...">
+
+    <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;">
+      <div>
+        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Fecha y hora de entrega</label>
+        <input type="datetime-local" id="pageTaskDue" class="input-field">
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Prioridad</label>
+        <select id="pageTaskPrio">
+          <option value="media">Media</option>
+          <option value="alta">Alta</option>
+          <option value="baja">Baja</option>
+        </select>
+      </div>
+    </div>
+
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:14px;cursor:pointer;">
+      <input type="checkbox" id="pageTaskRemind" checked>
+      <span>Recordarme antes de la entrega</span>
+    </label>
+
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" class="btn btn-outline" onclick="closeModal('newTaskModal')">Cancelar</button>
+      <button type="button" class="btn btn-primary" onclick="addPageTask()">+ Guardar tarea</button>
+    </div>
+  `;
+  openModal("newTaskModal");
+}
+
 function addPageTask() {
   const titleEl = document.getElementById("pageTaskTitle");
   const title = (titleEl?.value || "").trim();
@@ -3965,6 +4113,162 @@ function addPageTask() {
   closeModal("newTaskModal");
   showToast("Tarea guardada");
   render();
+}
+
+function openTaskCategoryModal(category) {
+  taskFilter = category || "pending";
+  const titles = {
+    pending: "Tareas Pendientes",
+    overdue: "Entregas Vencidas",
+    done: "Tareas Completadas",
+    all: "Todas las Tareas"
+  };
+
+  const list = state.tasks.filter(t => {
+    if (taskFilter === "pending" && t.done) return false;
+    if (taskFilter === "overdue" && !isTaskOverdue(t)) return false;
+    if (taskFilter === "done" && !t.done) return false;
+    return true;
+  }).sort((a, b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    return (a.due || "9999").localeCompare(b.due || "9999");
+  });
+
+  const prioBadge = { alta: "b-curr", media: "b-plan", baja: "b-lock" };
+
+  document.getElementById("taskListModalBody").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
+      <div>
+        <span class="badge b-avail">${list.length} elemento(s)</span>
+        <h2 style="margin:4px 0 0;font-size:17px;color:var(--primary);">${titles[taskFilter] || "Tareas"}</h2>
+      </div>
+      <div class="row-flex" style="gap:6px;">
+        ${list.some(t => !t.done && t.due) ? `<button class="btn btn-outline btn-sm" onclick="exportAllTasksICS()">.ICS</button>` : ""}
+        <button class="btn btn-outline btn-sm" onclick="closeModal('taskListModal')">✕</button>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px;max-height:62vh;overflow-y:auto;">
+      ${list.length ? list.map(t => {
+        const c = getCourse(t.courseId);
+        const overdue = isTaskOverdue(t);
+        return `
+          <div class="task-item ${t.done ? 'done' : (overdue ? 'overdue' : '')}" style="margin-bottom:0;">
+            <div style="display:flex;align-items:flex-start;gap:9px;flex:1;min-width:0;cursor:pointer;" onclick="toggleTask('${t.id}'); openTaskCategoryModal('${taskFilter}');">
+              <input type="checkbox" ${t.done ? 'checked' : ''} style="margin-top:3px;">
+              <div style="min-width:0;">
+                <div style="font-size:13.5px;font-weight:800;word-break:break-word;">${escapeHtml(t.title)}</div>
+                <div style="font-size:12px;color:var(--primary);font-weight:700;">${c ? escapeHtml(c.name) : 'General'}</div>
+                ${t.notes ? `<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${escapeHtml(t.notes)}</div>` : ""}
+                <div class="badges" style="margin-top:5px;">
+                  ${overdue ? `<span class="badge b-fail">Vencida</span>` : ""}
+                  <span class="badge ${prioBadge[t.priority] || 'b-plan'}">Prioridad ${escapeHtml(t.priority || 'media')}</span>
+                  ${t.due ? `<span class="badge ${overdue ? 'b-fail' : 'b-avail'}">Entrega: ${formatDateTime(t.due)}</span>` : ""}
+                </div>
+              </div>
+            </div>
+            <div class="row-flex" style="gap:4px;flex-shrink:0;">
+              ${t.due ? `<button class="btn btn-outline btn-sm" title="Exportar al calendario" onclick="exportSingleTaskICS('${t.id}')">.ICS</button>` : ""}
+              <button class="btn btn-outline btn-sm" onclick="closeModal('taskListModal'); openEditTaskModal('${t.id}');">Editar</button>
+              <button class="btn btn-outline btn-sm" onclick="deleteTask('${t.id}'); openTaskCategoryModal('${taskFilter}');">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:18px 0;">No hay tareas en esta categoría.</div>`}
+    </div>
+
+    <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <button class="btn btn-primary btn-sm" onclick="closeModal('taskListModal'); openNewTaskModal();">+ Agregar tarea</button>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('taskListModal')">Cerrar</button>
+    </div>
+  `;
+  openModal("taskListModal");
+}
+
+function renderTasksTab() {
+  const notifStatus = ("Notification" in window) ? Notification.permission : "unsupported";
+  const pendingCount = state.tasks.filter(t => !t.done).length;
+  const overdueCount = state.tasks.filter(isTaskOverdue).length;
+  const doneCount = state.tasks.filter(t => t.done).length;
+
+  const leadOptions = [
+    { val: 15, label: "15 min antes" },
+    { val: 30, label: "30 min antes" },
+    { val: 60, label: "1 hora antes" },
+    { val: 180, label: "3 horas antes" },
+    { val: 720, label: "12 horas antes" },
+    { val: 1440, label: "1 día antes" }
+  ];
+
+  return `
+    <div class="tab-view-enter">
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:16px;font-weight:800;color:var(--text);">Mis Entregas y Trabajos</div>
+          <div style="font-size:12.5px;color:var(--text-muted);">Toca un bloque para abrir esa categoría o agrega una entrega nueva.</div>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="openNewTaskModal()">+ Agregar tarea</button>
+      </div>
+
+      <div class="stats-grid">
+        <button type="button" class="stat-box" onclick="openTaskCategoryModal('pending')" style="text-align:left;cursor:pointer;">
+          <div class="stat-label" style="display:flex;justify-content:space-between;">
+            <span>Pendientes</span>
+            <span style="color:var(--primary);">Abrir →</span>
+          </div>
+          <div class="stat-val">${pendingCount}</div>
+          <div class="stat-sub">Trabajos y prácticas activas</div>
+        </button>
+
+        <button type="button" class="stat-box" onclick="openTaskCategoryModal('overdue')" style="text-align:left;cursor:pointer;border-color:rgba(220,38,38,0.45);">
+          <div class="stat-label" style="color:var(--red);display:flex;justify-content:space-between;">
+            <span>Vencidas</span>
+            <span>Abrir →</span>
+          </div>
+          <div class="stat-val" style="color:var(--red);">${overdueCount}</div>
+          <div class="stat-sub">Entregas pasadas de fecha</div>
+        </button>
+
+        <button type="button" class="stat-box" onclick="openTaskCategoryModal('done')" style="text-align:left;cursor:pointer;">
+          <div class="stat-label" style="display:flex;justify-content:space-between;">
+            <span>Completadas</span>
+            <span style="color:var(--green);">Abrir →</span>
+          </div>
+          <div class="stat-val" style="color:var(--green);">${doneCount}</div>
+          <div class="stat-sub">Historial terminado</div>
+        </button>
+
+        <button type="button" class="stat-box" onclick="openTaskCategoryModal('all')" style="text-align:left;cursor:pointer;">
+          <div class="stat-label" style="display:flex;justify-content:space-between;">
+            <span>Todas las tareas</span>
+            <span style="color:var(--primary);">Abrir →</span>
+          </div>
+          <div class="stat-val">${state.tasks.length}</div>
+          <div class="stat-sub">Ver listado completo</div>
+        </button>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div style="min-width:0;flex:1 1 220px;">
+            <div style="font-size:14px;font-weight:800;color:var(--primary);">Avisos de Entregas</div>
+            <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">
+              Notifica mientras la app está abierta (${leadOptions.find(o => o.val === (state.settings.notifyBeforeMin || 60))?.label || "1 hora antes"}).
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;max-width:340px;">
+            <select style="flex:1;min-width:130px;margin-bottom:0;font-size:12.5px;padding:7px 10px;" onchange="updateNotifyLead(this.value)">
+              ${leadOptions.map(o => `<option value="${o.val}" ${(state.settings.notifyBeforeMin || 60) === o.val ? "selected" : ""}>Avisar ${o.label}</option>`).join("")}
+            </select>
+            ${notifStatus !== "granted"
+              ? `<button class="btn btn-primary btn-sm" style="flex:1;white-space:nowrap;" onclick="requestNotificationsPermission()">Activar avisos</button>`
+              : `<button class="btn btn-outline btn-sm" style="flex:1;white-space:nowrap;" onclick="sendTestTaskNotification()">Probar aviso</button>`
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
 }
 
 function openEditTaskModal(id) {
@@ -4121,14 +4425,6 @@ function closeQrSyncModal() {
   closeModal("qrSyncModal");
 }
 
-function updateHoursField(key, val) {
-  const num = Math.max(0, parseInt(val, 10) || 0);
-  if (!state.hours) state.hours = defaultState().hours;
-  state.hours[key] = num;
-  saveState();
-  render();
-}
-
 function openHoursEditModal(type) {
   const h = state.hours || defaultState().hours;
   const isPrac = type === "practicas";
@@ -4181,10 +4477,6 @@ function saveHoursFromModal(type) {
   render();
 }
 
-function printAcademicProgress() {
-  window.print();
-}
-
 function renderProgressTab() {
   const appCreds = getApprovedCredits();
   const pct = Math.min(100, Math.round((appCreds / TOTAL_CREDITS_PLAN) * 100));
@@ -4193,30 +4485,24 @@ function renderProgressTab() {
   const pracPct = Math.min(100, Math.round(((h.practicasDone || 0) / (h.practicasGoal || 240)) * 100));
   const servPct = Math.min(100, Math.round(((h.servicioDone || 0) / (h.servicioGoal || 480)) * 100));
   const missingCourses = COURSES.filter(c => !state.approvedIds.includes(c.id));
-  const approvedCourses = COURSES.filter(c => state.approvedIds.includes(c.id));
   const info = state.studentInfo || {};
-  const todayLabel = new Date().toLocaleDateString("es-MX", { day: "2-digit", month: "long", year: "numeric" });
 
   return `
     <div class="tab-view-enter">
-      <div class="print-only-header" style="display:none;">
-        <h2 style="margin:0;color:#6b21a8;font-size:20px;">Universidad Autónoma de Ciudad Juárez (UACJ) — ICSA</h2>
-        <div style="font-size:14px;font-weight:700;margin-top:2px;">Licenciatura en Psicología · Resumen de Avance Curricular</div>
-        <div style="font-size:12px;color:#4b5563;margin-top:4px;">
-          ${info.matricula ? `Matrícula: <strong>${escapeHtml(info.matricula)}</strong> · ` : ""}
-          ${info.email ? `Correo: ${escapeHtml(info.email)} · ` : ""}
-          Fecha de emisión: ${escapeHtml(todayLabel)}
-        </div>
-      </div>
-
       <div class="card">
         <div class="section-title">
           <span>Progreso Académico y Horas</span>
-          <div class="row-flex no-print">
-            <button class="btn btn-primary btn-sm" onclick="printAcademicProgress()">🖨 Imprimir / Guardar PDF</button>
+          <div class="row-flex no-print" style="gap:6px;">
+            <button class="btn btn-primary btn-sm" onclick="window.print()">🖨 Imprimir / PDF</button>
             <button class="btn btn-outline btn-sm" onclick="switchTab('map')">← Volver</button>
           </div>
         </div>
+        ${(info.matricula || info.email) ? `
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">
+            ${info.matricula ? `<strong>Matrícula:</strong> ${escapeHtml(info.matricula)}` : ""}
+            ${info.email ? ` · <strong>Correo:</strong> ${escapeHtml(info.email)}` : ""}
+          </div>
+        ` : ""}
         <div class="stats-grid" style="margin-bottom:0;">
           <div class="stat-box">
             <div class="stat-label">Avance Total</div>
@@ -4228,66 +4514,40 @@ function renderProgressTab() {
             <div class="stat-val">${avg ?? "—"}</div>
             <div class="stat-sub">${avg ? "Materias calificadas" : "Sin calificaciones aún"}</div>
           </div>
-          <button type="button" class="stat-box" onclick="openHoursEditModal('practicas')" style="text-align:left;cursor:pointer;border:1.5px solid var(--primary-border);transition:transform 0.16s ease;">
+          <button type="button" class="stat-box" onclick="openHoursEditModal('practicas')" style="text-align:left;cursor:pointer;border:1.5px solid var(--primary-border);">
             <div class="stat-label" style="display:flex;justify-content:space-between;align-items:center;">
               <span>Prácticas Profesionales</span>
-              <span class="no-print" style="font-size:11px;color:var(--primary);">✎ Editar</span>
+              <span style="font-size:11px;color:var(--primary);" class="no-print">✎ Editar</span>
             </div>
             <div class="stat-val">${pracPct}%</div>
-            <div class="stat-sub">${h.practicasDone || 0} / ${h.practicasGoal || 240} hrs</div>
+            <div class="stat-sub">${h.practicasDone || 0} / ${h.practicasGoal || 240} hrs · Toca para registrar</div>
           </button>
-          <button type="button" class="stat-box" onclick="openHoursEditModal('servicio')" style="text-align:left;cursor:pointer;border:1.5px solid var(--primary-border);transition:transform 0.16s ease;">
+          <button type="button" class="stat-box" onclick="openHoursEditModal('servicio')" style="text-align:left;cursor:pointer;border:1.5px solid var(--primary-border);">
             <div class="stat-label" style="display:flex;justify-content:space-between;align-items:center;">
               <span>Servicio Social</span>
-              <span class="no-print" style="font-size:11px;color:var(--primary);">✎ Editar</span>
+              <span style="font-size:11px;color:var(--primary);" class="no-print">✎ Editar</span>
             </div>
             <div class="stat-val">${servPct}%</div>
-            <div class="stat-sub">${h.servicioDone || 0} / ${h.servicioGoal || 480} hrs</div>
+            <div class="stat-sub">${h.servicioDone || 0} / ${h.servicioGoal || 480} hrs · Toca para registrar</div>
           </button>
         </div>
       </div>
 
-      <div class="split-layout">
-        <div class="card">
-          <div class="section-title">
-            <span>Materias Aprobadas (${approvedCourses.length})</span>
-            <span style="font-size:11.5px;color:var(--green);font-weight:700;">${appCreds} créd.</span>
-          </div>
-          <div style="max-height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;">
-            ${approvedCourses.length ? approvedCourses.map(c => {
-              const gr = state.grades?.[c.id];
-              return `
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);">
-                  <div style="min-width:0;">
-                    <div style="font-size:13px;font-weight:800;">${escapeHtml(c.name)}</div>
-                    <div style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(c.code)} · Nivel ${escapeHtml(c.level)}</div>
-                  </div>
-                  <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                    ${typeof gr === "number" ? `<span class="badge b-app">Calif: ${gr}</span>` : ""}
-                    <span class="badge b-avail">${c.credits} cr.</span>
-                  </div>
-                </div>
-              `;
-            }).join("") : `<p style="font-size:13px;color:var(--text-muted);margin:0;">Aún no tienes materias aprobadas registradas.</p>`}
-          </div>
+      <div class="card">
+        <div class="section-title">
+          <span>Materias Faltantes (${missingCourses.length})</span>
+          <span style="font-size:11.5px;color:var(--text-muted);font-weight:600;">Solo lectura</span>
         </div>
-
-        <div class="card">
-          <div class="section-title">
-            <span>Materias Faltantes (${missingCourses.length})</span>
-            <span style="font-size:11.5px;color:var(--text-muted);font-weight:600;">${Math.max(0, TOTAL_CREDITS_PLAN - appCreds)} créd. restantes</span>
-          </div>
-          <div style="max-height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;">
-            ${missingCourses.length ? missingCourses.map(c => `
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);">
-                <div style="min-width:0;">
-                  <div style="font-size:13px;font-weight:800;">${escapeHtml(c.name)}</div>
-                  <div style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(c.code)} · Nivel ${escapeHtml(c.level)}</div>
-                </div>
-                <span class="badge b-lock" style="flex-shrink:0;">${c.credits} cr.</span>
+        <div style="max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;">
+          ${missingCourses.length ? missingCourses.map(c => `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);">
+              <div style="min-width:0;">
+                <div style="font-size:13px;font-weight:800;">${escapeHtml(c.name)}</div>
+                <div style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(c.code)} · Nivel ${escapeHtml(c.level)}</div>
               </div>
-            `).join("") : `<p style="font-size:13px;color:var(--green);font-weight:700;margin:0;">¡Felicidades! Has aprobado todas las materias del plan.</p>`}
-          </div>
+              <span class="badge b-lock" style="flex-shrink:0;">${c.credits} cr.</span>
+            </div>
+          `).join("") : `<p style="font-size:13px;color:var(--green);font-weight:700;margin:0;">¡Felicidades! Has aprobado todas las materias del plan.</p>`}
         </div>
       </div>
     </div>
@@ -4388,7 +4648,7 @@ function renderSettingsTab() {
         <div class="card">
           <div class="section-title"><span>Sincronización QR Privada (Bidireccional)</span></div>
           <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 12px;">
-            Muestra tu QR solo cuando vayas a transferir datos, o escanéalo desde el otro dispositivo para <strong>combinar ambos equipos sin perder avances</strong>.
+            Muestra tu QR solo cuando vayas a transferir datos, o escanéalo desde el otro dispositivo (iOS / Android) para <strong>combinar ambos equipos sin perder avances</strong>.
           </p>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
             <button class="btn btn-primary" onclick="openShowQrModal()">Mostrar mi QR</button>
@@ -4430,223 +4690,17 @@ function updateNotifyLead(val) {
 
 function requestNotificationsPermission() {
   if (!("Notification" in window)) {
-    showToast("Tu navegador no soporta notificaciones; usa exportar .ICS");
+    showToast("Tu navegador no soporta notificaciones");
     return;
   }
-  Notification.requestPermission().then((perm) => {
-    if (perm === "granted") {
-      checkDueTaskReminders();
-      showToast("Avisos automáticos activados");
-    }
-    render();
-  });
+  Notification.requestPermission().then(() => render());
 }
 
 function sendTestTaskNotification() {
   if ("Notification" in window && Notification.permission === "granted") {
-    new Notification("Psicología UACJ", { body: "Los recordatorios automáticos de entregas están activos." });
+    new Notification("Psicología UACJ", { body: "Los recordatorios de entregas están activos." });
   }
   showToast("Aviso de prueba enviado");
-}
-
-function checkDueTaskReminders() {
-  const now = Date.now();
-  const leadMs = (state.settings?.notifyBeforeMin || 60) * 60 * 1000;
-  let changed = false;
-
-  (state.tasks || []).forEach(t => {
-    if (t.done || !t.remind || t.notified || !t.due) return;
-    const dueMs = new Date(t.due).getTime();
-    if (isNaN(dueMs)) return;
-    const diff = dueMs - now;
-    if (diff <= leadMs && diff > -86400000) {
-      t.notified = true;
-      changed = true;
-      const c = getCourse(t.courseId);
-      const label = c ? `${t.title} (${c.name})` : t.title;
-      if ("Notification" in window && Notification.permission === "granted") {
-        try {
-          new Notification("Entrega próxima · Psicología UACJ", {
-            body: `${label} — ${formatDateTime(t.due)}`
-          });
-        } catch (e) {}
-      }
-      showToast(`⏰ Entrega próxima: ${label}`);
-    }
-  });
-
-  if (changed) saveState();
-}
-
-function buildOfflineQrMatrix(text) {
-  const bytes = Array.from(new TextEncoder().encode(text));
-  const versions = [
-    { v: 6, cap: 134, ec: 18 },
-    { v: 8, cap: 192, ec: 24 },
-    { v: 10, cap: 271, ec: 18 },
-    { v: 12, cap: 367, ec: 24 },
-    { v: 14, cap: 458, ec: 30 },
-    { v: 17, cap: 644, ec: 28 },
-    { v: 20, cap: 858, ec: 28 }
-  ];
-  const spec = versions.find(x => bytes.length <= x.cap);
-  if (!spec) return null;
-
-  const ver = spec.v;
-  const size = ver * 4 + 17;
-  const mod = Array.from({ length: size }, () => Array(size).fill(null));
-  const res = Array.from({ length: size }, () => Array(size).fill(false));
-
-  const setFinder = (r, c) => {
-    for (let dy = -1; dy <= 7; dy++) {
-      for (let dx = -1; dx <= 7; dx++) {
-        const y = r + dy, x = c + dx;
-        if (y < 0 || y >= size || x < 0 || x >= size) continue;
-        const inOuter = dy >= 0 && dy <= 6 && dx >= 0 && dx <= 6;
-        const inCore = dy >= 2 && dy <= 4 && dx >= 2 && dx <= 4;
-        const onBorder = dy === 0 || dy === 6 || dx === 0 || dx === 6;
-        mod[y][x] = inOuter && (onBorder || inCore);
-        res[y][x] = true;
-      }
-    }
-  };
-  setFinder(0, 0);
-  setFinder(0, size - 7);
-  setFinder(size - 7, 0);
-
-  for (let i = 8; i < size - 8; i++) {
-    mod[6][i] = i % 2 === 0; res[6][i] = true;
-    mod[i][6] = i % 2 === 0; res[i][6] = true;
-  }
-
-  const alignPos = [6, Math.floor(size / 2), size - 7];
-  for (const ay of alignPos) {
-    for (const ax of alignPos) {
-      if (res[ay][ax]) continue;
-      for (let dy = -2; dy <= 2; dy++) {
-        for (let dx = -2; dx <= 2; dx++) {
-          mod[ay + dy][ax + dx] = Math.abs(dy) === 2 || Math.abs(dx) === 2 || (dy === 0 && dx === 0);
-          res[ay + dy][ax + dx] = true;
-        }
-      }
-    }
-  }
-
-  for (let i = 0; i < 9; i++) {
-    if (i !== 6) { res[8][i] = true; res[i][8] = true; }
-  }
-  for (let i = 0; i < 8; i++) {
-    res[8][size - 1 - i] = true;
-    res[size - 1 - i][8] = true;
-  }
-  mod[size - 8][8] = true; res[size - 8][8] = true;
-
-  if (ver >= 7) {
-    for (let i = 0; i < 6; i++) {
-      for (let j = 0; j < 3; j++) {
-        res[i][size - 11 + j] = true;
-        res[size - 11 + j][i] = true;
-      }
-    }
-  }
-
-  const bits = [];
-  const pushBits = (val, len) => {
-    for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
-  };
-  pushBits(0b0100, 4);
-  pushBits(bytes.length, ver >= 10 ? 16 : 8);
-  bytes.forEach(b => pushBits(b, 8));
-  pushBits(0, 4);
-  while (bits.length % 8 !== 0) bits.push(0);
-
-  const codewords = [];
-  for (let i = 0; i < bits.length; i += 8) {
-    let cw = 0;
-    for (let b = 0; b < 8; b++) cw = (cw << 1) | bits[i + b];
-    codewords.push(cw);
-  }
-  const padBytes = [0xec, 0x11];
-  while (codewords.length < spec.cap) {
-    codewords.push(padBytes[codewords.length % 2]);
-  }
-
-  const gfExp = new Array(512);
-  const gfLog = new Array(256);
-  let x = 1;
-  for (let i = 0; i < 255; i++) {
-    gfExp[i] = x;
-    gfLog[x] = i;
-    x <<= 1;
-    if (x & 0x100) x ^= 0x11d;
-  }
-  for (let i = 255; i < 512; i++) gfExp[i] = gfExp[i - 255];
-  const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : gfExp[gfLog[a] + gfLog[b]];
-
-  let poly = [1];
-  for (let i = 0; i < spec.ec; i++) {
-    const next = new Array(poly.length + 1).fill(0);
-    for (let j = 0; j < poly.length; j++) {
-      next[j] ^= poly[j];
-      next[j + 1] ^= gfMul(poly[j], gfExp[i]);
-    }
-    poly = next;
-  }
-
-  const rem = codewords.concat(new Array(spec.ec).fill(0));
-  for (let i = 0; i < codewords.length; i++) {
-    const factor = rem[i];
-    if (factor !== 0) {
-      for (let j = 0; j < poly.length; j++) {
-        rem[i + j] ^= gfMul(poly[j], factor);
-      }
-    }
-  }
-  const fullStream = codewords.concat(rem.slice(codewords.length));
-  const allBits = [];
-  fullStream.forEach(cw => { for (let i = 7; i >= 0; i--) allBits.push((cw >> i) & 1); });
-
-  let bitIdx = 0;
-  let up = true;
-  for (let col = size - 1; col > 0; col -= 2) {
-    if (col === 6) col--;
-    for (let step = 0; step < size; step++) {
-      const row = up ? (size - 1 - step) : step;
-      for (let dx = 0; dx < 2; dx++) {
-        const c = col - dx;
-        if (!res[row][c]) {
-          const bit = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
-          const mask = ((row + c) % 2) === 0 ? 1 : 0;
-          mod[row][c] = (bit ^ mask) === 1;
-        }
-      }
-    }
-    up = !up;
-  }
-
-  const fmtBits = [1,1,1,0,1,1,1,1,1,0,0,0,1,0,0];
-  for (let i = 0; i < 6; i++) mod[8][i] = fmtBits[i] === 1;
-  mod[8][7] = fmtBits[6] === 1;
-  mod[8][8] = fmtBits[7] === 1;
-  mod[7][8] = fmtBits[8] === 1;
-  for (let i = 9; i < 15; i++) mod[14 - i][8] = fmtBits[i] === 1;
-  for (let i = 0; i < 8; i++) mod[8][size - 1 - i] = fmtBits[i] === 1;
-  for (let i = 8; i < 15; i++) mod[size - 15 + i][8] = fmtBits[i] === 1;
-
-  return mod;
-}
-
-function renderOfflineQrSvg(text, px = 210) {
-  const matrix = buildOfflineQrMatrix(text);
-  if (!matrix) return null;
-  const n = matrix.length;
-  let rects = "";
-  for (let y = 0; y < n; y++) {
-    for (let x = 0; x < n; x++) {
-      if (matrix[y][x]) rects += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
-    }
-  }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" width="${px}" height="${px}" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="#ffffff"/><g fill="#1b1028">${rects}</g></svg>`;
 }
 
 function openShowQrModal() {
@@ -4655,99 +4709,216 @@ function openShowQrModal() {
   state.lastBackupAt = new Date().toISOString();
   saveState();
 
-  const qrSvg = renderOfflineQrSvg(compactCode, 210);
-
   document.getElementById("qrSyncModalBody").innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
       <div>
-        <span class="badge b-avail">QR Universal</span>
+        <span class="badge b-avail">QR Privado</span>
         <h2 style="margin:4px 0 0;font-size:17px;color:var(--primary);">Mi Código QR de Respaldo</h2>
       </div>
       <button class="btn btn-outline btn-sm" onclick="closeQrSyncModal()">✕</button>
     </div>
     <p style="font-size:12.5px;color:var(--text-muted);margin:4px 0 12px;">
-      Escanéalo desde <strong>Ajustes → Leer QR con cámara</strong> en tu otro equipo (iPhone, Android o PC), o tócalo para copiar el código.
+      Escanéalo desde <strong>Ajustes → Leer QR con cámara</strong> en tu otro dispositivo, o toca el cuadro QR para copiar el código.
     </p>
-    <div id="qrCanvasContainer" onclick="copyTextValue('${compactCode}', 'Código QR copiado al portapapeles')" title="Toca para copiar el código" style="width:234px;height:234px;margin:0 auto 12px;padding:12px;background:#ffffff;border-radius:18px;border:2px solid var(--primary-border);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.08);">
-      ${qrSvg || `<canvas id="qrFallbackCanvas"></canvas>`}
-    </div>
+    <div id="qrCanvasContainer" onclick="copyTextValue('${compactCode}', 'Código QR copiado al portapapeles')" title="Toca para copiar el código" style="width:234px;height:234px;margin:0 auto 12px;padding:12px;background:#ffffff;border-radius:18px;border:2px solid var(--primary-border);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.08);"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
       <button class="btn btn-primary btn-sm" onclick="copyTextValue('${compactCode}', 'Código copiado')">Copiar código</button>
       <button class="btn btn-green btn-sm" onclick="openScanQrModal()">Leer QR del otro</button>
     </div>
   `;
   openModal("qrSyncModal");
-  if (!qrSvg && window.QRCode && typeof window.QRCode.toCanvas === "function") {
-    const fbCanvas = document.getElementById("qrFallbackCanvas");
-    if (fbCanvas) {
-      window.QRCode.toCanvas(fbCanvas, compactCode, { width: 210, margin: 1 }, () => {});
-    }
-  }
+
+  setTimeout(() => {
+    const container = document.getElementById("qrCanvasContainer");
+    if (!container) return;
+    container.innerHTML = "";
+    try {
+      if (typeof QRCode !== "undefined") {
+        new QRCode(container, {
+          text: compactCode,
+          width: 210,
+          height: 210,
+          colorDark: "#1b1028",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.L
+        });
+        return;
+      }
+    } catch (e) {}
+    const fallbackImg = document.createElement("img");
+    fallbackImg.alt = "Código QR";
+    fallbackImg.style.width = "210px";
+    fallbackImg.style.height = "210px";
+    fallbackImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=210x210&ecc=L&data=" + encodeURIComponent(compactCode);
+    container.appendChild(fallbackImg);
+  }, 40);
 }
 
 function getCompactQrCode() {
-  const mini = {
-    a: state.approvedIds || [],
-    c: state.currentIds || [],
-    p: state.plannedIds || [],
-    f: state.failedIds || [],
-    g: state.grades || {},
-    h: state.hours || {},
-    t: (state.tasks || []).map(x => ({
-      i: x.id,
-      c: x.courseId,
-      t: x.title,
-      n: x.notes,
-      d: x.due,
-      p: x.priority,
-      r: x.remind ? 1 : 0,
-      o: x.done ? 1 : 0
-    })),
-    s: state.currentSchedule || [],
-    o: state.courseOverrides || {},
-    u: state.customCourses || [],
-    m: state.studentInfo ? { m: state.studentInfo.matricula || "", e: state.studentInfo.email || "" } : {}
+  const idxOf = (id) => {
+    const i = BASE_COURSES.findIndex(c => c.id === id);
+    return i >= 0 ? i : id;
   };
-  return btoa(unescape(encodeURIComponent(JSON.stringify(mini))));
+  const compactGrades = {};
+  Object.entries(state.grades || {}).forEach(([k, v]) => {
+    if (typeof v === "number" && !isNaN(v)) compactGrades[idxOf(k)] = v;
+  });
+  const payload = {
+    v: 2,
+    a: (state.approvedIds || []).map(idxOf),
+    c: (state.currentIds || []).map(idxOf),
+    p: (state.plannedIds || []).map(idxOf),
+    f: (state.failedIds || []).map(idxOf),
+    g: compactGrades,
+    h: state.hours ? [state.hours.practicasDone || 0, state.hours.practicasGoal || 240, state.hours.servicioDone || 0, state.hours.servicioGoal || 480] : [0, 240, 0, 480],
+    t: (state.tasks || []).slice(0, 15).map(x => [x.title, x.courseId ? idxOf(x.courseId) : "", x.due || "", x.done ? 1 : 0, x.priority || "media"])
+  };
+  const jsonStr = JSON.stringify(payload);
+  return btoa(unescape(encodeURIComponent(jsonStr)));
 }
 
-function parseIncomingPayload(rawText) {
-  if (!rawText) return null;
-  let clean = String(rawText).trim();
-  if (clean.startsWith("UJCPSI2:")) {
-    const mini = JSON.parse(decodeURIComponent(escape(atob(clean.slice(8)))));
-    if (!mini || !Array.isArray(mini.a)) return null;
-    return {
-      ...defaultState(),
-      approvedIds: mini.a || [],
-      currentIds: mini.c || [],
-      plannedIds: mini.p || [],
-      failedIds: mini.f || [],
-      grades: mini.g || {},
-      hours: { ...defaultState().hours, ...(mini.h || {}) },
-      tasks: (mini.t || []).map(x => ({
-        id: x.i,
-        courseId: x.c || "",
-        title: x.t || "",
-        notes: x.n || "",
-        due: x.d || "",
-        priority: x.p || "media",
-        remind: !!x.r,
-        done: !!x.o,
-        notified: false
-      })),
-      currentSchedule: mini.s || [],
-      courseOverrides: mini.o || {},
-      customCourses: mini.u || [],
-      studentInfo: { matricula: mini.m?.m || "", email: mini.m?.e || "", prompted: true }
-    };
+function decodeTransferredState(rawStr) {
+  let clean = (rawStr || "").trim();
+  if (!clean) return null;
+  if (clean.includes("#data=")) {
+    clean = clean.split("#data=")[1];
   }
-  if (clean.startsWith("UJCPSI:")) clean = clean.slice(7);
-  else if (clean.includes("#data=")) clean = clean.split("#data=")[1];
-  const parsed = JSON.parse(decodeURIComponent(escape(atob(clean))));
-  if (!parsed || !Array.isArray(parsed.approvedIds)) return null;
-  if (parsed.studentInfo && parsed.studentInfo.password) delete parsed.studentInfo.password;
-  return parsed;
+  if (clean.startsWith("UJCPSI2:")) {
+    clean = clean.slice(8);
+  }
+  try {
+    const jsonStr = decodeURIComponent(escape(atob(clean)));
+    const obj = JSON.parse(jsonStr);
+    if (obj && obj.v === 2) {
+      const idFrom = (val) => typeof val === "number" ? (BASE_COURSES[val]?.id || null) : val;
+      const mappedGrades = {};
+      Object.entries(obj.g || {}).forEach(([k, v]) => {
+        const numKey = Number(k);
+        const cid = !isNaN(numKey) ? (BASE_COURSES[numKey]?.id || k) : k;
+        mappedGrades[cid] = v;
+      });
+      const mappedTasks = Array.isArray(obj.t) ? obj.t.map((arr, idx) => ({
+        id: "t-qr-" + Date.now() + "-" + idx,
+        title: arr[0] || "Tarea",
+        courseId: arr[1] !== "" ? (idFrom(arr[1]) || "") : "",
+        due: arr[2] || "",
+        done: !!arr[3],
+        priority: arr[4] || "media",
+        notes: "",
+        remind: false,
+        notified: false
+      })) : [];
+
+      return {
+        ...defaultState(),
+        approvedIds: (obj.a || []).map(idFrom).filter(Boolean),
+        currentIds: (obj.c || []).map(idFrom).filter(Boolean),
+        plannedIds: (obj.p || []).map(idFrom).filter(Boolean),
+        failedIds: (obj.f || []).map(idFrom).filter(Boolean),
+        grades: mappedGrades,
+        hours: Array.isArray(obj.h) ? {
+          practicasDone: obj.h[0] || 0,
+          practicasGoal: obj.h[1] || 240,
+          servicioDone: obj.h[2] || 0,
+          servicioGoal: obj.h[3] || 480
+        } : defaultState().hours,
+        tasks: mappedTasks
+      };
+    }
+    if (obj && Array.isArray(obj.approvedIds)) return obj;
+  } catch (e) {}
+  return null;
+}
+
+function handleScannedPayload(rawText) {
+  const decoded = decodeTransferredState(rawText);
+  if (!decoded) {
+    showToast("El código QR no contiene datos válidos de Psicología UACJ");
+    return;
+  }
+  stopQrCamera();
+  pendingScannedState = decoded;
+  const appCreds = (decoded.approvedIds || []).reduce((sum, id) => {
+    const c = getCourse(id);
+    return sum + (c ? c.credits : 0);
+  }, 0);
+
+  document.getElementById("qrSyncModalBody").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div>
+        <span class="badge b-app">✓ Datos detectados</span>
+        <h2 style="margin:4px 0 0;font-size:17px;color:var(--primary);">Sincronización Bidireccional</h2>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="closeQrSyncModal()">✕</button>
+    </div>
+
+    <div style="padding:12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);margin:10px 0;font-size:13px;">
+      <div><strong>Materias aprobadas recibidas:</strong> ${decoded.approvedIds.length} (${appCreds} créd.)</div>
+      <div><strong>Cursando actual recibidas:</strong> ${(decoded.currentIds || []).length}</div>
+      <div><strong>Planeadas recibidas:</strong> ${(decoded.plannedIds || []).length}</div>
+      <div><strong>Tareas recibidas:</strong> ${(decoded.tasks || []).length}</div>
+    </div>
+
+    <p style="font-size:12px;color:var(--text-muted);margin:0 0 12px;">
+      Elige <strong>Combinar avances</strong> para unir lo nuevo de ambos dispositivos sin borrar lo que ya tenías aquí, o <strong>Reemplazar todo</strong> para dejar exactamente una copia idéntica.
+    </p>
+
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button class="btn btn-primary" onclick="applyScannedSync('merge')">⇄ Combinar avances (Recomendado)</button>
+      <button class="btn btn-outline" onclick="applyScannedSync('replace')">Reemplazar este dispositivo con el recibido</button>
+    </div>
+  `;
+  openModal("qrSyncModal");
+}
+
+function applyScannedSync(mode) {
+  if (!pendingScannedState) return;
+  captureUndoSnapshot();
+  const incoming = pendingScannedState;
+  pendingScannedState = null;
+
+  if (mode === "replace") {
+    const keepSettings = state.settings;
+    state = {
+      ...defaultState(),
+      ...incoming,
+      settings: keepSettings
+    };
+    showToast("Dispositivo sincronizado (copia exacta)", true);
+  } else {
+    const uniq = (arr1, arr2) => Array.from(new Set([...(arr1 || []), ...(arr2 || [])]));
+    state.approvedIds = uniq(state.approvedIds, incoming.approvedIds);
+    state.currentIds = uniq(state.currentIds, incoming.currentIds).filter(id => !state.approvedIds.includes(id));
+    state.plannedIds = uniq(state.plannedIds, incoming.plannedIds).filter(id => !state.approvedIds.includes(id));
+    state.failedIds = uniq(state.failedIds, incoming.failedIds).filter(id => !state.approvedIds.includes(id));
+    state.grades = { ...(incoming.grades || {}), ...(state.grades || {}) };
+    state.courseOverrides = { ...(incoming.courseOverrides || {}), ...(state.courseOverrides || {}) };
+
+    const existingCustomIds = new Set((state.customCourses || []).map(c => c.id));
+    (incoming.customCourses || []).forEach(c => {
+      if (!existingCustomIds.has(c.id)) state.customCourses.push(c);
+    });
+
+    if (incoming.hours) {
+      state.hours.practicasDone = Math.max(state.hours.practicasDone || 0, incoming.hours.practicasDone || 0);
+      state.hours.servicioDone = Math.max(state.hours.servicioDone || 0, incoming.hours.servicioDone || 0);
+    }
+
+    const existingTaskKeys = new Set((state.tasks || []).map(t => `${t.title}|${t.due || ""}`));
+    (incoming.tasks || []).forEach(t => {
+      const key = `${t.title}|${t.due || ""}`;
+      if (!existingTaskKeys.has(key)) {
+        state.tasks.push({ ...t, id: "t-sync-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5) });
+      }
+    });
+
+    showToast("Avances combinados exitosamente", true);
+  }
+
+  rebuildCoursesCatalog();
+  saveState();
+  closeQrSyncModal();
+  render();
 }
 
 function openScanQrModal() {
@@ -4755,29 +4926,27 @@ function openScanQrModal() {
   document.getElementById("qrSyncModalBody").innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
       <div>
-        <span class="badge b-app">Lector Integrado</span>
-        <h2 style="margin:4px 0 0;font-size:17px;color:var(--primary);">Escanear QR del Otro Equipo</h2>
+        <span class="badge b-avail">Escáner universal</span>
+        <h2 style="margin:4px 0 0;font-size:17px;color:var(--primary);">Escanear QR del Otro Dispositivo</h2>
       </div>
       <button class="btn btn-outline btn-sm" onclick="closeQrSyncModal()">✕</button>
     </div>
     <p style="font-size:12.5px;color:var(--text-muted);margin:4px 0 10px;">
-      Apunta la cámara al QR generado en tu otro dispositivo. Podrás elegir si deseas <strong>combinar ambos</strong> o reemplazar.
+      Apunta la cámara al QR generado en el otro equipo (compatible con iPhone/Safari, Android y PC) o sube una captura de pantalla del QR.
     </p>
-    <div style="position:relative;border-radius:16px;overflow:hidden;background:#0f0a17;aspect-ratio:1/1;max-height:260px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;">
-      <video id="qrVideoFeed" playsinline muted style="width:100%;height:100%;object-fit:cover;"></video>
-      <div style="position:absolute;inset:22px;border:2px solid rgba(255,255,255,0.75);border-radius:16px;pointer-events:none;"></div>
-      <div id="qrCameraStatus" style="position:absolute;bottom:8px;left:8px;right:8px;text-align:center;font-size:11.5px;font-weight:700;color:#fff;background:rgba(0,0,0,0.55);padding:4px 8px;border-radius:999px;">
-        Iniciando cámara...
-      </div>
-    </div>
-    <canvas id="qrScanCanvas" style="display:none;"></canvas>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-      <label class="btn btn-outline btn-sm" style="margin:0;cursor:pointer;">
-        Subir foto del QR
+    <div id="qrCameraWrap" style="position:relative;width:100%;border-radius:16px;overflow:hidden;background:#0f0a17;aspect-ratio:1/1;max-height:280px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;">
+      <video id="qrVideoPreview" playsinline muted style="width:100%;height:100%;object-fit:cover;"></video>
+      <canvas id="qrScanCanvas" style="display:none;"></canvas>
+      <div style="position:absolute;inset:22px;border:2px dashed rgba(255,255,255,0.75);border-radius:14px;pointer-events:none;"></div>
+    </div>
+    <div id="qrCameraStatus" style="font-size:12px;color:var(--text-muted);text-align:center;margin-bottom:10px;">Iniciando cámara...</div>
+
+    <div style="display:grid;grid-template-columns:1fr;gap:8px;">
+      <label class="btn btn-primary btn-sm" style="margin:0;cursor:pointer;">
+        Subir imagen o captura del QR
         <input type="file" accept="image/*" style="display:none;" onchange="decodeQrFromImageFile(event)">
       </label>
-      <button class="btn btn-outline btn-sm" onclick="openShowQrModal()">Mostrar mi QR</button>
     </div>
   `;
   openModal("qrSyncModal");
@@ -4785,305 +4954,135 @@ function openScanQrModal() {
 }
 
 async function startQrCameraScanner() {
-  const video = document.getElementById("qrVideoFeed");
+  const video = document.getElementById("qrVideoPreview");
   const canvas = document.getElementById("qrScanCanvas");
   const statusEl = document.getElementById("qrCameraStatus");
-  if (!video || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    if (statusEl) statusEl.textContent = "Cámara no disponible; usa 'Subir foto del QR'";
-    return;
-  }
-  const hasNativeDetector = "BarcodeDetector" in window;
-  const hasJsQr = typeof window.jsQR === "function";
-  if (!hasNativeDetector && !hasJsQr) {
-    if (statusEl) statusEl.textContent = "Lector no disponible; usa 'Subir foto del QR' o pega el código";
-    return;
-  }
+  if (!video || !canvas) return;
 
   try {
-    const detector = hasNativeDetector ? new BarcodeDetector({ formats: ["qr_code"] }) : null;
-    const ctx = canvas ? canvas.getContext("2d", { willReadFrequently: true }) : null;
     qrCameraStream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: "environment" },
       audio: false
     });
     video.srcObject = qrCameraStream;
     await video.play();
-    if (statusEl) statusEl.textContent = "Buscando código QR de Psicología UACJ...";
+    if (statusEl) statusEl.textContent = "Buscando código QR...";
+
+    const hasNativeDetector = ("BarcodeDetector" in window);
+    const detector = hasNativeDetector ? new window.BarcodeDetector({ formats: ["qr_code"] }) : null;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
 
     const scanLoop = async () => {
-      if (!qrCameraStream || !video || video.readyState < 2) {
-        qrScanRaf = requestAnimationFrame(scanLoop);
-        return;
+      if (!qrCameraStream) return;
+      if (video.readyState === video.HAVE_ENOUGH_DATA) {
+        try {
+          if (detector) {
+            const codes = await detector.detect(video);
+            if (codes && codes.length && codes[0].rawValue) {
+              handleScannedPayload(codes[0].rawValue);
+              return;
+            }
+          }
+          if (typeof jsQR !== "undefined") {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const code = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: "dontInvert" });
+            if (code && code.data) {
+              handleScannedPayload(code.data);
+              return;
+            }
+          }
+        } catch (err) {}
       }
-      try {
-        let rawVal = null;
-        if (detector) {
-          const codes = await detector.detect(video);
-          if (codes && codes.length && codes[0].rawValue) {
-            rawVal = codes[0].rawValue;
-          }
-        }
-        if (!rawVal && hasJsQr && canvas && ctx && video.videoWidth > 0 && video.videoHeight > 0) {
-          canvas.width = video.videoWidth;
-          canvas.height = video.videoHeight;
-          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-          const decoded = window.jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: "dontInvert" });
-          if (decoded && decoded.data) {
-            rawVal = decoded.data;
-          }
-        }
-
-        if (rawVal) {
-          const parsed = parseIncomingPayload(rawVal);
-          if (parsed) {
-            stopQrCamera();
-            showSyncComparisonModal(parsed);
-            return;
-          } else if (statusEl) {
-            statusEl.textContent = "Este QR no pertenece a Psicología UACJ";
-          }
-        }
-      } catch (e) {}
       qrScanRaf = requestAnimationFrame(scanLoop);
     };
-    qrScanRaf = requestAnimationFrame(scanLoop);
-  } catch (err) {
-    if (statusEl) statusEl.textContent = "Permiso de cámara denegado; usa 'Subir foto del QR'";
+    scanLoop();
+  } catch (e) {
+    if (statusEl) {
+      statusEl.textContent = "No se pudo abrir la cámara. Sube una imagen/captura del QR o pega el código.";
+    }
   }
 }
 
-async function decodeQrFromImageFile(event) {
-  const file = event.target.files && event.target.files[0];
+function decodeQrFromImageFile(event) {
+  const file = event.target.files?.[0];
   if (!file) return;
-  const hasNativeDetector = "BarcodeDetector" in window;
-  const hasJsQr = typeof window.jsQR === "function";
-  if (!hasNativeDetector && !hasJsQr) {
-    showToast("Tu navegador no soporta lectura de imagen QR; pega el código manualmente");
-    return;
-  }
-  try {
-    const bitmap = await createImageBitmap(file);
-    let rawVal = null;
-
-    if (hasNativeDetector) {
-      const detector = new BarcodeDetector({ formats: ["qr_code"] });
-      const codes = await detector.detect(bitmap);
-      if (codes && codes.length && codes[0].rawValue) {
-        rawVal = codes[0].rawValue;
+  const img = new Image();
+  const objUrl = URL.createObjectURL(file);
+  img.onload = async () => {
+    try {
+      if ("BarcodeDetector" in window) {
+        const detector = new window.BarcodeDetector({ formats: ["qr_code"] });
+        const codes = await detector.detect(img);
+        if (codes && codes.length && codes[0].rawValue) {
+          URL.revokeObjectURL(objUrl);
+          handleScannedPayload(codes[0].rawValue);
+          return;
+        }
       }
-    }
-
-    if (!rawVal && hasJsQr) {
-      const tempCanvas = document.createElement("canvas");
-      tempCanvas.width = bitmap.width;
-      tempCanvas.height = bitmap.height;
-      const tCtx = tempCanvas.getContext("2d");
-      tCtx.drawImage(bitmap, 0, 0);
-      const imgData = tCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
-      const decoded = window.jsQR(imgData.data, imgData.width, imgData.height);
-      if (decoded && decoded.data) {
-        rawVal = decoded.data;
+      if (typeof jsQR !== "undefined") {
+        const c = document.createElement("canvas");
+        c.width = img.naturalWidth || img.width;
+        c.height = img.naturalHeight || img.height;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+        const imgData = ctx.getImageData(0, 0, c.width, c.height);
+        const code = jsQR(imgData.data, imgData.width, imgData.height);
+        URL.revokeObjectURL(objUrl);
+        if (code && code.data) {
+          handleScannedPayload(code.data);
+          return;
+        }
       }
-    }
-
-    if (rawVal) {
-      const parsed = parseIncomingPayload(rawVal);
-      if (parsed) {
-        stopQrCamera();
-        showSyncComparisonModal(parsed);
-        return;
-      }
-    }
-    showToast("No se detectó un QR válido en la imagen");
-  } catch (e) {
-    showToast("No se pudo leer la imagen del QR");
-  }
-}
-
-function previewCodeFromInput() {
-  const raw = document.getElementById("importCodeBox")?.value.trim();
-  if (!raw) {
-    showToast("Pega primero el código de respaldo");
-    return;
-  }
-  try {
-    const parsed = parseIncomingPayload(raw);
-    if (!parsed) throw new Error("Inválido");
-    showSyncComparisonModal(parsed);
-  } catch (e) {
-    showToast("El código pegado no es válido");
-  }
-}
-
-function showSyncComparisonModal(remoteData) {
-  pendingScannedState = remoteData;
-  const localApp = (state.approvedIds || []).length;
-  const remoteApp = (remoteData.approvedIds || []).length;
-  const localTasks = (state.tasks || []).length;
-  const remoteTasks = (remoteData.tasks || []).length;
-
-  document.getElementById("qrSyncModalBody").innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <div>
-        <span class="badge b-app">QR Detectado</span>
-        <h2 style="margin:4px 0 0;font-size:17px;color:var(--primary);">¿Cómo deseas sincronizar?</h2>
-      </div>
-      <button class="btn btn-outline btn-sm" onclick="closeQrSyncModal()">✕</button>
-    </div>
-
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;">
-      <div style="padding:10px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);">
-        <div style="font-size:11.5px;font-weight:800;color:var(--text-muted);">ESTE DISPOSITIVO</div>
-        <div style="font-size:14px;font-weight:800;margin-top:4px;">${localApp} aprobadas</div>
-        <div style="font-size:12px;color:var(--text-muted);">${localTasks} tareas · ${(state.currentIds || []).length} cursando</div>
-      </div>
-      <div style="padding:10px;border-radius:14px;background:var(--primary-soft);border:1px solid var(--primary-border);">
-        <div style="font-size:11.5px;font-weight:800;color:var(--primary);">OTRO DISPOSITIVO (QR)</div>
-        <div style="font-size:14px;font-weight:800;margin-top:4px;">${remoteApp} aprobadas</div>
-        <div style="font-size:12px;color:var(--text-muted);">${remoteTasks} tareas · ${(remoteData.currentIds || []).length} cursando</div>
-      </div>
-    </div>
-
-    <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
-      <button class="btn btn-green" onclick="applySyncMerge()">
-        ⇄ Combinar ambos dispositivos (Sin perder datos)
-      </button>
-      <button class="btn btn-outline" onclick="applySyncReplace()">
-        Reemplazar este dispositivo con los datos del QR
-      </button>
-    </div>
-  `;
-  openModal("qrSyncModal");
-}
-
-function applySyncMerge() {
-  if (!pendingScannedState) return;
-  captureUndoSnapshot();
-  const r = pendingScannedState;
-
-  const mergedApproved = Array.from(new Set([...(state.approvedIds || []), ...(r.approvedIds || [])]));
-  const mergedCurrent = Array.from(new Set([...(state.currentIds || []), ...(r.currentIds || [])])).filter(id => !mergedApproved.includes(id));
-  const mergedPlanned = Array.from(new Set([...(state.plannedIds || []), ...(r.plannedIds || [])])).filter(id => !mergedApproved.includes(id) && !mergedCurrent.includes(id));
-  const mergedFailed = Array.from(new Set([...(state.failedIds || []), ...(r.failedIds || [])])).filter(id => !mergedApproved.includes(id));
-
-  const mergedGrades = { ...(r.grades || {}), ...(state.grades || {}) };
-  const mergedOverrides = { ...(r.courseOverrides || {}), ...(state.courseOverrides || {}) };
-
-  const customMap = new Map();
-  [...(r.customCourses || []), ...(state.customCourses || [])].forEach(c => {
-    if (c && c.id) customMap.set(c.id, c);
-  });
-
-  const taskMap = new Map();
-  [...(r.tasks || []), ...(state.tasks || [])].forEach(t => {
-    if (!t) return;
-    const key = t.id || `${t.title}-${t.due}`;
-    const prev = taskMap.get(key);
-    if (!prev) taskMap.set(key, { ...t });
-    else taskMap.set(key, { ...prev, ...t, done: !!(prev.done || t.done) });
-  });
-
-  const schedMap = new Map();
-  [...(r.currentSchedule || []), ...(state.currentSchedule || [])].forEach(s => {
-    if (s && s.courseId) schedMap.set(s.courseId, s);
-  });
-
-  state.approvedIds = mergedApproved;
-  state.currentIds = mergedCurrent;
-  state.plannedIds = mergedPlanned;
-  state.failedIds = mergedFailed;
-  state.grades = mergedGrades;
-  state.courseOverrides = mergedOverrides;
-  state.customCourses = Array.from(customMap.values());
-  state.tasks = Array.from(taskMap.values());
-  state.currentSchedule = Array.from(schedMap.values());
-  state.hours = {
-    practicasDone: Math.max(state.hours?.practicasDone || 0, r.hours?.practicasDone || 0),
-    practicasGoal: state.hours?.practicasGoal || r.hours?.practicasGoal || 240,
-    servicioDone: Math.max(state.hours?.servicioDone || 0, r.hours?.servicioDone || 0),
-    servicioGoal: state.hours?.servicioGoal || r.hours?.servicioGoal || 480
+    } catch (e) {}
+    URL.revokeObjectURL(objUrl);
+    showToast("No se detectó un QR legible en esa imagen");
   };
-  state.studentInfo = {
-    matricula: state.studentInfo?.matricula || r.studentInfo?.matricula || "",
-    email: state.studentInfo?.email || r.studentInfo?.email || "",
-    prompted: true
-  };
-
-  pendingScannedState = null;
-  rebuildCoursesCatalog();
-  saveState();
-  render();
-  showToast("¡Datos combinados! Ahora puedes mostrar tu QR para actualizar el otro equipo", true);
-  openShowQrModal();
-}
-
-function applySyncReplace() {
-  if (!pendingScannedState) return;
-  captureUndoSnapshot();
-  state = { ...defaultState(), ...pendingScannedState };
-  pendingScannedState = null;
-  rebuildCoursesCatalog();
-  applyAppearance();
-  saveState();
-  closeQrSyncModal();
-  showToast("Datos reemplazados desde el QR", true);
-  render();
-}
-
-function getSanitizedExportObject() {
-  const clone = JSON.parse(JSON.stringify(state));
-  if (clone.studentInfo && clone.studentInfo.password) {
-    delete clone.studentInfo.password;
-  }
-  return clone;
-}
-
-function getTransferCode() {
-  return btoa(unescape(encodeURIComponent(JSON.stringify(getSanitizedExportObject()))));
+  img.src = objUrl;
 }
 
 function copyTransferCode() {
-  const code = getTransferCode();
-  state.lastBackupAt = new Date().toISOString();
-  saveState();
+  const code = "UJCPSI2:" + getCompactQrCode();
   copyTextValue(code, "Código de respaldo copiado");
 }
 
+function previewCodeFromInput() {
+  const val = document.getElementById("importCodeBox")?.value || "";
+  handleScannedPayload(val);
+}
+
 function exportJsonBackup() {
-  const payload = getSanitizedExportObject();
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  state.lastBackupAt = new Date().toISOString();
+  saveState();
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  const dateTag = new Date().toISOString().slice(0, 10);
   a.href = url;
-  a.download = `psicologia-uacj-respaldo-${dateTag}.json`;
+  a.download = `respaldo-psicologia-uacj-${new Date().toISOString().slice(0, 10)}.json`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  state.lastBackupAt = new Date().toISOString();
-  saveState();
-  showToast("Archivo .JSON descargado");
+  showToast("Respaldo .JSON descargado");
 }
 
 function importJsonBackupFile(event) {
-  const file = event.target.files && event.target.files[0];
+  const file = event.target.files?.[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = function (e) {
+  reader.onload = () => {
     try {
-      const parsed = JSON.parse(e.target.result);
-      if (!parsed || !Array.isArray(parsed.approvedIds)) throw new Error("Formato inválido");
-      if (parsed.studentInfo && parsed.studentInfo.password) delete parsed.studentInfo.password;
-      state = { ...defaultState(), ...parsed };
-      rebuildCoursesCatalog();
-      applyAppearance();
-      saveState();
-      showToast("Respaldo .JSON restaurado");
-      render();
-    } catch (err) {
-      showToast("El archivo .JSON no es válido");
+      const parsed = JSON.parse(String(reader.result || ""));
+      if (!parsed || !Array.isArray(parsed.approvedIds)) {
+        showToast("Archivo .JSON inválido");
+        return;
+      }
+      pendingScannedState = parsed;
+      applyScannedSync("merge");
+    } catch (e) {
+      showToast("No se pudo leer el archivo .JSON");
     }
   };
   reader.readAsText(file);
@@ -5093,7 +5092,12 @@ function render() {
   const main = document.getElementById("appMain");
   if (!main) return;
   if (currentTab === "today") main.innerHTML = renderTodayTab();
-  else if (currentTab === "map") main.innerHTML = renderMapTab();
+  else if (currentTab === "map") {
+    main.innerHTML = renderMapTab();
+    if (mapOrientation === "horizontal") {
+      requestAnimationFrame(drawHorizontalMapArrows);
+    }
+  }
   else if (currentTab === "planner") main.innerHTML = renderPlannerTab();
   else if (currentTab === "current") main.innerHTML = renderCurrentTab();
   else if (currentTab === "tasks") main.innerHTML = renderTasksTab();
@@ -5102,56 +5106,69 @@ function render() {
   updateTaskBadges();
 }
 
-function setupPwaAndPersistence() {
-  if (navigator.storage && navigator.storage.persist) {
-    navigator.storage.persist().catch(() => {});
-  }
-  try {
-    const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#6b21a8"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="300" fill="#ffffff">Ψ</text></svg>`;
-    const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
-    const manifestObj = {
-      name: "Mapa Curricular — Psicología UACJ",
-      short_name: "Psicología UACJ",
-      start_url: "./",
-      display: "standalone",
-      background_color: "#f4effa",
-      theme_color: "#6b21a8",
-      icons: [
-        { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
-        { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
-      ]
-    };
-    const mBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-    const mLink = document.createElement("link");
-    mLink.rel = "manifest";
-    mLink.href = URL.createObjectURL(mBlob);
-    document.head.appendChild(mLink);
-  } catch (e) {}
-
-  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
-  }
-}
-
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   deferredInstallPrompt = e;
 });
 
+window.addEventListener("resize", () => {
+  if (currentTab === "map" && mapOrientation === "horizontal" && hMapSelectedCourseId) {
+    requestAnimationFrame(drawHorizontalMapArrows);
+  }
+});
+
+// Dynamic specular highlight & burst celebration
 document.addEventListener("pointermove", (e) => {
-  const target = e.target.closest(".card, .ov-card, .course-card, .stat-box");
-  if (!target) return;
-  const rect = target.getBoundingClientRect();
-  target.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-  target.style.setProperty("--my", `${e.clientY - rect.top}px`);
+  const card = e.target.closest?.(".card, .ov-card, .stat-box, .course-card, .task-item, .mini-task-card");
+  if (!card) return;
+  const r = card.getBoundingClientRect();
+  card.style.setProperty("--mx", (e.clientX - r.left) + "px");
+  card.style.setProperty("--my", (e.clientY - r.top) + "px");
 }, { passive: true });
 
-setupPwaAndPersistence();
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest?.(".btn-green, .detail-big-btn.btn-soft-green, .mini-card-btn");
+  if (!btn || !/Aprobar|Aprobada/.test(btn.textContent || "")) return;
+  const r = btn.getBoundingClientRect();
+  const cx = r.left + r.width / 2;
+  const cy = r.top + r.height / 2;
+  const colors = ["#10b981", "#a855f7", "#f59e0b", "#3b82f6", "#ec4899"];
+  for (let i = 0; i < 12; i++) {
+    const p = document.createElement("span");
+    p.className = "burst";
+    const ang = (Math.PI * 2 * i) / 12 + Math.random() * 0.3;
+    const dist = 34 + Math.random() * 44;
+    p.style.left = cx + "px";
+    p.style.top = cy + "px";
+    p.style.background = colors[i % colors.length];
+    p.style.setProperty("--dx", (Math.cos(ang) * dist) + "px");
+    p.style.setProperty("--dy", (Math.sin(ang) * dist - 14) + "px");
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 820);
+  }
+});
+
+// Check task due reminders every 30s while open
+setInterval(() => {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const leadMs = (state.settings?.notifyBeforeMin || 60) * 60000;
+  const now = Date.now();
+  let changed = false;
+  (state.tasks || []).forEach(t => {
+    if (t.done || !t.remind || t.notified || !t.due) return;
+    const dueMs = new Date(t.due).getTime();
+    if (!isNaN(dueMs) && dueMs - now <= leadMs && dueMs - now > -3600000) {
+      t.notified = true;
+      changed = true;
+      new Notification("Entrega próxima · Psicología UACJ", { body: t.title });
+    }
+  });
+  if (changed) saveState();
+}, 30000);
+
 applyAppearance();
 updateLiquidDockIndicator(currentTab);
 render();
-checkDueTaskReminders();
-setInterval(checkDueTaskReminders, 30000);
 </script>
 </body>
 </html>
