@@ -1370,6 +1370,10 @@
   <div class="modal-card" id="qrSyncModalBody"></div>
 </div>
 
+<div class="modal-backdrop" id="hoursEditModal" onclick="if(event.target===this) closeModal('hoursEditModal')">
+  <div class="modal-card" id="hoursEditModalBody"></div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -2288,7 +2292,7 @@ function handleMapSearchInput(val) {
 
 function renderMapTab() {
   const appCreds = getApprovedCredits();
-  const planCreds = getPlannedCredits();
+  const remainingCreds = Math.max(0, TOTAL_CREDITS_PLAN - appCreds);
   const pct = Math.min(100, Math.round((appCreds / TOTAL_CREDITS_PLAN) * 100));
 
   const obligatoryCourses = COURSES.filter(c => c.type === "Obligatoria");
@@ -2304,7 +2308,7 @@ function renderMapTab() {
   let levelSub = `Faltan ${Math.max(0, 135 - appCreds)} cr. p/ nivel Intermedio`;
   if (appCreds >= 273) {
     estimatedLevel = "Avanzado";
-    levelSub = `Faltan ${Math.max(0, TOTAL_CREDITS_PLAN - appCreds)} cr. para egresar`;
+    levelSub = `Faltan ${remainingCreds} cr. para egresar`;
   } else if (appCreds >= 135) {
     estimatedLevel = "Intermedio";
     levelSub = `Faltan ${Math.max(0, 273 - appCreds)} cr. p/ nivel Avanzado`;
@@ -2316,13 +2320,16 @@ function renderMapTab() {
   return `
     <div class="tab-view-enter">
       <div class="overview-grid-2x2">
-        <div class="ov-card">
+        <div class="ov-card" style="grid-column: 1 / -1;">
           <div class="ov-top">
-            <span>Avance carrera</span>
-            <span style="color:var(--primary);font-weight:800;">${pct}%</span>
+            <span>Avance de carrera</span>
+            <span style="color:var(--primary);font-weight:800;font-size:13.5px;">${pct}%</span>
           </div>
           <div class="ov-big">${appCreds} <span class="muted-unit">/ ${TOTAL_CREDITS_PLAN} cr.</span></div>
-          <div class="ov-bar-track"><div class="ov-bar-fill" style="width:${pct}%;"></div></div>
+          <div class="ov-bar-track" style="height:8px;"><div class="ov-bar-fill" style="width:${pct}%;"></div></div>
+          <div class="ov-sub" style="margin-top:7px;font-weight:700;">
+            ${remainingCreds > 0 ? `Te faltan <strong style="color:var(--primary);">${remainingCreds} créditos</strong> para terminar la licenciatura` : `¡Felicidades! Completaste todos los créditos de la carrera`}
+          </div>
         </div>
 
         <div class="ov-card">
@@ -2345,15 +2352,6 @@ function renderMapTab() {
           <div class="ov-top"><span>Nivel estimado</span></div>
           <div class="ov-big" style="font-size:18px;">${estimatedLevel}</div>
           <div class="ov-sub">${levelSub}</div>
-        </div>
-
-        <div class="ov-card" style="cursor:pointer;" onclick="switchTab('planner')">
-          <div class="ov-top">
-            <span>Próx. semestre</span>
-            <span>Máx ${MAX_SEMESTER_CREDITS}</span>
-          </div>
-          <div class="ov-big" style="font-size:18px;">${planCreds} <span class="muted-unit">cr. (${state.plannedIds.length} mat.)</span></div>
-          <div class="ov-sub">${state.plannedIds.length ? "Toca para ver horario" : "Sin materias planeadas"}</div>
         </div>
       </div>
 
@@ -3837,6 +3835,58 @@ function updateHoursField(key, val) {
   render();
 }
 
+function openHoursEditModal(type) {
+  const h = state.hours || defaultState().hours;
+  const isPrac = type === "practicas";
+  const title = isPrac ? "Prácticas Profesionales" : "Servicio Social";
+  const doneVal = isPrac ? (h.practicasDone || 0) : (h.servicioDone || 0);
+  const goalVal = isPrac ? (h.practicasGoal || 240) : (h.servicioGoal || 480);
+
+  document.getElementById("hoursEditModalBody").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div>
+        <span class="badge b-avail">Registro de horas</span>
+        <h2 style="margin:4px 0 0;font-size:17px;color:var(--primary);">${title}</h2>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('hoursEditModal')">✕</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;">
+      <div>
+        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Horas completadas</label>
+        <input type="number" id="heDoneInput" min="0" class="input-field" value="${doneVal}">
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Meta total (horas)</label>
+        <input type="number" id="heGoalInput" min="1" class="input-field" value="${goalVal}">
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" class="btn btn-outline" onclick="closeModal('hoursEditModal')">Cancelar</button>
+      <button type="button" class="btn btn-primary" onclick="saveHoursFromModal('${type}')">Guardar horas</button>
+    </div>
+  `;
+  openModal("hoursEditModal");
+}
+
+function saveHoursFromModal(type) {
+  const done = Math.max(0, parseInt(document.getElementById("heDoneInput")?.value, 10) || 0);
+  const goal = Math.max(1, parseInt(document.getElementById("heGoalInput")?.value, 10) || (type === "practicas" ? 240 : 480));
+  if (!state.hours) state.hours = defaultState().hours;
+  if (type === "practicas") {
+    state.hours.practicasDone = done;
+    state.hours.practicasGoal = goal;
+  } else {
+    state.hours.servicioDone = done;
+    state.hours.servicioGoal = goal;
+  }
+  saveState();
+  closeModal("hoursEditModal");
+  showToast("Horas actualizadas");
+  render();
+}
+
 function renderProgressTab() {
   const appCreds = getApprovedCredits();
   const pct = Math.min(100, Math.round((appCreds / TOTAL_CREDITS_PLAN) * 100));
@@ -3864,58 +3914,40 @@ function renderProgressTab() {
             <div class="stat-val">${avg ?? "—"}</div>
             <div class="stat-sub">${avg ? "Materias calificadas" : "Sin calificaciones aún"}</div>
           </div>
-          <div class="stat-box">
-            <div class="stat-label">Prácticas Profesionales</div>
+          <button type="button" class="stat-box" onclick="openHoursEditModal('practicas')" style="text-align:left;cursor:pointer;border:1.5px solid var(--primary-border);transition:transform 0.16s ease;">
+            <div class="stat-label" style="display:flex;justify-content:space-between;align-items:center;">
+              <span>Prácticas Profesionales</span>
+              <span style="font-size:11px;color:var(--primary);">✎ Editar</span>
+            </div>
             <div class="stat-val">${pracPct}%</div>
-            <div class="stat-sub">${h.practicasDone || 0} / ${h.practicasGoal || 240} hrs</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Servicio Social</div>
+            <div class="stat-sub">${h.practicasDone || 0} / ${h.practicasGoal || 240} hrs · Toca para registrar</div>
+          </button>
+          <button type="button" class="stat-box" onclick="openHoursEditModal('servicio')" style="text-align:left;cursor:pointer;border:1.5px solid var(--primary-border);transition:transform 0.16s ease;">
+            <div class="stat-label" style="display:flex;justify-content:space-between;align-items:center;">
+              <span>Servicio Social</span>
+              <span style="font-size:11px;color:var(--primary);">✎ Editar</span>
+            </div>
             <div class="stat-val">${servPct}%</div>
-            <div class="stat-sub">${h.servicioDone || 0} / ${h.servicioGoal || 480} hrs</div>
-          </div>
+            <div class="stat-sub">${h.servicioDone || 0} / ${h.servicioGoal || 480} hrs · Toca para registrar</div>
+          </button>
         </div>
       </div>
 
-      <div class="split-layout">
-        <div class="card">
-          <div class="section-title"><span>Registro de Horas</span></div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <div>
-              <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Prácticas completadas (hrs)</label>
-              <input type="number" min="0" class="input-field" value="${h.practicasDone || 0}" onchange="updateHoursField('practicasDone', this.value)">
-            </div>
-            <div>
-              <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Meta prácticas (hrs)</label>
-              <input type="number" min="1" class="input-field" value="${h.practicasGoal || 240}" onchange="updateHoursField('practicasGoal', this.value)">
-            </div>
-            <div>
-              <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Servicio Social completado</label>
-              <input type="number" min="0" class="input-field" value="${h.servicioDone || 0}" onchange="updateHoursField('servicioDone', this.value)">
-            </div>
-            <div>
-              <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Meta Servicio Social</label>
-              <input type="number" min="1" class="input-field" value="${h.servicioGoal || 480}" onchange="updateHoursField('servicioGoal', this.value)">
-            </div>
-          </div>
+      <div class="card">
+        <div class="section-title">
+          <span>Materias Faltantes (${missingCourses.length})</span>
+          <span style="font-size:11.5px;color:var(--text-muted);font-weight:600;">Solo lectura</span>
         </div>
-
-        <div class="card">
-          <div class="section-title">
-            <span>Materias Faltantes (${missingCourses.length})</span>
-            <span style="font-size:11.5px;color:var(--text-muted);font-weight:600;">Solo lectura</span>
-          </div>
-          <div style="max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;">
-            ${missingCourses.length ? missingCourses.map(c => `
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);">
-                <div style="min-width:0;">
-                  <div style="font-size:13px;font-weight:800;">${escapeHtml(c.name)}</div>
-                  <div style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(c.code)} · Nivel ${escapeHtml(c.level)}</div>
-                </div>
-                <span class="badge b-lock" style="flex-shrink:0;">${c.credits} cr.</span>
+        <div style="max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;">
+          ${missingCourses.length ? missingCourses.map(c => `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);">
+              <div style="min-width:0;">
+                <div style="font-size:13px;font-weight:800;">${escapeHtml(c.name)}</div>
+                <div style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(c.code)} · Nivel ${escapeHtml(c.level)}</div>
               </div>
-            `).join("") : `<p style="font-size:13px;color:var(--green);font-weight:700;margin:0;">¡Felicidades! Has aprobado todas las materias del plan.</p>`}
-          </div>
+              <span class="badge b-lock" style="flex-shrink:0;">${c.credits} cr.</span>
+            </div>
+          `).join("") : `<p style="font-size:13px;color:var(--green);font-weight:700;margin:0;">¡Felicidades! Has aprobado todas las materias del plan.</p>`}
         </div>
       </div>
     </div>
