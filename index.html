@@ -3512,6 +3512,25 @@ function renderPlannerTab() {
 
   const { entries, conflicts } = getOptionConflicts(activeOpt);
 
+  const appCreds = getApprovedCredits();
+  const currCreds = getCurrentCredits();
+  const projectedCreds = appCreds + currCreds + planCreds;
+  const currentPct = Math.min(100, Math.round((appCreds / TOTAL_CREDITS_PLAN) * 100));
+  const projectedPct = Math.min(100, Math.round((projectedCreds / TOTAL_CREDITS_PLAN) * 100));
+
+  const simulatedApproved = new Set([...state.approvedIds, ...state.currentIds, ...state.plannedIds]);
+  const newlyUnlocked = COURSES.filter(c => {
+    if (simulatedApproved.has(c.id)) return false;
+    if (isCourseUnlocked(c)) return false;
+    if (Array.isArray(c.prereqs) && c.prereqs.length > 0 && !c.prereqs.every(pid => simulatedApproved.has(pid))) return false;
+    if (c.minCredits && projectedCreds < c.minCredits) return false;
+    if (c.minLevel === "Intermedio" && projectedCreds < 135) return false;
+    if (c.minLevel === "Avanzado" && projectedCreds < 273) return false;
+    return true;
+  });
+
+  const projectedLevel = projectedCreds >= 273 ? "Avanzado" : (projectedCreds >= 135 ? "Intermedio" : "Principiante");
+
   return `
     <div class="tab-view-enter">
       <div class="card">
@@ -3520,6 +3539,26 @@ function renderPlannerTab() {
           <span style="color:${planCreds > MAX_SEMESTER_CREDITS ? 'var(--red)' : 'var(--primary)'};">${planCreds} / ${MAX_SEMESTER_CREDITS} créd.</span>
         </div>
         ${planCreds > MAX_SEMESTER_CREDITS ? `<div class="conflict-box">Excedes el límite de ${MAX_SEMESTER_CREDITS} créditos por semestre. Quita alguna materia antes de inscribir.</div>` : ""}
+
+        <div style="padding:11px 13px;border-radius:14px;background:var(--surface-2);border:1px solid var(--primary-border);margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <span style="font-size:12.5px;font-weight:800;color:var(--primary);">📈 Proyección al aprobar este semestre</span>
+            <span class="badge b-app">${currentPct}% → ${projectedPct}% (${projectedCreds}/${TOTAL_CREDITS_PLAN} cr.)</span>
+          </div>
+          <div class="ov-bar-track" style="margin-top:0;margin-bottom:7px;">
+            <div class="ov-bar-fill" style="width:${projectedPct}%;"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--text-muted);">
+            <span>Nivel proyectado: <strong style="color:var(--text);">${projectedLevel}</strong></span>
+            <span>Desbloquearías: <strong style="color:var(--primary);">${newlyUnlocked.length} ${newlyUnlocked.length === 1 ? 'materia nueva' : 'materias nuevas'}</strong></span>
+          </div>
+          ${newlyUnlocked.length ? `
+            <div style="font-size:11.5px;color:var(--text-muted);margin-top:5px;line-height:1.35;">
+              <strong>Se abrirían:</strong> ${escapeHtml(newlyUnlocked.slice(0, 4).map(x => x.name).join(", "))}${newlyUnlocked.length > 4 ? ` y ${newlyUnlocked.length - 4} más` : ""}
+            </div>
+          ` : ""}
+        </div>
+
         <div class="row-flex">
           <button class="btn btn-primary btn-sm" onclick="autoGenerateNonConflictingOptions()">Auto-armar sin empalmes</button>
           <button class="btn btn-outline btn-sm" onclick="addScheduleOption()">+ Nueva Opción</button>
