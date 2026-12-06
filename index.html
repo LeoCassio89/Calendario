@@ -2275,6 +2275,7 @@ function getOptionConflicts(option) {
 function getGroupDraft(cid) {
   if (!groupFormDrafts[cid]) {
     groupFormDrafts[cid] = {
+      editingGroupId: null,
       groupName: "",
       teacher: "",
       room: "",
@@ -2288,25 +2289,54 @@ function getGroupDraft(cid) {
   return groupFormDrafts[cid];
 }
 
-function setGroupDraftField(cid, field, value) {
-  getGroupDraft(cid)[field] = value;
-}
+function startEditCandidateGroup(cid, gid) {
+  const grp = (state.candidateGroups[cid] || []).find(g => g.id === gid);
+  if (!grp) return;
+  const slots = Array.isArray(grp.slots) && grp.slots.length ? grp.slots : [{ day: "Lunes", start: "08:00", end: "10:00" }];
+  const firstSlot = slots[0];
+  const allSameTime = slots.every(s => s.start === firstSlot.start && s.end === firstSlot.end);
 
-function toggleGroupDraftDay(cid, day) {
-  const d = getGroupDraft(cid);
-  const idx = d.days.indexOf(day);
-  if (idx >= 0) d.days.splice(idx, 1);
-  else d.days.push(day);
+  groupFormDrafts[cid] = {
+    editingGroupId: grp.id,
+    groupName: grp.groupName || "",
+    teacher: grp.teacher || "",
+    room: grp.room || "",
+    mode: allSameTime ? "same" : "custom",
+    days: slots.map(s => s.day),
+    start: firstSlot.start || "08:00",
+    end: firstSlot.end || "10:00",
+    customSlots: slots.map(s => ({ ...s }))
+  };
   render();
 }
 
+function cancelEditCandidateGroup(cid) {
+  delete groupFormDrafts[cid];
+  render();
+}
+
+function setGroupDraftField(cid, field, val) {
+  const d = getGroupDraft(cid);
+  d[field] = val;
+}
+
 function setGroupDraftMode(cid, mode) {
-  getGroupDraft(cid).mode = mode;
+  const d = getGroupDraft(cid);
+  d.mode = mode;
+  render();
+}
+
+function toggleGroupDraftDay(cid, dayName) {
+  const d = getGroupDraft(cid);
+  const idx = d.days.indexOf(dayName);
+  if (idx >= 0) d.days.splice(idx, 1);
+  else d.days.push(dayName);
   render();
 }
 
 function addCustomSlotDraft(cid) {
-  getGroupDraft(cid).customSlots.push({ day: "Martes", start: "10:00", end: "12:00" });
+  const d = getGroupDraft(cid);
+  d.customSlots.push({ day: "Miércoles", start: "08:00", end: "10:00" });
   render();
 }
 
@@ -2325,7 +2355,9 @@ function removeCustomSlotDraft(cid, idx) {
 
 function saveCandidateGroupFromDraft(cid) {
   const d = getGroupDraft(cid);
-  const gName = (d.groupName || "").trim() || `Grupo ${(state.candidateGroups[cid] || []).length + 1}`;
+  const editingId = d.editingGroupId || null;
+  const existingList = state.candidateGroups[cid] || [];
+  const gName = (d.groupName || "").trim() || `Grupo ${existingList.length + 1}`;
   const teacher = (d.teacher || "").trim();
   const room = (d.room || "").trim();
 
@@ -2342,6 +2374,22 @@ function saveCandidateGroupFromDraft(cid) {
   }
 
   if (!Array.isArray(state.candidateGroups[cid])) state.candidateGroups[cid] = [];
+
+  if (editingId) {
+    const target = state.candidateGroups[cid].find(g => g.id === editingId);
+    if (target) {
+      target.groupName = gName;
+      target.teacher = teacher;
+      target.room = room;
+      target.slots = slots;
+    }
+    delete groupFormDrafts[cid];
+    saveState();
+    showToast(`Horario "${gName}" actualizado`);
+    render();
+    return;
+  }
+
   const newGrp = { id: "grp-" + Date.now(), groupName: gName, teacher, room, slots };
   state.candidateGroups[cid].push(newGrp);
 
@@ -2357,22 +2405,25 @@ function saveCandidateGroupFromDraft(cid) {
 }
 
 function deleteCandidateGroup(cid, gid) {
-  if (!state.candidateGroups[cid]) return;
+  if (!Array.isArray(state.candidateGroups[cid])) return;
   state.candidateGroups[cid] = state.candidateGroups[cid].filter(g => g.id !== gid);
   state.scheduleOptions.forEach(opt => {
     if (opt.selections[cid] === gid) delete opt.selections[cid];
   });
+  if (groupFormDrafts[cid]?.editingGroupId === gid) {
+    delete groupFormDrafts[cid];
+  }
   saveState();
-  showToast("Grupo eliminado");
+  showToast("Horario eliminado");
   render();
 }
 
 function addScheduleOption() {
-  const letters = ["A", "B", "C", "D", "E", "F"];
-  const nextName = `Opción ${letters[state.scheduleOptions.length] || (state.scheduleOptions.length + 1)}`;
-  const newOpt = { id: "opt-" + Date.now(), name: nextName, selections: {} };
-  state.scheduleOptions.push(newOpt);
-  state.activeOptionId = newOpt.id;
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const nextLabel = letters[state.scheduleOptions.length] || (state.scheduleOptions.length + 1);
+  const newId = "opt-" + Date.now();
+  state.scheduleOptions.push({ id: newId, name: `Opción ${nextLabel}`, selections: {} });
+  state.activeOptionId = newId;
   saveState();
   render();
 }
@@ -2396,83 +2447,83 @@ function selectGroupForOption(cid, gid) {
 }
 
 function generateConflictFreeOption() {
-  const cids = state.plannedIds.filter(cid => (state.candidateGroups[cid] || []).length > 0);
-  if (!cids.length) {
-    showToast("Agrega al menos un horario candidato primero");
+  const coursesWithGroups = state.plannedIds.filter(cid => (state.candidateGroups[cid] || []).length > 0);
+  if (!coursesWithGroups.length) {
+    showToast("Agrega primero grupos horarios a tus materias planeadas");
     return;
   }
 
-  let bestPartial = { count: -1, selections: {} };
+  let bestSelections = {};
+  let bestCount = -1;
 
-  function backtrack(idx, currentSel, usedSlots) {
-    if (idx === cids.length) return currentSel;
-    const cid = cids[idx];
+  function backtrack(idx, currentSelections, occupiedSlots) {
+    const count = Object.keys(currentSelections).length;
+    if (count > bestCount) {
+      bestCount = count;
+      bestSelections = { ...currentSelections };
+    }
+    if (bestCount === coursesWithGroups.length || idx >= coursesWithGroups.length) return;
+
+    const cid = coursesWithGroups[idx];
     const groups = state.candidateGroups[cid] || [];
     for (const grp of groups) {
-      const clashes = grp.slots.some(s1 => usedSlots.some(s2 => slotsOverlap(s1, s2)));
+      const clashes = grp.slots.some(ns => occupiedSlots.some(os => slotsOverlap(ns, os)));
       if (!clashes) {
-        const nextSel = { ...currentSel, [cid]: grp.id };
-        if (Object.keys(nextSel).length > bestPartial.count) {
-          bestPartial = { count: Object.keys(nextSel).length, selections: nextSel };
-        }
-        const res = backtrack(idx + 1, nextSel, usedSlots.concat(grp.slots));
-        if (res) return res;
+        currentSelections[cid] = grp.id;
+        backtrack(idx + 1, currentSelections, occupiedSlots.concat(grp.slots));
+        delete currentSelections[cid];
+        if (bestCount === coursesWithGroups.length) return;
       }
     }
-    return null;
+    backtrack(idx + 1, currentSelections, occupiedSlots);
   }
 
-  const fullSolution = backtrack(0, {}, []);
+  backtrack(0, {}, []);
+
   const activeOpt = state.scheduleOptions.find(o => o.id === state.activeOptionId) || state.scheduleOptions[0];
+  activeOpt.selections = bestSelections;
+  const missing = coursesWithGroups
+    .filter(cid => !bestSelections[cid])
+    .map(cid => getCourse(cid)?.name)
+    .filter(Boolean);
+  activeOpt.partialMissing = missing.length ? missing : null;
 
-  if (fullSolution) {
-    activeOpt.selections = fullSolution;
-    delete activeOpt.partialMissing;
-    saveState();
-    showToast("✓ Combinación sin empalmes encontrada");
-    render();
-  } else if (bestPartial.count > 0) {
-    activeOpt.selections = bestPartial.selections;
-    activeOpt.partialMissing = cids.filter(id => !bestPartial.selections[id]).map(id => getCourse(id)?.name || id);
-    saveState();
-    showToast(`Combinación parcial (${bestPartial.count}/${cids.length} materias)`);
-    render();
-  } else {
-    showToast("No hay combinación libre de empalmes con los horarios actuales");
-  }
+  saveState();
+  showToast(missing.length ? `Combinación parcial (${bestCount}/${coursesWithGroups.length} materias)` : "✓ Horario sin empalmes generado");
+  render();
 }
 
 function confirmFinalScheduleOption() {
   const activeOpt = state.scheduleOptions.find(o => o.id === state.activeOptionId) || state.scheduleOptions[0];
-  if (!activeOpt) return;
-  const { conflicts } = getOptionConflicts(activeOpt);
-  if (conflicts.length) {
-    showToast("Resuelve primero los empalmes antes de confirmar");
+  const { entries, conflicts } = getOptionConflicts(activeOpt);
+  if (!entries.length) {
+    showToast("Selecciona al menos un grupo en esta opción");
     return;
   }
-  const chosenIds = state.plannedIds.filter(cid => activeOpt.selections[cid]);
-  if (!chosenIds.length) {
-    showToast("Selecciona al menos un grupo en el comparador");
+  if (conflicts.length) {
+    showToast("Resuelve los empalmes de horario antes de confirmar");
     return;
   }
 
   captureUndoSnapshot();
-  chosenIds.forEach(cid => {
+  const confirmedSchedule = [];
+  state.plannedIds.forEach(cid => {
     const gid = activeOpt.selections[cid];
     const grp = (state.candidateGroups[cid] || []).find(g => g.id === gid);
-    if (!grp) return;
-    if (!state.currentIds.includes(cid)) state.currentIds.push(cid);
-    state.plannedIds = state.plannedIds.filter(id => id !== cid);
-    state.currentSchedule = state.currentSchedule.filter(s => s.courseId !== cid);
-    state.currentSchedule.push({
-      courseId: cid,
-      groupName: grp.groupName,
-      teacher: grp.teacher || "",
-      room: grp.room || "",
-      slots: grp.slots.map(s => ({ ...s }))
-    });
+    if (grp) {
+      confirmedSchedule.push({
+        courseId: cid,
+        groupName: grp.groupName,
+        teacher: grp.teacher || "",
+        room: grp.room || "",
+        slots: grp.slots.map(s => ({ ...s }))
+      });
+      if (!state.currentIds.includes(cid)) state.currentIds.push(cid);
+    }
   });
 
+  state.currentSchedule = confirmedSchedule;
+  state.plannedIds = state.plannedIds.filter(cid => !state.currentIds.includes(cid));
   saveState();
   showToast("✓ Horario confirmado en Semestre Actual", true);
   switchTab("current");
@@ -2480,78 +2531,44 @@ function confirmFinalScheduleOption() {
 
 function renderPlannerTab() {
   const plannedCreds = getPlannedCredits();
-  const approvedCreds = getApprovedCredits();
-  const currentCreds = getCurrentCredits();
-  const projectedCreds = Math.min(TOTAL_CREDITS_PLAN, approvedCreds + currentCreds + plannedCreds);
-  const currentPct = ((approvedCreds / TOTAL_CREDITS_PLAN) * 100).toFixed(1);
-  const projectedPct = ((projectedCreds / TOTAL_CREDITS_PLAN) * 100).toFixed(1);
-  const projectedLevel = projectedCreds >= 273 ? "Avanzado" : (projectedCreds >= 135 ? "Intermedio" : "Principiante");
-
-  const simulatedApproved = new Set([...state.approvedIds, ...state.currentIds, ...state.plannedIds]);
-  const newlyUnlockedNames = COURSES.filter(c => {
-    if (simulatedApproved.has(c.id) || isCourseUnlocked(c)) return false;
-    const reqsOk = (c.prereqs || []).every(pid => simulatedApproved.has(pid));
-    const credsOk = !c.minCredits || projectedCreds >= c.minCredits;
-    const lvlOk = !c.minLevel || (c.minLevel === "Intermedio" && projectedCreds >= 135) || (c.minLevel === "Avanzado" && projectedCreds >= 273);
-    return reqsOk && credsOk && lvlOk;
-  }).map(c => c.name);
+  const activeOpt = state.scheduleOptions.find(o => o.id === state.activeOptionId) || state.scheduleOptions[0];
+  const { entries, conflicts } = getOptionConflicts(activeOpt);
 
   if (!state.plannedIds.length) {
     return `
       <div class="tab-view-enter">
-        <div class="card">
-          <div class="section-title">
-            <span>Planeador del Próximo Semestre</span>
-            <button class="btn btn-primary btn-sm" onclick="suggestNextSemesterPlan()">Sugerir semestre</button>
-          </div>
-          <p style="font-size:13px;color:var(--text-muted);margin:0;">
-            Aún no has agregado materias planeadas. Ve al <strong>Mapa</strong> y toca <strong>"☆ Planear"</strong> en las materias que quieras cursar, o usa <strong>Sugerir semestre</strong>.
+        <div class="card" style="text-align:center;padding:24px 16px;">
+          <h3 style="margin:0 0 6px;color:var(--primary);">Tu Planeador está vacío</h3>
+          <p style="font-size:13px;color:var(--text-muted);margin:0 0 14px;">
+            Ve al <strong>Mapa</strong>, selecciona las materias que planeas llevar el próximo semestre y regresa aquí para armar y comparar horarios.
           </p>
+          <div class="row-flex" style="justify-content:center;">
+            <button class="btn btn-primary btn-sm" onclick="switchTab('map')">Ir al Mapa</button>
+            <button class="btn btn-outline btn-sm" onclick="suggestNextSemesterPlan()">Sugerir semestre automático</button>
+          </div>
         </div>
       </div>
     `;
   }
 
-  const activeOpt = state.scheduleOptions.find(o => o.id === state.activeOptionId) || state.scheduleOptions[0];
-  const { entries, conflicts } = getOptionConflicts(activeOpt);
-
   return `
     <div class="tab-view-enter">
-      <div class="card" style="background:linear-gradient(135deg, var(--surface), var(--primary-soft));border-color:var(--primary-border);">
-        <div class="section-title">
-          <span>Proyección de Avance (${state.plannedIds.length} materias · ${plannedCreds} créd.)</span>
-          <span class="badge ${plannedCreds > MAX_SEMESTER_CREDITS ? 'b-fail' : 'b-app'}">${plannedCreds} / ${MAX_SEMESTER_CREDITS} créd.</span>
-        </div>
-
-        <div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:8px;margin-bottom:10px;">
-          <div style="padding:10px;border-radius:14px;background:var(--surface-solid);border:1px solid var(--border);">
-            <div style="font-size:11px;font-weight:700;color:var(--text-muted);">Avance proyectado</div>
-            <div style="font-size:17px;font-weight:800;color:var(--primary);margin-top:2px;">${currentPct}% → ${projectedPct}%</div>
+      <div class="card" style="padding:13px 15px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <strong style="font-size:14.5px;">Materias planeadas: ${state.plannedIds.length}</strong>
+            <span style="font-size:12.5px;color:var(--text-muted);margin-left:6px;">(${plannedCreds} / ${MAX_SEMESTER_CREDITS} créd. máx.)</span>
           </div>
-          <div style="padding:10px;border-radius:14px;background:var(--surface-solid);border:1px solid var(--border);">
-            <div style="font-size:11px;font-weight:700;color:var(--text-muted);">Créditos totales</div>
-            <div style="font-size:17px;font-weight:800;color:var(--text);margin-top:2px;">${projectedCreds} <span style="font-size:11.5px;color:var(--text-muted);">/ ${TOTAL_CREDITS_PLAN}</span></div>
-          </div>
-          <div style="padding:10px;border-radius:14px;background:var(--surface-solid);border:1px solid var(--border);">
-            <div style="font-size:11px;font-weight:700;color:var(--text-muted);">Nivel proyectado</div>
-            <div style="font-size:16px;font-weight:800;color:var(--green);margin-top:2px;">${projectedLevel}</div>
+          <div class="row-flex">
+            <button class="btn btn-outline btn-sm" onclick="switchTab('map')">+ Agregar materias</button>
           </div>
         </div>
-
-        <div class="ov-bar-track" style="margin-top:0;margin-bottom:8px;">
-          <div class="ov-bar-fill" style="width:${projectedPct}%;"></div>
-        </div>
-
-        <div style="font-size:12px;color:var(--text-muted);">
-          ${newlyUnlockedNames.length
-            ? `🔓 Al acreditarlas se desbloquearán <strong>${newlyUnlockedNames.length} materias</strong>: ${escapeHtml(newlyUnlockedNames.slice(0, 4).join(", "))}${newlyUnlockedNames.length > 4 ? "..." : ""}`
-            : `Mantienes tus rutas desbloqueadas listas para avanzar.`}
-        </div>
+        ${plannedCreds > MAX_SEMESTER_CREDITS ? `<div class="conflict-box" style="margin-top:8px;margin-bottom:0;">⚠ Excedes el límite recomendado de ${MAX_SEMESTER_CREDITS} créditos por semestre.</div>` : ""}
       </div>
 
       <div class="split-layout">
         <div>
-          <h3 style="font-size:14.5px;font-weight:800;margin:0 0 10px;">1. Horarios candidatos por materia</h3>
+          <div style="font-size:13px;font-weight:800;color:var(--text-muted);margin:0 0 8px 2px;">1. HORARIOS CANDIDATOS POR MATERIA</div>
           ${state.plannedIds.map(cid => {
             const c = getCourse(cid);
             if (!c) return "";
@@ -2564,29 +2581,35 @@ function renderPlannerTab() {
                     <strong style="font-size:14.5px;color:var(--primary);">${escapeHtml(c.name)}</strong>
                     <div style="font-size:11.5px;color:var(--text-muted);">${c.credits} créd. · ${escapeHtml(c.code)}</div>
                   </div>
-                  <button class="btn btn-outline btn-sm" onclick="togglePlanned('${cid}')">Quitar</button>
+                  <button class="btn btn-outline btn-sm" style="color:var(--red);padding:4px 9px;" onclick="togglePlanned('${cid}')">Quitar</button>
                 </div>
 
                 ${groups.length ? `
                   <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">
-                    ${groups.map(g => `
-                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);">
-                        <div style="min-width:0;">
-                          <div style="font-size:12.5px;font-weight:800;">
-                            ${escapeHtml(g.groupName)} ${g.teacher ? `<span style="color:var(--primary);">· 👤 ${escapeHtml(g.teacher)}</span>` : ""}
+                    ${groups.map(g => {
+                      const isEditingThis = draft.editingGroupId === g.id;
+                      return `
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:${isEditingThis ? 'var(--primary-soft)' : 'var(--surface-2)'};border:1px solid ${isEditingThis ? 'var(--primary)' : 'var(--border)'};">
+                          <div style="min-width:0;">
+                            <div style="font-size:12.5px;font-weight:800;">
+                              ${escapeHtml(g.groupName)} ${g.teacher ? `<span style="color:var(--primary);">· 👤 ${escapeHtml(g.teacher)}</span>` : ""}
+                            </div>
+                            <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">
+                              ${g.slots.map(s => `${s.day.slice(0,3)} ${format12h(s.start)}-${format12h(s.end)}`).join(" | ")}${g.room ? " · 📍 " + escapeHtml(g.room) : ""}
+                            </div>
                           </div>
-                          <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">
-                            ${g.slots.map(s => `${s.day.slice(0,3)} ${format12h(s.start)}-${format12h(s.end)}`).join(" | ")}${g.room ? " · 📍 " + escapeHtml(g.room) : ""}
+                          <div style="display:flex;gap:5px;flex-shrink:0;">
+                            <button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px;" title="Editar horario" onclick="startEditCandidateGroup('${cid}', '${g.id}')">✎</button>
+                            <button type="button" class="btn btn-outline btn-sm" style="color:var(--red);padding:4px 8px;" title="Eliminar horario" onclick="deleteCandidateGroup('${cid}', '${g.id}')">✕</button>
                           </div>
                         </div>
-                        <button class="btn btn-outline btn-sm" style="color:var(--red);padding:4px 8px;" onclick="deleteCandidateGroup('${cid}', '${g.id}')">✕</button>
-                      </div>
-                    `).join("")}
+                      `;
+                    }).join("")}
                   </div>
                 ` : ""}
 
-                <details class="fold" ${!groups.length ? 'open' : ''}>
-                  <summary>+ Agregar grupo / horario de profe</summary>
+                <details class="fold" ${(!groups.length || draft.editingGroupId) ? 'open' : ''}>
+                  <summary>${draft.editingGroupId ? '✎ Editando horario seleccionado' : '+ Agregar grupo / horario de profe'}</summary>
                   <div style="padding-top:6px;">
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                       <input type="text" class="input-field" style="margin-bottom:8px;" placeholder="Grupo / NRC (Ej. Gpo A)" value="${escapeHtml(draft.groupName)}" oninput="setGroupDraftField('${cid}', 'groupName', this.value)">
@@ -2629,7 +2652,12 @@ function renderPlannerTab() {
                       <button type="button" class="btn btn-outline btn-sm" style="margin-bottom:8px;" onclick="addCustomSlotDraft('${cid}')">+ Otro día</button>
                     `}
 
-                    <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="saveCandidateGroupFromDraft('${cid}')">Guardar opción de horario</button>
+                    <div style="display:flex;gap:8px;">
+                      ${draft.editingGroupId ? `<button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="cancelEditCandidateGroup('${cid}')">Cancelar</button>` : ""}
+                      <button type="button" class="btn btn-primary btn-sm" style="flex:2;" onclick="saveCandidateGroupFromDraft('${cid}')">
+                        ${draft.editingGroupId ? 'Guardar cambios' : 'Guardar opción de horario'}
+                      </button>
+                    </div>
                   </div>
                 </details>
               </div>
