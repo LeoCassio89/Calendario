@@ -1027,33 +1027,84 @@ function encodeStateTransferCode() {
 function decodeSyncPayload(rawInput) {
   let clean = (rawInput || "").trim();
   if (!clean) return null;
-  if (clean.startsWith("{")) {
-    return JSON.parse(clean);
-  }
-  const hashIdx = clean.indexOf("#data=");
-  if (hashIdx >= 0) clean = clean.slice(hashIdx + 6).trim();
-  try { clean = decodeURIComponent(clean); } catch (e) {}
 
-  if (clean.startsWith("U1:")) {
-    const obj = JSON.parse(decodeURIComponent(escape(atob(clean.slice(3)))));
+  // Quitar comillas envolventes o espacios/saltos de línea accidentalmente pegados
+  clean = clean.replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+
+  // Extraer si viene dentro de una URL con #data= o ?data=
+  const dataParamMatch = clean.match(/(?:#|\?|&)data=([^\s&]+)/i);
+  if (dataParamMatch && dataParamMatch[1]) {
+    clean = dataParamMatch[1].trim();
+  }
+
+  // Si es JSON directo
+  if (clean.startsWith("{")) {
+    const normalizedJson = clean.replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+    return normalizeDecodedState(JSON.parse(normalizedJson));
+  }
+
+  // Intentar decodificar URI si venía codificado (%3A, %2B, etc.)
+  if (clean.includes("%")) {
+    try { clean = decodeURIComponent(clean); } catch (e) {}
+  }
+
+  // Quitar saltos de línea o espacios internos típicos al copiar desde WhatsApp/Notas
+  const isCompact = clean.startsWith("U1:") || clean.startsWith("u1:");
+  let b64 = isCompact ? clean.slice(3) : clean;
+  b64 = b64.replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/");
+
+  // Reparar relleno '=' de Base64 si se perdió al copiar
+  const mod = b64.length % 4;
+  if (mod === 2) b64 += "==";
+  else if (mod === 3) b64 += "=";
+
+  const binary = atob(b64);
+  let jsonStr = "";
+  try {
+    jsonStr = decodeURIComponent(escape(binary));
+  } catch (e) {
+    jsonStr = binary;
+  }
+
+  const obj = JSON.parse(jsonStr);
+  return normalizeDecodedState(obj);
+}
+
+function normalizeDecodedState(obj) {
+  if (!obj || typeof obj !== "object") return null;
+
+  // Formato compacto U1
+  if (Array.isArray(obj.a) || obj.a !== undefined || obj.c !== undefined || obj.p !== undefined) {
     return {
-      approvedIds: obj.a || [],
-      currentIds: obj.c || [],
-      plannedIds: obj.p || [],
-      failedIds: obj.f || [],
+      approvedIds: Array.isArray(obj.a) ? obj.a : [],
+      currentIds: Array.isArray(obj.c) ? obj.c : [],
+      plannedIds: Array.isArray(obj.p) ? obj.p : [],
+      failedIds: Array.isArray(obj.f) ? obj.f : [],
       grades: obj.g || {},
       hours: obj.h || defaultState().hours,
       candidateGroups: obj.cg || {},
       scheduleOptions: Array.isArray(obj.so) && obj.so.length ? obj.so : [{ id: "opt-1", name: "Opción A", selections: {} }],
       activeOptionId: obj.ao || "opt-1",
-      currentSchedule: obj.cs || [],
-      tasks: obj.t || [],
+      currentSchedule: Array.isArray(obj.cs) ? obj.cs : [],
+      tasks: Array.isArray(obj.t) ? obj.t : [],
       courseOverrides: obj.co || {},
-      customCourses: obj.cc || [],
+      customCourses: Array.isArray(obj.cc) ? obj.cc : [],
       settings: obj.st || defaultState().settings
     };
   }
-  return JSON.parse(decodeURIComponent(escape(atob(clean))));
+
+  // Formato completo clásico (respaldos anteriores)
+  if (Array.isArray(obj.approvedIds) || Array.isArray(obj.approved)) {
+    return {
+      ...obj,
+      approvedIds: Array.isArray(obj.approvedIds) ? obj.approvedIds : (obj.approved || []),
+      currentIds: Array.isArray(obj.currentIds) ? obj.currentIds : (obj.current || []),
+      plannedIds: Array.isArray(obj.plannedIds) ? obj.plannedIds : (obj.planned || []),
+      failedIds: Array.isArray(obj.failedIds) ? obj.failedIds : []
+    };
+  }
+
+  return null;
 }
 
 function saveToIndexedDB(data) {
@@ -3150,7 +3201,9 @@ function applyTransferCodeString(rawInput) {
   }
   try {
     const parsed = decodeSyncPayload(txt);
-    if (!parsed || !Array.isArray(parsed.approvedIds)) throw new Error("Formato inválido");
+    if (!parsed || !Array.isArray(parsed.approvedIds)) {
+      throw new Error("Estructura no reconocida");
+    }
     captureUndoSnapshot();
     state = { ...defaultState(), ...parsed };
     state.settings = { ...defaultState().settings, ...(parsed.settings || {}) };
@@ -3162,7 +3215,8 @@ function applyTransferCodeString(rawInput) {
     showToast("✓ Progreso restaurado y sincronizado", true);
     return true;
   } catch (e) {
-    showToast("El código o enlace pegado no es válido");
+    console.warn("Error al importar código:", e);
+    showToast("Código incompleto o dañado: verifica haberlo copiado completo");
     return false;
   }
 }
