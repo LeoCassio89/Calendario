@@ -2453,16 +2453,44 @@ function generateConflictFreeOption() {
     return;
   }
 
-  let bestSelections = {};
-  let bestCount = -1;
+  const allSolutions = [];
+  let maxMatchedCount = 0;
+
+  // Evaluar calidad de una combinación: más materias = mejor; menos huecos muertos y menos días = mejor
+  function scoreScheduleSlots(slots) {
+    if (!slots.length) return -9999;
+    const byDay = {};
+    slots.forEach(s => {
+      if (!byDay[s.day]) byDay[s.day] = [];
+      byDay[s.day].push({ start: timeToMin(s.start), end: timeToMin(s.end) });
+    });
+    const daysCount = Object.keys(byDay).length;
+    let idleMinutes = 0;
+    Object.values(byDay).forEach(dayList => {
+      dayList.sort((a, b) => a.start - b.start);
+      for (let i = 1; i < dayList.length; i++) {
+        const gap = dayList[i].start - dayList[i - 1].end;
+        if (gap > 0) idleMinutes += gap;
+      }
+    });
+    // Menos horas muertas y días más compactos dan mayor puntaje
+    return -(idleMinutes) - (daysCount * 35);
+  }
 
   function backtrack(idx, currentSelections, occupiedSlots) {
-    const count = Object.keys(currentSelections).length;
-    if (count > bestCount) {
-      bestCount = count;
-      bestSelections = { ...currentSelections };
+    if (allSolutions.length >= 120) return;
+    if (idx >= coursesWithGroups.length) {
+      const count = Object.keys(currentSelections).length;
+      if (count > 0 && count >= maxMatchedCount - 1) {
+        if (count > maxMatchedCount) maxMatchedCount = count;
+        allSolutions.push({
+          selections: { ...currentSelections },
+          count,
+          score: scoreScheduleSlots(occupiedSlots)
+        });
+      }
+      return;
     }
-    if (bestCount === coursesWithGroups.length || idx >= coursesWithGroups.length) return;
 
     const cid = coursesWithGroups[idx];
     const groups = state.candidateGroups[cid] || [];
@@ -2472,24 +2500,57 @@ function generateConflictFreeOption() {
         currentSelections[cid] = grp.id;
         backtrack(idx + 1, currentSelections, occupiedSlots.concat(grp.slots));
         delete currentSelections[cid];
-        if (bestCount === coursesWithGroups.length) return;
       }
     }
+    // También explorar omitiendo esta materia por si es la única que causa conflicto
     backtrack(idx + 1, currentSelections, occupiedSlots);
   }
 
   backtrack(0, {}, []);
 
-  const activeOpt = state.scheduleOptions.find(o => o.id === state.activeOptionId) || state.scheduleOptions[0];
-  activeOpt.selections = bestSelections;
-  const missing = coursesWithGroups
-    .filter(cid => !bestSelections[cid])
-    .map(cid => getCourse(cid)?.name)
-    .filter(Boolean);
-  activeOpt.partialMissing = missing.length ? missing : null;
+  // Filtrar solo las soluciones con la máxima cantidad posible de materias sin empalme y deduplicar
+  const seenSignatures = new Set();
+  const topSolutions = allSolutions
+    .filter(sol => sol.count === maxMatchedCount)
+    .sort((a, b) => b.score - a.score)
+    .filter(sol => {
+      const sig = coursesWithGroups.map(cid => sol.selections[cid] || "-").join("|");
+      if (seenSignatures.has(sig)) return false;
+      seenSignatures.add(sig);
+      return true;
+    })
+    .slice(0, 4);
+
+  if (!topSolutions.length) {
+    showToast("No se encontraron combinaciones válidas");
+    return;
+  }
+
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const generatedOptions = topSolutions.map((sol, idx) => {
+    const missing = coursesWithGroups
+      .filter(cid => !sol.selections[cid])
+      .map(cid => getCourse(cid)?.name)
+      .filter(Boolean);
+    const tag = idx === 0 ? " (Mejor)" : (idx === 1 ? " (Alt. 2)" : "");
+    return {
+      id: "opt-auto-" + Date.now() + "-" + idx,
+      name: `Opción ${letters[idx] || idx + 1}${tag}`,
+      selections: sol.selections,
+      partialMissing: missing.length ? missing : null
+    };
+  });
+
+  state.scheduleOptions = generatedOptions;
+  state.activeOptionId = generatedOptions[0].id;
 
   saveState();
-  showToast(missing.length ? `Combinación parcial (${bestCount}/${coursesWithGroups.length} materias)` : "✓ Horario sin empalmes generado");
+  const isComplete = maxMatchedCount === coursesWithGroups.length;
+  showToast(
+    isComplete
+      ? `✓ ${generatedOptions.length} opción(es) sin empalme generadas`
+      : `✓ ${generatedOptions.length} opción(es) generadas (${maxMatchedCount}/${coursesWithGroups.length} materias)`
+  );
   render();
 }
 
