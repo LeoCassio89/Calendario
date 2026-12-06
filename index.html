@@ -2903,70 +2903,17 @@ function handleMapSearchInput(val) {
 }
 
 function renderMapTab() {
-  const appCreds = getApprovedCredits();
-  const remainingCreds = Math.max(0, TOTAL_CREDITS_PLAN - appCreds);
-  const pct = Math.min(100, Math.round((appCreds / TOTAL_CREDITS_PLAN) * 100));
-
   const obligatoryCourses = COURSES.filter(c => c.type === "Obligatoria");
   const optativeCourses = COURSES.filter(c => c.type === "Optativa");
-  const obligAppCreds = obligatoryCourses
-    .filter(c => state.approvedIds.includes(c.id))
-    .reduce((a, b) => a + b.credits, 0);
   const optAppCreds = optativeCourses
     .filter(c => state.approvedIds.includes(c.id))
     .reduce((a, b) => a + b.credits, 0);
-
-  let estimatedLevel = "Principiante";
-  let levelSub = `Faltan ${Math.max(0, 135 - appCreds)} cr. p/ nivel Intermedio`;
-  if (appCreds >= 273) {
-    estimatedLevel = "Avanzado";
-    levelSub = `Faltan ${remainingCreds} cr. para egresar`;
-  } else if (appCreds >= 135) {
-    estimatedLevel = "Intermedio";
-    levelSub = `Faltan ${Math.max(0, 273 - appCreds)} cr. p/ nivel Avanzado`;
-  }
 
   const levels = ["Principiante", "Intermedio", "Avanzado"];
   const mapBodyHtml = getMapResultsHtml();
 
   return `
     <div class="tab-view-enter">
-      <div class="overview-grid-2x2">
-        <div class="ov-card" style="grid-column: 1 / -1;">
-          <div class="ov-top">
-            <span>Avance de carrera</span>
-            <span style="color:var(--primary);font-weight:800;font-size:13.5px;">${pct}%</span>
-          </div>
-          <div class="ov-big">${appCreds} <span class="muted-unit">/ ${TOTAL_CREDITS_PLAN} cr.</span></div>
-          <div class="ov-bar-track" style="height:8px;"><div class="ov-bar-fill" style="width:${pct}%;"></div></div>
-          <div class="ov-sub" style="margin-top:7px;font-weight:700;">
-            ${remainingCreds > 0 ? `Te faltan <strong style="color:var(--primary);">${remainingCreds} créditos</strong> para terminar la licenciatura` : `¡Felicidades! Completaste todos los créditos de la carrera`}
-          </div>
-        </div>
-
-        <div class="ov-card">
-          <div class="ov-top">
-            <span>Obligatorias / Optativas</span>
-          </div>
-          <div style="margin-top:6px;display:flex;flex-direction:column;gap:4px;font-variant-numeric:tabular-nums;">
-            <div style="display:flex;justify-content:space-between;font-size:13.5px;">
-              <span style="color:var(--text-muted);font-weight:600;">Oblig:</span>
-              <strong style="color:var(--green);">${obligAppCreds}/${OBLIGATORY_CREDITS_PLAN}</strong>
-            </div>
-            <div style="display:flex;justify-content:space-between;font-size:13.5px;">
-              <span style="color:var(--text-muted);font-weight:600;">Optat:</span>
-              <strong style="color:var(--primary);">${optAppCreds}/${OPTATIVE_CREDITS_PLAN}</strong>
-            </div>
-          </div>
-        </div>
-
-        <div class="ov-card">
-          <div class="ov-top"><span>Nivel estimado</span></div>
-          <div class="ov-big" style="font-size:18px;">${estimatedLevel}</div>
-          <div class="ov-sub">${levelSub}</div>
-        </div>
-      </div>
-
       <div class="card" style="padding:14px;">
         <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
           <input id="mapSearchInput" class="search-input" style="margin-bottom:0;flex:1;min-width:190px;" type="search" placeholder="🔍 Buscar obligatoria, optativa, clave..." value="${escapeHtml(mapSearch)}" oninput="handleMapSearchInput(this.value)">
@@ -4278,19 +4225,9 @@ function openTaskCategoryModal(category) {
 }
 
 function renderTasksTab() {
-  const notifStatus = ("Notification" in window) ? Notification.permission : "unsupported";
   const pendingCount = state.tasks.filter(t => !t.done).length;
   const overdueCount = state.tasks.filter(isTaskOverdue).length;
   const doneCount = state.tasks.filter(t => t.done).length;
-
-  const leadOptions = [
-    { val: 15, label: "15 min antes" },
-    { val: 30, label: "30 min antes" },
-    { val: 60, label: "1 hora antes" },
-    { val: 180, label: "3 horas antes" },
-    { val: 720, label: "12 horas antes" },
-    { val: 1440, label: "1 día antes" }
-  ];
 
   return `
     <div class="tab-view-enter">
@@ -4302,7 +4239,7 @@ function renderTasksTab() {
         <button type="button" class="btn btn-primary" onclick="openNewTaskModal()">+ Agregar tarea</button>
       </div>
 
-      <div class="stats-grid">
+      <div class="stats-grid" style="margin-bottom:0;">
         <button type="button" class="stat-box" onclick="openTaskCategoryModal('pending')" style="text-align:left;cursor:pointer;">
           <div class="stat-label" style="display:flex;justify-content:space-between;">
             <span>Pendientes</span>
@@ -4338,26 +4275,6 @@ function renderTasksTab() {
           <div class="stat-val">${state.tasks.length}</div>
           <div class="stat-sub">Ver listado completo</div>
         </button>
-      </div>
-
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-          <div style="min-width:0;flex:1 1 220px;">
-            <div style="font-size:14px;font-weight:800;color:var(--primary);">Avisos de Entregas</div>
-            <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">
-              Notifica mientras la app está abierta (${leadOptions.find(o => o.val === (state.settings.notifyBeforeMin || 60))?.label || "1 hora antes"}).
-            </div>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;max-width:340px;">
-            <select style="flex:1;min-width:130px;margin-bottom:0;font-size:12.5px;padding:7px 10px;" onchange="updateNotifyLead(this.value)">
-              ${leadOptions.map(o => `<option value="${o.val}" ${(state.settings.notifyBeforeMin || 60) === o.val ? "selected" : ""}>Avisar ${o.label}</option>`).join("")}
-            </select>
-            ${notifStatus !== "granted"
-              ? `<button class="btn btn-primary btn-sm" style="flex:1;white-space:nowrap;" onclick="requestNotificationsPermission()">Activar avisos</button>`
-              : `<button class="btn btn-outline btn-sm" style="flex:1;white-space:nowrap;" onclick="sendTestTaskNotification()">Probar aviso</button>`
-            }
-          </div>
-        </div>
       </div>
     </div>
   `;
@@ -4684,6 +4601,15 @@ function resetAllProgressData() {
 function renderSettingsTab() {
   const info = state.studentInfo || {};
   const s = state.settings || defaultState().settings;
+  const notifStatus = ("Notification" in window) ? Notification.permission : "unsupported";
+  const leadOptions = [
+    { val: 15, label: "15 min antes" },
+    { val: 30, label: "30 min antes" },
+    { val: 60, label: "1 hora antes" },
+    { val: 180, label: "3 horas antes" },
+    { val: 720, label: "12 horas antes" },
+    { val: 1440, label: "1 día antes" }
+  ];
   const themes = [
     { id: "default", name: "Morado UACJ", color: "#6b21a8" },
     { id: "gold", name: "Amarillo Solar", color: "#d97706" },
@@ -4701,7 +4627,7 @@ function renderSettingsTab() {
           <span>Ajustes y Respaldos</span>
           <button class="btn btn-outline btn-sm" onclick="switchTab('map')">← Volver</button>
         </div>
-        <p style="font-size:12.5px;color:var(--text-muted);margin:0;">Personaliza la apariencia y sincroniza tu progreso de forma segura entre tus dispositivos.</p>
+        <p style="font-size:12.5px;color:var(--text-muted);margin:0;">Personaliza la apariencia, las notificaciones y sincroniza tu progreso entre dispositivos.</p>
       </div>
 
       <div class="split-layout">
@@ -4725,6 +4651,22 @@ function renderSettingsTab() {
                 <span>${th.name}</span>
               </button>
             `).join("")}
+          </div>
+
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+            <div class="section-title"><span>Notificaciones y Avisos de Tareas</span></div>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">
+              Elige con cuánta anticipación recibir alertas de tus entregas mientras la app esté abierta.
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <select style="flex:1;min-width:145px;margin-bottom:0;font-size:12.5px;padding:8px 10px;" onchange="updateNotifyLead(this.value)">
+                ${leadOptions.map(o => `<option value="${o.val}" ${(s.notifyBeforeMin || 60) === o.val ? "selected" : ""}>Avisar ${o.label}</option>`).join("")}
+              </select>
+              ${notifStatus !== "granted"
+                ? `<button class="btn btn-primary btn-sm" style="white-space:nowrap;" onclick="requestNotificationsPermission()">Activar avisos</button>`
+                : `<button class="btn btn-outline btn-sm" style="white-space:nowrap;" onclick="sendTestTaskNotification()">Probar aviso</button>`
+              }
+            </div>
           </div>
 
           <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
