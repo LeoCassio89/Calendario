@@ -649,6 +649,29 @@
 
   .row-flex { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
+  .chip {
+    border: 1.5px solid var(--border);
+    background: var(--surface-solid);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .chip:hover { border-color: var(--primary-border); }
+  .chip:active { transform: scale(0.95); }
+  .chip.active {
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 5px 14px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.35);
+  }
+
   .task-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 11px 12px; border: 1px solid var(--glass-border); border-radius: 14px; margin-bottom: 7px; background: var(--surface); }
   .task-item.overdue { border-color: var(--red); background: linear-gradient(135deg, var(--surface), var(--red-bg)); }
   .task-item.done { opacity: 0.58; text-decoration: line-through; }
