@@ -837,6 +837,9 @@
 <div class="modal-backdrop" id="hoursEditModal" onclick="if(event.target===this) closeModal('hoursEditModal')">
   <div class="modal-card" id="hoursEditModalBody"></div>
 </div>
+<div class="modal-backdrop" id="currentScheduleModal" onclick="if(event.target===this) closeModal('currentScheduleModal')">
+  <div class="modal-card" id="currentScheduleModalBody"></div>
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -2978,7 +2981,7 @@ function renderCurrentTab() {
         </div>
 
         ${currentCalMode === "week"
-          ? (entries.length ? renderVisualCalendarGrid(entries) : `<p style="font-size:13px;color:var(--text-muted);margin:0;">Aún no tienes horario confirmado. Confírmalo desde el <strong>Planeador</strong> o agrega materias al semestre actual.</p>`)
+          ? (entries.length ? renderVisualCalendarGrid(entries) : `<p style="font-size:13px;color:var(--text-muted);margin:0;">Aún no tienes horario confirmado. Confírmalo desde el <strong>Planeador</strong> o toca <strong>✎</strong> en tus materias abajo para asignarles horario.</p>`)
           : renderCurrentMonthCalendar()}
       </div>
 
@@ -2993,10 +2996,11 @@ function renderCurrentTab() {
               <div style="min-width:0;">
                 <strong style="font-size:14px;">${escapeHtml(c.name)}</strong>
                 <div style="font-size:12px;color:var(--text-muted);">
-                  ${sch ? `${escapeHtml(sch.groupName)}${sch.teacher ? " · 👤 " + escapeHtml(sch.teacher) : ""} · ${sch.slots.map(s => s.day.slice(0,3) + " " + format12h(s.start)).join(", ")}` : "Sin horario asignado"}
+                  ${sch ? `${escapeHtml(sch.groupName)}${sch.teacher ? " · 👤 " + escapeHtml(sch.teacher) : ""}${sch.room ? " · 📍 " + escapeHtml(sch.room) : ""} · ${sch.slots.map(s => s.day.slice(0,3) + " " + format12h(s.start) + "-" + format12h(s.end)).join(", ")}` : "Sin horario asignado"}
                 </div>
               </div>
               <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button class="btn btn-outline btn-sm" title="Editar horario, docente o aula" onclick="openEditCurrentScheduleModal('${cid}')">✎</button>
                 <button class="btn btn-green btn-sm" onclick="toggleApproved('${cid}')">✓ Aprobar</button>
                 <button class="btn btn-outline btn-sm" onclick="toggleCurrent('${cid}')">✕</button>
               </div>
@@ -3008,52 +3012,115 @@ function renderCurrentTab() {
   `;
 }
 
-function renderCurrentMonthCalendar() {
-  const year = monthCursor.getFullYear();
-  const month = monthCursor.getMonth();
-  const monthName = monthCursor.toLocaleDateString("es-MX", { month: "long", year: "numeric" });
-  const firstDay = new Date(year, month, 1).getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const todayStr = new Date().toISOString().slice(0, 10);
+let currentScheduleDraft = null;
 
-  const cells = [];
-  for (let i = 0; i < firstDay; i++) cells.push(`<div class="month-cal-cell other-month"></div>`);
-  for (let d = 1; d <= daysInMonth; d++) {
-    const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-    const dayTasks = state.tasks.filter(t => (t.due || "").startsWith(dateStr));
-    cells.push(`
-      <div class="month-cal-cell ${dateStr === todayStr ? 'is-today' : ''}">
-        <strong style="font-size:11px;">${d}</strong>
-        ${dayTasks.slice(0, 2).map(t => `<div class="month-pill-evt" style="background:var(--primary-soft);color:var(--primary);">${escapeHtml(t.title)}</div>`).join("")}
-      </div>
-    `);
-  }
+function openEditCurrentScheduleModal(cid) {
+  const c = getCourse(cid);
+  if (!c) return;
+  const existing = state.currentSchedule.find(s => s.courseId === cid);
+  const slots = existing && Array.isArray(existing.slots) && existing.slots.length
+    ? existing.slots.map(s => ({ ...s }))
+    : [{ day: "Lunes", start: "08:00", end: "10:00" }];
 
-  return `
-    <div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <button class="btn btn-outline btn-sm" onclick="monthCursor=new Date(monthCursor.getFullYear(), monthCursor.getMonth()-1, 1); render();">◀</button>
-        <strong style="text-transform:capitalize;font-size:14px;">${escapeHtml(monthName)}</strong>
-        <button class="btn btn-outline btn-sm" onclick="monthCursor=new Date(monthCursor.getFullYear(), monthCursor.getMonth()+1, 1); render();">▶</button>
+  currentScheduleDraft = {
+    courseId: cid,
+    groupName: existing?.groupName || "Grupo A",
+    teacher: existing?.teacher || "",
+    room: existing?.room || "",
+    slots
+  };
+  renderCurrentScheduleModalBody();
+  openModal("currentScheduleModal");
+}
+
+function renderCurrentScheduleModalBody() {
+  if (!currentScheduleDraft) return;
+  const c = getCourse(currentScheduleDraft.courseId);
+  if (!c) return;
+
+  document.getElementById("currentScheduleModalBody").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div>
+        <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);">EDITAR EN SEMESTRE ACTUAL</div>
+        <h2 style="margin:2px 0 0;font-size:17px;color:var(--primary);">${escapeHtml(c.name)}</h2>
       </div>
-      <div class="month-cal-grid">
-        ${["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"].map(h => `<div class="month-cal-head">${h}</div>`).join("")}
-        ${cells.join("")}
+      <button class="btn btn-outline btn-sm" onclick="closeModal('currentScheduleModal')">✕</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div>
+        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Grupo / NRC</label>
+        <input type="text" class="input-field" value="${escapeHtml(currentScheduleDraft.groupName)}" oninput="currentScheduleDraft.groupName=this.value">
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Docente</label>
+        <input type="text" class="input-field" placeholder="Ej. Dra. Gómez" value="${escapeHtml(currentScheduleDraft.teacher)}" oninput="currentScheduleDraft.teacher=this.value">
+      </div>
+    </div>
+
+    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Aula / Edificio</label>
+    <input type="text" class="input-field" placeholder="Ej. Edif. V-204" value="${escapeHtml(currentScheduleDraft.room)}" oninput="currentScheduleDraft.room=this.value">
+
+    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">Días y horarios</label>
+    ${currentScheduleDraft.slots.map((sl, idx) => `
+      <div style="display:grid;grid-template-columns:1.1fr 1fr 1fr auto;gap:6px;align-items:center;margin-bottom:7px;">
+        <select style="margin-bottom:0;padding:8px;" onchange="currentScheduleDraft.slots[${idx}].day=this.value">
+          ${DAYS.map(dn => `<option value="${dn}" ${sl.day === dn ? 'selected' : ''}>${dn.slice(0, 3)}</option>`).join("")}
+        </select>
+        <input type="time" style="margin-bottom:0;padding:8px;" value="${sl.start}" onchange="currentScheduleDraft.slots[${idx}].start=this.value">
+        <input type="time" style="margin-bottom:0;padding:8px;" value="${sl.end}" onchange="currentScheduleDraft.slots[${idx}].end=this.value">
+        <button type="button" class="btn btn-outline btn-sm" style="padding:7px 9px;" onclick="removeCurrentDraftSlot(${idx})" ${currentScheduleDraft.slots.length <= 1 ? 'disabled' : ''}>✕</button>
+      </div>
+    `).join("")}
+
+    <button type="button" class="btn btn-outline btn-sm" style="margin-bottom:14px;" onclick="addCurrentDraftSlot()">+ Agregar día</button>
+
+    <div style="display:flex;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px solid var(--border);">
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('currentScheduleModal'); openEditCourseModal('${c.id}');">Editar datos de materia</button>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('currentScheduleModal')">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="saveCurrentScheduleEdit()">Guardar horario</button>
       </div>
     </div>
   `;
 }
 
-function isTaskOverdue(t) {
-  if (t.done || !t.due) return false;
-  return new Date(t.due).getTime() < Date.now();
+function addCurrentDraftSlot() {
+  if (!currentScheduleDraft) return;
+  currentScheduleDraft.slots.push({ day: "Miércoles", start: "08:00", end: "10:00" });
+  renderCurrentScheduleModalBody();
 }
 
-function toggleTask(tid) {
-  const t = state.tasks.find(x => x.id === tid);
-  if (!t) return;
-  t.done = !t.done;
+function removeCurrentDraftSlot(idx) {
+  if (!currentScheduleDraft || currentScheduleDraft.slots.length <= 1) return;
+  currentScheduleDraft.slots.splice(idx, 1);
+  renderCurrentScheduleModalBody();
+}
+
+function saveCurrentScheduleEdit() {
+  if (!currentScheduleDraft) return;
+  for (const sl of currentScheduleDraft.slots) {
+    if (timeToMin(sl.start) >= timeToMin(sl.end)) {
+      showToast("La hora de fin debe ser mayor a la de inicio");
+      return;
+    }
+  }
+  const cid = currentScheduleDraft.courseId;
+  const entry = {
+    courseId: cid,
+    groupName: (currentScheduleDraft.groupName || "").trim() || "Grupo A",
+    teacher: (currentScheduleDraft.teacher || "").trim(),
+    room: (currentScheduleDraft.room || "").trim(),
+    slots: currentScheduleDraft.slots.map(s => ({ ...s }))
+  };
+
+  const idx = state.currentSchedule.findIndex(s => s.courseId === cid);
+  if (idx >= 0) state.currentSchedule[idx] = entry;
+  else state.currentSchedule.push(entry);
+
   saveState();
+  closeModal("currentScheduleModal");
+  showToast("✓ Horario actualizado en Semestre Actual");
   render();
 }
 
