@@ -2592,6 +2592,15 @@ function confirmFinalScheduleOption() {
 
 function renderPlannerTab() {
   const plannedCreds = getPlannedCredits();
+  const appCreds = getApprovedCredits();
+  const currentCreds = getCurrentCredits();
+  const projectedCreds = Math.min(TOTAL_CREDITS_PLAN, appCreds + currentCreds + plannedCreds);
+  const currentPct = ((appCreds / TOTAL_CREDITS_PLAN) * 100).toFixed(1);
+  const projectedPct = ((projectedCreds / TOTAL_CREDITS_PLAN) * 100).toFixed(1);
+  const currentLvl = appCreds >= 273 ? "Avanzado" : (appCreds >= 135 ? "Intermedio" : "Principiante");
+  const projectedLvl = projectedCreds >= 273 ? "Avanzado" : (projectedCreds >= 135 ? "Intermedio" : "Principiante");
+  const levelUpTag = projectedLvl !== currentLvl ? ` · Subirías a ${projectedLvl}` : "";
+
   const activeOpt = state.scheduleOptions.find(o => o.id === state.activeOptionId) || state.scheduleOptions[0];
   const { entries, conflicts } = getOptionConflicts(activeOpt);
 
@@ -2624,6 +2633,24 @@ function renderPlannerTab() {
             <button class="btn btn-outline btn-sm" onclick="switchTab('map')">+ Agregar materias</button>
           </div>
         </div>
+
+        <div style="margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--primary-border);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;">
+            <span style="font-weight:700;color:var(--text-muted);">Proyección al aprobar este semestre:</span>
+            <span style="font-weight:800;color:var(--primary);">
+              ${currentPct}% → ${projectedPct}% (${projectedCreds}/${TOTAL_CREDITS_PLAN} créd.${levelUpTag})
+            </span>
+          </div>
+          <div class="ov-bar-track" style="height:8px;margin-top:7px;position:relative;display:flex;">
+            <div style="height:100%;width:${Math.min(100, parseFloat(currentPct))}%;background:var(--primary);transition:width 0.35s ease;"></div>
+            <div style="height:100%;width:${Math.max(0, Math.min(100 - parseFloat(currentPct), parseFloat(projectedPct) - parseFloat(currentPct)))}%;background:var(--blue);opacity:0.75;transition:width 0.35s ease;"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-top:5px;">
+            <span>Actual: ${appCreds} créd. (${currentPct}%)</span>
+            <span style="color:var(--blue);font-weight:700;">+${currentCreds + plannedCreds} créd. en curso/planeados</span>
+          </div>
+        </div>
+
         ${plannedCreds > MAX_SEMESTER_CREDITS ? `<div class="conflict-box" style="margin-top:8px;margin-bottom:0;">⚠ Excedes el límite recomendado de ${MAX_SEMESTER_CREDITS} créditos por semestre.</div>` : ""}
       </div>
 
