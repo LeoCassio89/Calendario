@@ -2969,16 +2969,44 @@ function renderCurrentTab() {
     }));
   });
 
+  const appCreds = getApprovedCredits();
+  const currentCreds = getCurrentCredits();
+  const projectedCreds = Math.min(TOTAL_CREDITS_PLAN, appCreds + currentCreds);
+  const currentPct = ((appCreds / TOTAL_CREDITS_PLAN) * 100).toFixed(1);
+  const projectedPct = ((projectedCreds / TOTAL_CREDITS_PLAN) * 100).toFixed(1);
+  const currentLvl = appCreds >= 273 ? "Avanzado" : (appCreds >= 135 ? "Intermedio" : "Principiante");
+  const projectedLvl = projectedCreds >= 273 ? "Avanzado" : (projectedCreds >= 135 ? "Intermedio" : "Principiante");
+  const levelUpTag = projectedLvl !== currentLvl ? ` · Subirías a ${projectedLvl}` : "";
+
   return `
     <div class="tab-view-enter">
       <div class="card">
         <div class="section-title">
-          <span>Semestre Actual (${state.currentIds.length} materias · ${getCurrentCredits()} créd.)</span>
+          <span>Semestre Actual (${state.currentIds.length} materias · ${currentCreds} créd.)</span>
           <div class="mode-switch-wrap" style="margin-bottom:0;width:180px;">
             <button class="mode-switch-btn ${currentCalMode === 'week' ? 'active' : ''}" onclick="currentCalMode='week'; render();">Semana</button>
             <button class="mode-switch-btn ${currentCalMode === 'month' ? 'active' : ''}" onclick="currentCalMode='month'; render();">Mes</button>
           </div>
         </div>
+
+        ${currentCreds > 0 ? `
+          <div style="margin-bottom:12px;padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--primary-border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;">
+              <span style="font-weight:700;color:var(--text-muted);">Proyección al aprobar este semestre:</span>
+              <span style="font-weight:800;color:var(--primary);">
+                ${currentPct}% → ${projectedPct}% (${projectedCreds}/${TOTAL_CREDITS_PLAN} créd.${levelUpTag})
+              </span>
+            </div>
+            <div class="ov-bar-track" style="height:8px;margin-top:7px;position:relative;display:flex;">
+              <div style="height:100%;width:${Math.min(100, parseFloat(currentPct))}%;background:var(--primary);transition:width 0.35s ease;"></div>
+              <div style="height:100%;width:${Math.max(0, Math.min(100 - parseFloat(currentPct), parseFloat(projectedPct) - parseFloat(currentPct)))}%;background:var(--amber);opacity:0.85;transition:width 0.35s ease;"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-top:5px;">
+              <span>Aprobados: ${appCreds} créd. (${currentPct}%)</span>
+              <span style="color:var(--amber);font-weight:700;">+${currentCreds} créd. cursando ahora</span>
+            </div>
+          </div>
+        ` : ""}
 
         ${currentCalMode === "week"
           ? (entries.length ? renderVisualCalendarGrid(entries) : `<p style="font-size:13px;color:var(--text-muted);margin:0;">Aún no tienes horario confirmado. Confírmalo desde el <strong>Planeador</strong> o toca <strong>✎</strong> en tus materias abajo para asignarles horario.</p>`)
@@ -3289,11 +3317,16 @@ function calculateSimulatedAverage() {
 
 function renderProgressTab() {
   const appCreds = getApprovedCredits();
+  const currentCreds = getCurrentCredits();
+  const plannedCreds = getPlannedCredits();
   const pct = ((appCreds / TOTAL_CREDITS_PLAN) * 100).toFixed(1);
+  const projectedCreds = Math.min(TOTAL_CREDITS_PLAN, appCreds + currentCreds + plannedCreds);
+  const projectedPct = ((projectedCreds / TOTAL_CREDITS_PLAN) * 100).toFixed(1);
   const avg = getAverageGrade();
   const obAppCreds = COURSES.filter(c => c.type === "Obligatoria" && state.approvedIds.includes(c.id)).reduce((a, b) => a + b.credits, 0);
   const optAppCreds = COURSES.filter(c => c.type === "Optativa" && state.approvedIds.includes(c.id)).reduce((a, b) => a + b.credits, 0);
   const curLevel = appCreds >= 273 ? "Avanzado" : (appCreds >= 135 ? "Intermedio" : "Principiante");
+  const projLevel = projectedCreds >= 273 ? "Avanzado" : (projectedCreds >= 135 ? "Intermedio" : "Principiante");
   const nextGoal = appCreds < 135 ? `Faltan ${135 - appCreds} créd. para Intermedio` : (appCreds < 273 ? `Faltan ${273 - appCreds} créd. para Avanzado` : "¡Nivel Avanzado alcanzado!");
   const h = state.hours || { practicasDone: 0, practicasGoal: 240, servicioDone: 0, servicioGoal: 480 };
   const levels = ["Principiante", "Intermedio", "Avanzado"];
@@ -3322,6 +3355,28 @@ function renderProgressTab() {
           <div class="ov-sub">Calificaciones registradas</div>
         </div>
       </div>
+
+      ${(currentCreds > 0 || plannedCreds > 0) ? `
+        <div class="card">
+          <div class="section-title">
+            <span>Proyección de Avance</span>
+            <span class="badge b-app">${pct}% → ${projectedPct}%</span>
+          </div>
+          <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">
+            Al aprobar ${currentCreds > 0 ? `tus <strong>${currentCreds} créd. en curso</strong>` : ""}${(currentCreds > 0 && plannedCreds > 0) ? " y " : ""}${plannedCreds > 0 ? `tus <strong>${plannedCreds} créd. planeados</strong>` : ""}, llegarías a <strong>${projectedCreds} / ${TOTAL_CREDITS_PLAN} créditos (${projectedPct}%)</strong>${projLevel !== curLevel ? ` y avanzarías a nivel <strong>${projLevel}</strong>` : ""}.
+          </div>
+          <div class="ov-bar-track" style="height:10px;display:flex;">
+            <div style="height:100%;width:${Math.min(100, parseFloat(pct))}%;background:var(--primary);transition:width 0.35s ease;" title="Aprobados"></div>
+            <div style="height:100%;width:${Math.max(0, Math.min(100 - parseFloat(pct), (currentCreds / TOTAL_CREDITS_PLAN) * 100))}%;background:var(--amber);opacity:0.85;transition:width 0.35s ease;" title="Cursando"></div>
+            <div style="height:100%;width:${Math.max(0, Math.min(100 - parseFloat(pct) - ((currentCreds / TOTAL_CREDITS_PLAN) * 100), (plannedCreds / TOTAL_CREDITS_PLAN) * 100))}%;background:var(--blue);opacity:0.75;transition:width 0.35s ease;" title="Planeados"></div>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--text-muted);margin-top:7px;font-weight:700;">
+            <span style="color:var(--primary);">● Aprobados: ${appCreds} créd.</span>
+            ${currentCreds > 0 ? `<span style="color:var(--amber);">● Cursando: +${currentCreds} créd.</span>` : ""}
+            ${plannedCreds > 0 ? `<span style="color:var(--blue);">● Planeados: +${plannedCreds} créd.</span>` : ""}
+          </div>
+        </div>
+      ` : ""}
 
       <div class="card">
         <div class="section-title"><span>Avance por Nivel</span></div>
