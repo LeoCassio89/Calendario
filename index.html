@@ -271,22 +271,6 @@
   .ov-bar-track { height: 7px; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 9px; }
   .ov-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--primary), var(--primary-2)); transition: width 0.35s ease; }
 
-  .stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
-  @media (min-width: 720px) { .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  .stat-box {
-    background: var(--surface);
-    backdrop-filter: blur(22px) saturate(185%);
-    -webkit-backdrop-filter: blur(22px) saturate(185%);
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--shadow), var(--glass-highlight);
-    border-radius: 20px;
-    padding: 14px;
-    min-width: 0;
-  }
-  .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 700; }
-  .stat-val { font-size: 22px; font-weight: 800; color: var(--primary); margin-top: 3px; letter-spacing: -0.4px; }
-  .stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-
   .sem-pills-strip { display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 10px; margin-bottom: 6px; scrollbar-width: none; }
   .sem-pills-strip::-webkit-scrollbar { display: none; }
   .sem-pill {
@@ -467,7 +451,6 @@
   .relation-card.unlock-card { background: rgba(6, 182, 212, 0.1); border: 1.5px solid rgba(6, 182, 212, 0.42); color: #0e7490; }
   body.dark-mode .relation-card.unlock-card { color: #67e8f9; }
 
-  .badges { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
   .badge { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; }
   .b-app { background: var(--green-bg); color: var(--green); }
   .b-plan { background: var(--blue-bg); color: var(--blue); }
@@ -690,7 +673,7 @@
   @keyframes aurB { to { transform: translate(-12vmax, -9vmax) scale(1.1); } }
   @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 
-  .card, .ov-card, .stat-box, .task-item {
+  .card, .ov-card, .task-item {
     -webkit-backdrop-filter: blur(26px) saturate(195%) brightness(1.04);
     backdrop-filter: blur(26px) saturate(195%) brightness(1.04);
     background-image:
@@ -703,7 +686,7 @@
       inset 0 -1px 0 rgba(255,255,255,0.35),
       inset 0 0 24px rgba(255,255,255,0.22);
   }
-  body.dark-mode .card, body.dark-mode .ov-card, body.dark-mode .stat-box, body.dark-mode .task-item {
+  body.dark-mode .card, body.dark-mode .ov-card, body.dark-mode .task-item {
     background-image:
       radial-gradient(280px circle at var(--mx, 30%) var(--my, -10%), rgba(255,255,255,0.18), transparent 62%),
       linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03) 45%, rgba(255,255,255,0.07));
@@ -717,11 +700,20 @@
   details.fold > summary::after { content: "▾"; transition: transform 0.3s; }
   details.fold[open] > summary::after { transform: rotate(180deg); }
 
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
   @media print {
     header, .bottom-nav-wrap, .drawer-backdrop, .drawer-panel, .modal-backdrop, .toast, .no-print { display: none !important; }
     body { background: #fff !important; color: #000 !important; padding: 0 !important; }
     body::before, body::after { display: none !important; }
-    .card, .stat-box { background: #fff !important; border: 1px solid #ccc !important; box-shadow: none !important; backdrop-filter: none !important; }
+    .card { background: #fff !important; border: 1px solid #ccc !important; box-shadow: none !important; backdrop-filter: none !important; }
   }
 </style>
 </head>
@@ -746,7 +738,6 @@
 
     <div class="header-actions">
       <span class="hdr-stat-pill" id="hdrProgressSummary">0/381 · 0%</span>
-      <button type="button" class="btn btn-primary btn-sm" onclick="openNewCourseModal()">+ Nueva materia</button>
       <button class="hamburger-btn" aria-label="Menú y ajustes" onclick="openDrawer()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
           <line x1="4" y1="6" x2="20" y2="6"></line>
@@ -809,6 +800,10 @@
     <span>Ir a Ajustes y Respaldos</span>
     <span class="badge b-avail">Abrir</span>
   </button>
+  <button class="drawer-menu-item" onclick="closeDrawer(); openNewCourseModal();">
+    <span>+ Agregar Materia / Optativa</span>
+    <span class="badge b-avail">Nuevo</span>
+  </button>
   <a class="drawer-menu-item" href="https://escolar.uacj.mx/alumnos/info_linea/frmDefault.aspx" target="_blank" rel="noopener noreferrer" onclick="closeDrawer();" style="text-decoration:none;">
     <span>Información en Línea UACJ</span>
     <span class="badge b-avail">↗ Alumnos</span>
@@ -824,9 +819,6 @@
 </div>
 <div class="modal-backdrop" id="newTaskModal" onclick="if(event.target===this) closeModal('newTaskModal')">
   <div class="modal-card" id="newTaskModalBody"></div>
-</div>
-<div class="modal-backdrop" id="editTaskModal" onclick="if(event.target===this) closeModal('editTaskModal')">
-  <div class="modal-card" id="editTaskModalBody"></div>
 </div>
 <div class="modal-backdrop" id="editCourseModal" onclick="if(event.target===this) closeModal('editCourseModal')">
   <div class="modal-card" id="editCourseModalBody"></div>
@@ -978,7 +970,6 @@ let groupFormDrafts = {};
 let monthCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 let qrCameraStream = null;
 let qrScanRaf = null;
-let pendingScannedState = null;
 
 function loadInitialState() {
   try {
@@ -1031,32 +1022,26 @@ function decodeSyncPayload(rawInput) {
   let clean = (rawInput || "").trim();
   if (!clean) return null;
 
-  // Quitar comillas envolventes o espacios/saltos de línea accidentalmente pegados
   clean = clean.replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
 
-  // Extraer si viene dentro de una URL con #data= o ?data=
   const dataParamMatch = clean.match(/(?:#|\?|&)data=([^\s&]+)/i);
   if (dataParamMatch && dataParamMatch[1]) {
     clean = dataParamMatch[1].trim();
   }
 
-  // Si es JSON directo
   if (clean.startsWith("{")) {
     const normalizedJson = clean.replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
     return normalizeDecodedState(JSON.parse(normalizedJson));
   }
 
-  // Intentar decodificar URI si venía codificado (%3A, %2B, etc.)
   if (clean.includes("%")) {
     try { clean = decodeURIComponent(clean); } catch (e) {}
   }
 
-  // Quitar saltos de línea o espacios internos típicos al copiar desde WhatsApp/Notas
   const isCompact = clean.startsWith("U1:") || clean.startsWith("u1:");
   let b64 = isCompact ? clean.slice(3) : clean;
   b64 = b64.replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/");
 
-  // Reparar relleno '=' de Base64 si se perdió al copiar
   const mod = b64.length % 4;
   if (mod === 2) b64 += "==";
   else if (mod === 3) b64 += "=";
@@ -1076,7 +1061,6 @@ function decodeSyncPayload(rawInput) {
 function normalizeDecodedState(obj) {
   if (!obj || typeof obj !== "object") return null;
 
-  // Formato compacto U1
   if (Array.isArray(obj.a) || obj.a !== undefined || obj.c !== undefined || obj.p !== undefined) {
     return {
       approvedIds: Array.isArray(obj.a) ? obj.a : [],
@@ -1096,7 +1080,6 @@ function normalizeDecodedState(obj) {
     };
   }
 
-  // Formato completo clásico (respaldos anteriores)
   if (Array.isArray(obj.approvedIds) || Array.isArray(obj.approved)) {
     return {
       ...obj,
@@ -1130,8 +1113,116 @@ function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     saveToIndexedDB(state);
-  } catch (e) {}
+  } catch (e) {
+    showToast("⚠ No se pudo guardar en el navegador. Exporta tu respaldo.");
+  }
   updateTaskBadges();
+}
+
+function showToast(msg, allowUndo = false) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  clearTimeout(toastTimer);
+  el.innerHTML = allowUndo && undoSnapshot
+    ? `<span>${escapeHtml(msg)}</span><button type="button" class="toast-undo-btn" onclick="undoLastAction()">Deshacer</button>`
+    : `<span>${escapeHtml(msg)}</span>`;
+  el.classList.add("show");
+  toastTimer = setTimeout(() => el.classList.remove("show"), allowUndo ? 4500 : 2800);
+}
+
+function captureUndoSnapshot() {
+  undoSnapshot = JSON.parse(JSON.stringify(state));
+}
+
+function undoLastAction() {
+  if (!undoSnapshot) return;
+  state = undoSnapshot;
+  undoSnapshot = null;
+  rebuildCoursesCatalog();
+  saveState();
+  render(true);
+  showToast("Acción deshecha");
+}
+
+function copyTextValue(text, label = "Copiado al portapapeles") {
+  if (!text) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast("✓ " + label)).catch(() => fallbackCopy(text, label));
+  } else {
+    fallbackCopy(text, label);
+  }
+}
+
+function fallbackCopy(text, label) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+    showToast("✓ " + label);
+  } catch (e) {
+    showToast("No se pudo copiar automáticamente");
+  }
+  document.body.removeChild(ta);
+}
+
+function applyAppearance() {
+  const s = state.settings || defaultState().settings;
+  document.body.classList.toggle("dark-mode", !!s.darkMode);
+  ["theme-teal", "theme-ocean", "theme-rose", "theme-pink", "theme-orange", "theme-gold"].forEach(cls => {
+    document.body.classList.remove(cls);
+  });
+  if (s.theme && s.theme !== "default") {
+    document.body.classList.add("theme-" + s.theme);
+  }
+  const meta = document.getElementById("metaThemeColor");
+  if (meta) {
+    meta.setAttribute("content", s.darkMode ? "#0c0714" : "#6b21a8");
+  }
+}
+
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.add("open");
+}
+
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove("open");
+}
+
+function openDrawer() {
+  document.getElementById("drawerBackdrop")?.classList.add("open");
+  document.getElementById("drawerPanel")?.classList.add("open");
+}
+
+function closeDrawer() {
+  document.getElementById("drawerBackdrop")?.classList.remove("open");
+  document.getElementById("drawerPanel")?.classList.remove("open");
+}
+
+function updateLiquidDockIndicator(tab) {
+  const idx = TAB_ORDER.indexOf(tab);
+  const pill = document.getElementById("liquidPillIndicator");
+  if (!pill) return;
+  if (idx >= 0) {
+    pill.style.opacity = "1";
+    pill.style.transform = `translateX(${idx * 100}%)`;
+  } else {
+    pill.style.opacity = "0";
+  }
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".d-nav-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("nav-" + tab)?.classList.add("active");
+  document.getElementById("dnav-" + tab)?.classList.add("active");
+  updateLiquidDockIndicator(tab);
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function rebuildCoursesCatalog() {
@@ -1143,6 +1234,123 @@ function rebuildCoursesCatalog() {
 
 function getCourse(id) {
   return COURSES.find(c => c.id === id) || null;
+}
+
+function getSuggestedSemesterNumber(c) {
+  if (!c) return 1;
+  const lvlOffset = c.level === "Principiante" ? 0 : (c.level === "Intermedio" ? 3 : 6);
+  return lvlOffset + (c.col || 1);
+}
+
+function getRelatedTreeSets(courseId) {
+  const prereqSet = new Set();
+  const unlockSet = new Set();
+
+  function collectPrereqs(id) {
+    const c = getCourse(id);
+    if (!c || !Array.isArray(c.prereqs)) return;
+    c.prereqs.forEach(pid => {
+      if (!prereqSet.has(pid)) {
+        prereqSet.add(pid);
+        collectPrereqs(pid);
+      }
+    });
+  }
+
+  function collectUnlocks(id) {
+    COURSES.forEach(other => {
+      if (Array.isArray(other.prereqs) && other.prereqs.includes(id)) {
+        if (!unlockSet.has(other.id)) {
+          unlockSet.add(other.id);
+          collectUnlocks(other.id);
+        }
+      }
+    });
+  }
+
+  collectPrereqs(courseId);
+  collectUnlocks(courseId);
+  return { prereqSet, unlockSet };
+}
+
+function toggleApproved(cid) {
+  captureUndoSnapshot();
+  const idx = state.approvedIds.indexOf(cid);
+  if (idx >= 0) {
+    state.approvedIds.splice(idx, 1);
+    showToast("Materia desmarcada de aprobadas", true);
+  } else {
+    state.approvedIds.push(cid);
+    state.plannedIds = state.plannedIds.filter(id => id !== cid);
+    state.currentIds = state.currentIds.filter(id => id !== cid);
+    state.failedIds = state.failedIds.filter(id => id !== cid);
+    state.currentSchedule = state.currentSchedule.filter(s => s.courseId !== cid);
+    showToast("✓ Materia aprobada", true);
+  }
+  saveState();
+  render(true);
+}
+
+function togglePlanned(cid) {
+  if (state.approvedIds.includes(cid)) return;
+  captureUndoSnapshot();
+  const idx = state.plannedIds.indexOf(cid);
+  if (idx >= 0) {
+    state.plannedIds.splice(idx, 1);
+    showToast("Quitada del planeador", true);
+  } else {
+    state.plannedIds.push(cid);
+    state.currentIds = state.currentIds.filter(id => id !== cid);
+    showToast("★ Agregada al planeador", true);
+  }
+  saveState();
+  render(true);
+}
+
+function toggleCurrent(cid) {
+  if (state.approvedIds.includes(cid)) return;
+  captureUndoSnapshot();
+  const idx = state.currentIds.indexOf(cid);
+  if (idx >= 0) {
+    state.currentIds.splice(idx, 1);
+    state.currentSchedule = state.currentSchedule.filter(s => s.courseId !== cid);
+    showToast("Quitada de semestre actual", true);
+  } else {
+    state.currentIds.push(cid);
+    state.plannedIds = state.plannedIds.filter(id => id !== cid);
+    showToast("📅 Agregada a semestre actual", true);
+  }
+  saveState();
+  render(true);
+}
+
+function setCourseGrade(cid, rawVal) {
+  if (!state.grades) state.grades = {};
+  const val = parseFloat(rawVal);
+  if (isNaN(val)) {
+    delete state.grades[cid];
+  } else {
+    state.grades[cid] = Math.max(0, Math.min(10, val));
+  }
+  saveState();
+  showToast("Calificación guardada");
+  render(true);
+}
+
+function approveWholeLevel(levelName) {
+  captureUndoSnapshot();
+  let count = 0;
+  COURSES.filter(c => c.level === levelName).forEach(c => {
+    if (!state.approvedIds.includes(c.id)) {
+      state.approvedIds.push(c.id);
+      state.plannedIds = state.plannedIds.filter(id => id !== c.id);
+      state.currentIds = state.currentIds.filter(id => id !== c.id);
+      count++;
+    }
+  });
+  saveState();
+  showToast(count ? `✓ ${count} materias de ${levelName} aprobadas` : `Nivel ${levelName} ya estaba aprobado`, true);
+  render();
 }
 
 function getApprovedCredits() {
@@ -1175,251 +1383,48 @@ function getAverageGrade() {
   return (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2);
 }
 
-function isCourseUnlocked(c) {
-  if (!c) return false;
-  if (Array.isArray(c.prereqs) && c.prereqs.length > 0) {
-    const allDone = c.prereqs.every(pid => state.approvedIds.includes(pid));
-    if (!allDone) return false;
-  }
-  if (c.minCredits && getApprovedCredits() < c.minCredits) return false;
-  if (c.minLevel === "Intermedio" && getApprovedCredits() < 135) return false;
-  if (c.minLevel === "Avanzado" && getApprovedCredits() < 273) return false;
-  return true;
-}
-
-function getRelatedTreeSets(cid) {
-  const prereqSet = new Set();
-  const unlockSet = new Set();
-  function walkPrereqs(id) {
+function getWeightedAverageGrade() {
+  const grades = state.grades || {};
+  let weightedSum = 0;
+  let totalCreds = 0;
+  (state.approvedIds || []).forEach(id => {
+    const gr = grades[id];
     const c = getCourse(id);
-    if (!c) return;
-    (c.prereqs || []).forEach(pid => {
-      if (!prereqSet.has(pid)) {
-        prereqSet.add(pid);
-        walkPrereqs(pid);
-      }
-    });
-  }
-  function walkUnlocks(id) {
-    COURSES.forEach(other => {
-      if (Array.isArray(other.prereqs) && other.prereqs.includes(id) && !unlockSet.has(other.id)) {
-        unlockSet.add(other.id);
-        walkUnlocks(other.id);
-      }
-    });
-  }
-  walkPrereqs(cid);
-  walkUnlocks(cid);
-  return { prereqSet, unlockSet };
-}
-
-function getSuggestedSemesterNumber(c) {
-  const baseIdx = { Principiante: 1, Intermedio: 4, Avanzado: 7 }[c.level] || 1;
-  return baseIdx + ((c.col || 1) - 1);
-}
-
-function applyAppearance() {
-  const s = state.settings || defaultState().settings;
-  document.body.className = "";
-  if (s.darkMode) document.body.classList.add("dark-mode");
-  const activeTheme = s.theme || "default";
-  if (activeTheme !== "default") document.body.classList.add("theme-" + activeTheme);
-}
-
-function updateLiquidDockIndicator(tab) {
-  const idx = TAB_ORDER.indexOf(tab);
-  const pill = document.getElementById("liquidPillIndicator");
-  if (!pill) return;
-  if (idx < 0) {
-    pill.style.opacity = "0";
-  } else {
-    pill.style.opacity = "1";
-    pill.style.transform = `translateX(${idx * 100}%)`;
-  }
-}
-
-function switchTab(tab) {
-  currentTab = tab;
-  document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
-  document.querySelectorAll(".d-nav-btn").forEach(btn => btn.classList.remove("active"));
-  const mBtn = document.getElementById("nav-" + tab);
-  const dBtn = document.getElementById("dnav-" + tab);
-  if (mBtn) mBtn.classList.add("active");
-  if (dBtn) dBtn.classList.add("active");
-  updateLiquidDockIndicator(tab);
-  render();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-function openDrawer() {
-  document.getElementById("drawerBackdrop")?.classList.add("open");
-  document.getElementById("drawerPanel")?.classList.add("open");
-}
-
-function closeDrawer() {
-  document.getElementById("drawerBackdrop")?.classList.remove("open");
-  document.getElementById("drawerPanel")?.classList.remove("open");
-}
-
-function openModal(id) {
-  const modal = document.getElementById(id);
-  if (!modal) return;
-  if (!modal.classList.contains("open")) {
-    const scrollY = window.scrollY;
-    document.body.dataset.lockScrollY = String(scrollY);
-    document.body.style.position = "fixed";
-    document.body.style.top = `-${scrollY}px`;
-    document.body.style.left = "0";
-    document.body.style.right = "0";
-    document.body.style.width = "100%";
-  }
-  modal.classList.add("open");
-}
-
-function closeModal(id) {
-  const modal = document.getElementById(id);
-  if (!modal) return;
-  modal.classList.remove("open");
-  const anyOpen = document.querySelector(".modal-backdrop.open");
-  if (!anyOpen && document.body.style.position === "fixed") {
-    const savedY = parseInt(document.body.dataset.lockScrollY || "0", 10);
-    document.body.style.position = "";
-    document.body.style.top = "";
-    document.body.style.left = "";
-    document.body.style.right = "";
-    document.body.style.width = "";
-    window.scrollTo({ top: savedY, behavior: "instant" });
-  }
-}
-
-function captureUndoSnapshot() {
-  undoSnapshot = JSON.stringify(state);
-}
-
-function undoLastAction() {
-  if (!undoSnapshot) return;
-  try {
-    state = JSON.parse(undoSnapshot);
-    undoSnapshot = null;
-    rebuildCoursesCatalog();
-    applyAppearance();
-    saveState();
-    render();
-    showToast("Acción deshecha");
-  } catch (e) {}
-}
-
-function showToast(msg, withUndo = false) {
-  const el = document.getElementById("toast");
-  if (!el) return;
-  clearTimeout(toastTimer);
-  el.innerHTML = `<span>${escapeHtml(msg)}</span>` + (withUndo && undoSnapshot ? `<button type="button" class="toast-undo-btn" onclick="undoLastAction()">Deshacer</button>` : "");
-  el.classList.add("show");
-  toastTimer = setTimeout(() => el.classList.remove("show"), withUndo ? 4500 : 2600);
-}
-
-function copyTextValue(text, okMessage = "Copiado") {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(() => showToast(okMessage)).catch(() => fallbackCopyText(text, okMessage));
-  } else {
-    fallbackCopyText(text, okMessage);
-  }
-}
-
-function fallbackCopyText(text, okMessage) {
-  const tmp = document.createElement("textarea");
-  tmp.value = text;
-  document.body.appendChild(tmp);
-  tmp.select();
-  try { document.execCommand("copy"); showToast(okMessage); } catch (e) {}
-  document.body.removeChild(tmp);
-}
-
-function toggleApproved(cid) {
-  const c = getCourse(cid);
-  if (!c) return;
-  if (!state.approvedIds.includes(cid) && !isCourseUnlocked(c)) {
-    showToast("Materia bloqueada: faltan prerrequisitos");
-    return;
-  }
-  captureUndoSnapshot();
-  const idx = state.approvedIds.indexOf(cid);
-  if (idx >= 0) {
-    state.approvedIds.splice(idx, 1);
-    showToast("Marcada como pendiente", true);
-  } else {
-    state.approvedIds.push(cid);
-    state.currentIds = state.currentIds.filter(id => id !== cid);
-    state.plannedIds = state.plannedIds.filter(id => id !== cid);
-    state.failedIds = state.failedIds.filter(id => id !== cid);
-    showToast(`✓ ${c.name} aprobada`, true);
-  }
-  saveState();
-  render(true);
-}
-
-function togglePlanned(cid) {
-  const c = getCourse(cid);
-  if (!c) return;
-  if (state.approvedIds.includes(cid)) {
-    showToast("Esta materia ya está aprobada");
-    return;
-  }
-  if (!state.plannedIds.includes(cid) && !isCourseUnlocked(c)) {
-    showToast("Materia bloqueada: faltan prerrequisitos");
-    return;
-  }
-  captureUndoSnapshot();
-  const idx = state.plannedIds.indexOf(cid);
-  if (idx >= 0) {
-    state.plannedIds.splice(idx, 1);
-    showToast("Quitada del planeador", true);
-  } else {
-    state.plannedIds.push(cid);
-    showToast("Agregada a planeadas", true);
-  }
-  saveState();
-  render(true);
-}
-
-function toggleCurrent(cid) {
-  const c = getCourse(cid);
-  if (!c) return;
-  captureUndoSnapshot();
-  const idx = state.currentIds.indexOf(cid);
-  if (idx >= 0) {
-    state.currentIds.splice(idx, 1);
-    state.currentSchedule = state.currentSchedule.filter(s => s.courseId !== cid);
-    showToast("Quitada del semestre actual", true);
-  } else {
-    if (!state.approvedIds.includes(cid)) {
-      state.currentIds.push(cid);
-      state.plannedIds = state.plannedIds.filter(id => id !== cid);
-      showToast("Agregada a semestre actual", true);
+    if (typeof gr === "number" && !isNaN(gr) && c) {
+      weightedSum += gr * (c.credits || 8);
+      totalCreds += (c.credits || 8);
     }
-  }
-  saveState();
-  render(true);
+  });
+  if (!totalCreds) return null;
+  return (weightedSum / totalCreds).toFixed(2);
 }
 
-function setCourseGrade(cid, val) {
-  if (!state.grades) state.grades = {};
-  if (val === "" || val === null) {
-    delete state.grades[cid];
-  } else {
-    const num = parseFloat(val);
-    if (!isNaN(num) && num >= 0 && num <= 10) state.grades[cid] = num;
-  }
-  saveState();
-  render(true);
+function getRecommendedNextCourse() {
+  const candidates = COURSES.filter(c =>
+    !state.approvedIds.includes(c.id) &&
+    !state.currentIds.includes(c.id) &&
+    !state.plannedIds.includes(c.id) &&
+    isCourseUnlocked(c)
+  );
+  if (!candidates.length) return null;
+
+  return candidates
+    .map(c => {
+      const chainCount = getRelatedTreeSets(c.id).unlockSet.size;
+      const directCount = COURSES.filter(o => Array.isArray(o.prereqs) && o.prereqs.includes(c.id)).length;
+      const isFail = state.failedIds.includes(c.id) ? 1 : 0;
+      const score = (isFail * 100) + (chainCount * 10) + (directCount * 4) + (c.credits || 0) - (getSuggestedSemesterNumber(c) * 2);
+      return { course: c, chainCount, directCount, score };
+    })
+    .sort((a, b) => b.score - a.score)[0];
 }
 
-function approveWholeLevel(lvl) {
+function approveUpToBlock(maxBlockNumber) {
   captureUndoSnapshot();
-  const inLvl = COURSES.filter(c => c.level === lvl);
   let added = 0;
-  inLvl.forEach(c => {
-    if (!state.approvedIds.includes(c.id)) {
+  COURSES.forEach(c => {
+    const blockNum = getSuggestedSemesterNumber(c);
+    if (blockNum <= maxBlockNumber && !state.approvedIds.includes(c.id)) {
       state.approvedIds.push(c.id);
       state.currentIds = state.currentIds.filter(id => id !== c.id);
       state.plannedIds = state.plannedIds.filter(id => id !== c.id);
@@ -1427,7 +1432,55 @@ function approveWholeLevel(lvl) {
     }
   });
   saveState();
-  showToast(added ? `${added} materias de ${lvl} aprobadas` : `Nivel ${lvl} ya estaba aprobado`, true);
+  showToast(added ? `✓ ${added} materias (Bloques 1 a ${maxBlockNumber}) marcadas como aprobadas` : "Esos bloques ya estaban aprobados", true);
+  render();
+}
+
+function getEstimatedGraduationText() {
+  const appCreds = getApprovedCredits();
+  const remaining = Math.max(0, TOTAL_CREDITS_PLAN - appCreds);
+  if (remaining === 0) return "¡Plan de estudios completado!";
+  const pacePerSem = Math.max(32, getCurrentCredits() || getPlannedCredits() || 40);
+  const semsLeft = Math.ceil(remaining / pacePerSem);
+  const now = new Date();
+  let year = now.getFullYear();
+  let isFall = now.getMonth() >= 6;
+  for (let i = 0; i < semsLeft; i++) {
+    if (isFall) {
+      isFall = false;
+      year++;
+    } else {
+      isFall = true;
+    }
+  }
+  const termLabel = isFall ? "Diciembre" : "Mayo";
+  return `~${semsLeft} ${semsLeft === 1 ? "semestre" : "semestres"} (${termLabel} ${year})`;
+}
+
+function isCourseUnlocked(c) {
+  if (!c) return false;
+  if (c.minCredits && getApprovedCredits() < c.minCredits) return false;
+  if (c.minLevel === "Intermedio" && getApprovedCredits() < 135) return false;
+  if (c.minLevel === "Avanzado" && getApprovedCredits() < 273) return false;
+  if (Array.isArray(c.prereqs) && c.prereqs.length > 0) {
+    return c.prereqs.every(pid => state.approvedIds.includes(pid));
+  }
+  return true;
+}
+
+function isTaskOverdue(t) {
+  if (!t || t.done || !t.due) return false;
+  const dueDate = new Date(t.due);
+  if (isNaN(dueDate.getTime())) return false;
+  return dueDate.getTime() < Date.now();
+}
+
+function toggleTask(tid) {
+  const t = (state.tasks || []).find(x => x.id === tid);
+  if (!t) return;
+  t.done = !t.done;
+  saveState();
+  showToast(t.done ? "✓ Tarea completada" : "Tarea marcada como pendiente");
   render();
 }
 
@@ -1494,7 +1547,7 @@ function renderCourseCard(c, idx = 0) {
   `;
 }
 
-function openCourseDetail(cid, animateOpen = false) {
+function openCourseDetail(cid, animateOpen = false, readOnly = false) {
   const c = getCourse(cid);
   if (!c) return;
   const isApp = state.approvedIds.includes(cid);
@@ -1519,14 +1572,18 @@ function openCourseDetail(cid, animateOpen = false) {
   modalCard.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
       <div>
-        <div class="detail-top-meta">${c.credits} créditos · ${escapeHtml(c.code)} · Nivel ${escapeHtml(c.level)}</div>
+        <div class="detail-top-meta">${c.credits} créditos · ${escapeHtml(c.code)} · Nivel ${escapeHtml(c.level)} · ${escapeHtml(c.type)}</div>
         <h2 class="detail-title-lg">${escapeHtml(c.name)}</h2>
         ${statusPill}
       </div>
       <button class="btn btn-outline btn-sm" onclick="closeModal('detailModal')">✕</button>
     </div>
 
-    ${!isLocked ? `
+    ${readOnly ? `
+      <div style="margin:14px 0;padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);font-size:12.5px;color:var(--text-muted);">
+        Vista informativa de tu mapa curricular${c.note ? ` · <strong>${escapeHtml(c.note)}</strong>` : ""}. Para aprobar o planear materias, usa la pestaña <strong>Mapa</strong>.
+      </div>
+    ` : (!isLocked ? `
       <div class="detail-action-row">
         <button type="button" class="detail-big-btn btn-soft-green ${isApp ? 'active' : ''}" onclick="toggleApproved('${cid}'); openCourseDetail('${cid}');">
           ${isApp ? '✓ Aprobada' : '✓ Marcar aprobada'}
@@ -1539,9 +1596,9 @@ function openCourseDetail(cid, animateOpen = false) {
       <div style="margin:14px 0;padding:11px 13px;border-radius:14px;background:var(--surface-2);border:1px dashed var(--border);font-size:12.5px;color:var(--text-muted);">
         Esta materia está bloqueada. Aprueba primero sus requisitos para poder planearla o acreditarla.
       </div>
-    `}
+    `)}
 
-    ${isApp ? `
+    ${!readOnly && isApp ? `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:12px;">
         <label style="font-size:13px;font-weight:700;">Calificación final (0 - 10):</label>
         <input type="number" step="0.1" min="0" max="10" value="${gradeVal}" placeholder="Ej. 9.5" style="width:100px;margin-bottom:0;text-align:center;font-weight:800;" onchange="setCourseGrade('${cid}', this.value)">
@@ -1553,7 +1610,7 @@ function openCourseDetail(cid, animateOpen = false) {
       ${prereqObjs.map(p => {
         const pDone = state.approvedIds.includes(p.id);
         return `
-          <div class="relation-card req-card ${pDone ? 'done' : ''}" onclick="openCourseDetail('${p.id}')">
+          <div class="relation-card req-card ${pDone ? 'done' : ''}" onclick="openCourseDetail('${p.id}', false, ${readOnly})">
             <div>
               <div style="font-size:13.5px;font-weight:800;">${escapeHtml(p.name)}</div>
               <div style="font-size:11.5px;opacity:0.85;">${pDone ? '✓ Aprobada' : 'Pendiente'} · Nivel ${escapeHtml(p.level)}</div>
@@ -1577,7 +1634,7 @@ function openCourseDetail(cid, animateOpen = false) {
     ${directUnlocks.length ? `
       <div class="detail-group-label">MATERIAS QUE ABRE (${directUnlocks.length})</div>
       ${directUnlocks.map(u => `
-        <div class="relation-card unlock-card" onclick="openCourseDetail('${u.id}')">
+        <div class="relation-card unlock-card" onclick="openCourseDetail('${u.id}', false, ${readOnly})">
           <div>
             <div style="font-size:13.5px;font-weight:800;">${escapeHtml(u.name)}</div>
             <div style="font-size:11.5px;opacity:0.85;">Nivel ${escapeHtml(u.level)} · ${u.credits} créd.</div>
@@ -1587,14 +1644,20 @@ function openCourseDetail(cid, animateOpen = false) {
       `).join("")}
     ` : ""}
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid var(--border);">
-      <button type="button" class="btn btn-outline" onclick="toggleCurrent('${cid}'); openCourseDetail('${cid}');" ${isLocked ? 'disabled' : ''}>
-        ${isCurr ? '✓ En curso actual' : '📅 Cursar ahora'}
-      </button>
-      <button type="button" class="btn btn-primary" onclick="closeModal('detailModal'); openEditCourseModal('${cid}');">
-        ✎ Editar materia
-      </button>
-    </div>
+    ${readOnly ? `
+      <div style="display:flex;justify-content:flex-end;margin-top:16px;padding-top:12px;border-top:1px solid var(--border);">
+        <button type="button" class="btn btn-primary btn-sm" onclick="closeModal('detailModal')">Cerrar</button>
+      </div>
+    ` : `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid var(--border);">
+        <button type="button" class="btn btn-outline" onclick="toggleCurrent('${cid}'); openCourseDetail('${cid}');" ${isLocked ? 'disabled' : ''}>
+          ${isCurr ? '✓ En curso actual' : '📅 Cursar ahora'}
+        </button>
+        <button type="button" class="btn btn-primary" onclick="closeModal('detailModal'); openEditCourseModal('${cid}');">
+          ✎ Editar materia
+        </button>
+      </div>
+    `}
   `;
   if (animateOpen || !document.getElementById("detailModal")?.classList.contains("open")) {
     openModal("detailModal");
@@ -1750,6 +1813,8 @@ function renderTodayTab() {
   todayClasses.sort((a, b) => timeToMin(a.slot.start) - timeToMin(b.slot.start));
 
   const pendingTasks = state.tasks.filter(t => !t.done).sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999"));
+  const recommended = getRecommendedNextCourse();
+  const isFreshUser = state.approvedIds.length === 0 && state.currentIds.length === 0;
 
   return `
     <div class="tab-view-enter">
@@ -1760,6 +1825,43 @@ function renderTodayTab() {
           <div style="font-size:12px;opacity:0.9;line-height:1.35;">${escapeHtml(quote)}</div>
         </div>
       </div>
+
+      ${isFreshUser ? `
+        <div class="card" style="border:1.5px solid var(--primary-border);background:linear-gradient(135deg, var(--surface), var(--primary-soft));">
+          <div class="section-title">
+            <span>🚀 Configuración rápida: ¿En qué bloque vas?</span>
+            <span class="badge b-avail">1 toque</span>
+          </div>
+          <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 10px;">
+            Si ya cursaste semestres anteriores, marca automáticamente tus bloques aprobados para desbloquear tu mapa al instante:
+          </p>
+          <div class="row-flex">
+            ${[1, 2, 3, 4, 5, 6, 7, 8].map(b => `
+              <button type="button" class="chip" onclick="approveUpToBlock(${b})">Hasta Bloque ${b}</button>
+            `).join("")}
+          </div>
+        </div>
+      ` : ""}
+
+      ${recommended ? `
+        <div class="card" style="padding:13px 15px;border:1.5px solid var(--primary-border);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:11px;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:0.4px;">
+                ★ Siguiente materia recomendada
+              </div>
+              <div style="font-size:15px;font-weight:800;margin:2px 0;">${escapeHtml(recommended.course.name)} <span style="font-size:12px;font-weight:600;color:var(--text-muted);">(${recommended.course.credits} créd. · ${escapeHtml(recommended.course.level)})</span></div>
+              <div style="font-size:12px;color:var(--text-muted);">
+                ${recommended.chainCount > 0 ? `Destraba <strong>${recommended.chainCount} materias</strong> en tu cadena curricular.` : "Disponible para avanzar en tus créditos del nivel."}
+              </div>
+            </div>
+            <div class="row-flex">
+              <button type="button" class="btn btn-outline btn-sm" onclick="openCourseDetail('${recommended.course.id}', true)">Ver ruta</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="togglePlanned('${recommended.course.id}')">+ Planear</button>
+            </div>
+          </div>
+        </div>
+      ` : ""}
 
       <div class="split-layout">
         <div class="card">
@@ -2459,7 +2561,6 @@ function generateConflictFreeOption() {
   const allSolutions = [];
   let maxMatchedCount = 0;
 
-  // Evaluar calidad de una combinación: más materias = mejor; menos huecos muertos y menos días = mejor
   function scoreScheduleSlots(slots) {
     if (!slots.length) return -9999;
     const byDay = {};
@@ -2476,7 +2577,6 @@ function generateConflictFreeOption() {
         if (gap > 0) idleMinutes += gap;
       }
     });
-    // Menos horas muertas y días más compactos dan mayor puntaje
     return -(idleMinutes) - (daysCount * 35);
   }
 
@@ -2505,13 +2605,11 @@ function generateConflictFreeOption() {
         delete currentSelections[cid];
       }
     }
-    // También explorar omitiendo esta materia por si es la única que causa conflicto
     backtrack(idx + 1, currentSelections, occupiedSlots);
   }
 
   backtrack(0, {}, []);
 
-  // Filtrar solo las soluciones con la máxima cantidad posible de materias sin empalme y deduplicar
   const seenSignatures = new Set();
   const topSolutions = allSolutions
     .filter(sol => sol.count === maxMatchedCount)
@@ -2900,56 +2998,121 @@ function layoutDayEventsSideBySide(dayItems, startHour, endHour) {
     });
     const totalCols = Math.max(1, colEnds.length);
     cluster.forEach(item => {
-      positioned.push({ ...item, col: item._col, totalCols, hasClash: totalCols > 1 });
+      item._totalCols = totalCols;
+      item._hasClash = totalCols > 1;
+      positioned.push(item);
     });
   });
   return positioned;
 }
 
 function renderVisualCalendarGrid(entries) {
-  const hasSaturday = entries.some(e => e.slot.day === "Sábado");
-  const activeDays = hasSaturday ? DAYS : DAYS.slice(0, 5);
-  const startHour = 7;
-  const endHour = 21;
+  const activeDays = DAYS.slice(0, 5);
+  if (entries.some(e => e.slot.day === "Sábado")) activeDays.push("Sábado");
+
+  let minH = 7;
+  let maxH = 21;
+  entries.forEach(e => {
+    const sh = Math.floor(timeToMin(e.slot.start) / 60);
+    const eh = Math.ceil(timeToMin(e.slot.end) / 60);
+    if (sh < minH) minH = sh;
+    if (eh > maxH) maxH = eh;
+  });
+  const totalHours = Math.max(6, maxH - minH);
   const pxPerMin = 36 / 60;
-  const totalHeight = (endHour - startHour) * 36;
+  const colHeight = totalHours * 36;
+
+  const hoursLabels = [];
+  for (let h = minH; h < maxH; h++) {
+    hoursLabels.push(`<div class="cal-time-slot">${h}:00</div>`);
+  }
 
   return `
     <div class="cal-grid-wrap">
-      <div class="cal-grid" style="grid-template-columns:44px repeat(${activeDays.length}, minmax(68px, 1fr));">
+      <div class="cal-grid" style="grid-template-columns: 44px repeat(${activeDays.length}, minmax(64px, 1fr));">
         <div class="cal-head">Hora</div>
         ${activeDays.map(d => `<div class="cal-head">${d.slice(0, 3)}</div>`).join("")}
 
-        <div class="cal-time-col">
-          ${Array.from({ length: endHour - startHour }, (_, idx) => {
-            const h = startHour + idx;
-            return `<div class="cal-time-slot">${String(h).padStart(2, "0")}:00</div>`;
-          }).join("")}
+        <div class="cal-time-col" style="height:${colHeight}px;">
+          ${hoursLabels.join("")}
         </div>
 
-        ${activeDays.map(d => {
-          const dayItems = entries.filter(e => e.slot.day === d);
-          const laidOut = layoutDayEventsSideBySide(dayItems, startHour, endHour);
+        ${activeDays.map(dayName => {
+          const dayItems = entries.filter(e => e.slot.day === dayName);
+          const laidOut = layoutDayEventsSideBySide(dayItems, minH, maxH);
           return `
-            <div class="cal-day-col" style="height:${totalHeight}px;">
-              ${laidOut.map(it => {
-                const topPx = (it.sMin - startHour * 60) * pxPerMin;
-                const heightPx = Math.max(22, (it.eMin - it.sMin) * pxPerMin);
-                const widthPct = 100 / it.totalCols;
-                const leftPct = it.col * widthPct;
+            <div class="cal-day-col" style="height:${colHeight}px;">
+              ${laidOut.map(ev => {
+                const topPx = (ev.sMin - minH * 60) * pxPerMin;
+                const heightPx = Math.max(20, (ev.eMin - ev.sMin) * pxPerMin);
+                const wPct = 100 / ev._totalCols;
+                const leftPct = ev._col * wPct;
                 return `
-                  <div class="cal-event-block ${it.hasClash ? 'clash' : ''}"
-                       style="top:${topPx}px;height:${heightPx}px;left:calc(${leftPct}% + 2px);width:calc(${widthPct}% - 4px);"
-                       title="${escapeHtml(it.course.name)}${it.teacher ? ' · Prof. ' + escapeHtml(it.teacher) : ''} (${it.slot.start}-${it.slot.end})">
-                    <div style="font-weight:800;color:${it.hasClash ? 'var(--red)' : 'var(--primary)'};font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.hasClash ? '⚠ ' : ''}${escapeHtml(it.course.name)}</div>
-                    ${it.teacher ? `<div style="font-size:9.5px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">👤 ${escapeHtml(it.teacher)}</div>` : ""}
-                    <div style="font-size:9px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.slot.start}-${it.slot.end}${it.room ? " • " + escapeHtml(it.room) : ""}</div>
+                  <div class="cal-event-block ${ev._hasClash ? 'clash' : ''}" style="top:${topPx}px;height:${heightPx}px;left:${leftPct}%;width:calc(${wPct}% - 2px);" title="${escapeHtml(ev.course.name)} (${format12h(ev.slot.start)} - ${format12h(ev.slot.end)})">
+                    <div style="font-size:10px;font-weight:800;color:${ev._hasClash ? 'var(--red)' : 'var(--primary)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(ev.course.name)}</div>
+                    <div style="font-size:9px;color:var(--text-muted);">${format12h(ev.slot.start)}</div>
                   </div>
                 `;
               }).join("")}
             </div>
           `;
         }).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function renderCurrentMonthCalendar() {
+  const year = monthCursor.getFullYear();
+  const month = monthCursor.getMonth();
+  const monthName = monthCursor.toLocaleDateString("es-MX", { month: "long", year: "numeric" });
+  const firstDay = new Date(year, month, 1);
+  const startOffset = (firstDay.getDay() + 6) % 7;
+  const gridStart = new Date(year, month, 1 - startOffset);
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const dayNames = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+
+  const cells = [];
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const inMonth = d.getMonth() === month;
+    const isToday = iso === todayStr;
+    const dName = dayNames[d.getDay()];
+
+    const dayClasses = [];
+    if (inMonth) {
+      state.currentSchedule.forEach(item => {
+        const c = getCourse(item.courseId);
+        if (!c) return;
+        if ((item.slots || []).some(sl => sl.day === dName)) {
+          dayClasses.push(c.name);
+        }
+      });
+    }
+
+    const dayTasks = (state.tasks || []).filter(t => t.due && t.due.startsWith(iso));
+
+    cells.push(`
+      <div class="month-cal-cell ${inMonth ? '' : 'other-month'} ${isToday ? 'is-today' : ''}">
+        <div style="font-size:11px;font-weight:800;color:${isToday ? 'var(--primary)' : 'var(--text-muted)'};">${d.getDate()}</div>
+        ${dayClasses.slice(0, 2).map(cn => `<div class="month-pill-evt" style="background:var(--primary-soft);color:var(--primary);">${escapeHtml(cn)}</div>`).join("")}
+        ${dayClasses.length > 2 ? `<div style="font-size:9.5px;color:var(--text-muted);font-weight:700;">+${dayClasses.length - 2} clases</div>` : ""}
+        ${dayTasks.map(tk => `<div class="month-pill-evt" style="background:${tk.done ? 'var(--green-bg)' : 'var(--amber-bg)'};color:${tk.done ? 'var(--green)' : 'var(--amber)'};">📌 ${escapeHtml(tk.title)}</div>`).join("")}
+      </div>
+    `);
+  }
+
+  return `
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="monthCursor=new Date(monthCursor.getFullYear(), monthCursor.getMonth()-1, 1); render();">◀</button>
+        <strong style="font-size:14px;text-transform:capitalize;">${escapeHtml(monthName)}</strong>
+        <button type="button" class="btn btn-outline btn-sm" onclick="monthCursor=new Date(monthCursor.getFullYear(), monthCursor.getMonth()+1, 1); render();">▶</button>
+      </div>
+      <div class="month-cal-grid">
+        ${["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map(h => `<div class="month-cal-head">${h}</div>`).join("")}
+        ${cells.join("")}
       </div>
     </div>
   `;
@@ -3285,36 +3448,6 @@ function saveHoursModal() {
   render();
 }
 
-function quickAddHours(type, delta) {
-  if (!state.hours) state.hours = { practicasDone: 0, practicasGoal: 240, servicioDone: 0, servicioGoal: 480 };
-  if (type === "servicio") state.hours.servicioDone = Math.max(0, (state.hours.servicioDone || 0) + delta);
-  else state.hours.practicasDone = Math.max(0, (state.hours.practicasDone || 0) + delta);
-  saveState();
-  showToast(`+${delta} hrs registradas`);
-  render();
-}
-
-function calculateSimulatedAverage() {
-  const targetInput = document.getElementById("simTargetGrade");
-  const outEl = document.getElementById("simGradeResult");
-  if (!targetInput || !outEl) return;
-  const assumed = parseFloat(targetInput.value);
-  if (isNaN(assumed) || assumed < 0 || assumed > 10) {
-    outEl.textContent = "Ingresa una calificación válida entre 0 y 10.";
-    return;
-  }
-  const grades = state.grades || {};
-  const gradedVals = (state.approvedIds || []).map(id => grades[id]).filter(v => typeof v === "number" && !isNaN(v));
-  const pendingCount = (state.currentIds || []).length + (state.plannedIds || []).length;
-  if (!pendingCount) {
-    outEl.textContent = "Agrega materias a Actual o Planeador para simular.";
-    return;
-  }
-  const totalSum = gradedVals.reduce((a, b) => a + b, 0) + (assumed * pendingCount);
-  const simAvg = (totalSum / (gradedVals.length + pendingCount)).toFixed(2);
-  outEl.innerHTML = `Promedio estimado: <strong style="color:var(--primary);">${simAvg}</strong>`;
-}
-
 function renderProgressTab() {
   const appCreds = getApprovedCredits();
   const currentCreds = getCurrentCredits();
@@ -3323,6 +3456,8 @@ function renderProgressTab() {
   const projectedCreds = Math.min(TOTAL_CREDITS_PLAN, appCreds + currentCreds + plannedCreds);
   const projectedPct = ((projectedCreds / TOTAL_CREDITS_PLAN) * 100).toFixed(1);
   const avg = getAverageGrade();
+  const weightedAvg = getWeightedAverageGrade();
+  const gradEst = getEstimatedGraduationText();
   const obAppCreds = COURSES.filter(c => c.type === "Obligatoria" && state.approvedIds.includes(c.id)).reduce((a, b) => a + b.credits, 0);
   const optAppCreds = COURSES.filter(c => c.type === "Optativa" && state.approvedIds.includes(c.id)).reduce((a, b) => a + b.credits, 0);
   const curLevel = appCreds >= 273 ? "Avanzado" : (appCreds >= 135 ? "Intermedio" : "Principiante");
@@ -3330,6 +3465,8 @@ function renderProgressTab() {
   const nextGoal = appCreds < 135 ? `Faltan ${135 - appCreds} créd. para Intermedio` : (appCreds < 273 ? `Faltan ${273 - appCreds} créd. para Avanzado` : "¡Nivel Avanzado alcanzado!");
   const h = state.hours || { practicasDone: 0, practicasGoal: 240, servicioDone: 0, servicioGoal: 480 };
   const levels = ["Principiante", "Intermedio", "Avanzado"];
+  const remainingCourses = COURSES.filter(c => !state.approvedIds.includes(c.id));
+  const remainingCredits = remainingCourses.reduce((sum, c) => sum + (c.credits || 0), 0);
 
   return `
     <div class="tab-view-enter">
@@ -3345,14 +3482,14 @@ function renderProgressTab() {
           <div class="ov-sub">Bloque obligatorio y electivo</div>
         </div>
         <div class="ov-card">
-          <div class="ov-top"><span>Nivel estimado</span></div>
-          <div class="ov-big" style="font-size:18px;">${curLevel}</div>
-          <div class="ov-sub">${nextGoal}</div>
+          <div class="ov-top"><span>Nivel y Egreso Est.</span></div>
+          <div class="ov-big" style="font-size:17px;">${curLevel}</div>
+          <div class="ov-sub">${nextGoal} · <strong>${gradEst}</strong></div>
         </div>
         <div class="ov-card">
-          <div class="ov-top"><span>Promedio general</span></div>
-          <div class="ov-big">${avg || "—"}</div>
-          <div class="ov-sub">Calificaciones registradas</div>
+          <div class="ov-top"><span>Promedio Ponderado</span></div>
+          <div class="ov-big">${weightedAvg || avg || "—"}</div>
+          <div class="ov-sub">${avg && weightedAvg && avg !== weightedAvg ? `Simple: ${avg} · Ponderado por créd.` : "Calificaciones registradas"}</div>
         </div>
       </div>
 
@@ -3400,6 +3537,52 @@ function renderProgressTab() {
 
       <div class="card">
         <div class="section-title">
+          <span>Materias Restantes para Terminar (${remainingCourses.length})</span>
+          <span class="badge b-avail">${remainingCredits} créd. pendientes</span>
+        </div>
+        ${remainingCourses.length ? `
+          <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 10px;">
+            Vista informativa de las materias que aún te faltan por aprobar. Toca cualquiera para consultar sus créditos, requisitos y qué materias desbloquea:
+          </p>
+          ${levels.map(lvl => {
+            const lvlPending = remainingCourses.filter(c => c.level === lvl);
+            if (!lvlPending.length) return "";
+            const lvlPendCreds = lvlPending.reduce((s, x) => s + x.credits, 0);
+            return `
+              <details class="fold" open style="margin-bottom:8px;">
+                <summary>Nivel ${lvl} · ${lvlPending.length} ${lvlPending.length === 1 ? "materia" : "materias"} (${lvlPendCreds} créd.)</summary>
+                <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(230px, 1fr));gap:8px;padding-top:6px;">
+                  ${lvlPending.map(c => {
+                    const isCurr = state.currentIds.includes(c.id);
+                    const isPlan = state.plannedIds.includes(c.id);
+                    const unlocked = isCourseUnlocked(c);
+                    const stBadge = isCurr
+                      ? `<span class="badge b-curr">Cursando</span>`
+                      : (isPlan
+                        ? `<span class="badge b-plan">Planeada</span>`
+                        : (unlocked ? `<span class="badge b-avail">Disponible</span>` : `<span class="badge b-lock">🔒 Bloqueada</span>`));
+                    return `
+                      <div role="button" tabindex="0" onclick="openCourseDetail('${c.id}', true, true)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCourseDetail('${c.id}', true, true);}" style="padding:10px 12px;border-radius:14px;background:var(--surface-solid);border:1px solid var(--border);cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:6px;transition:transform 0.16s ease, box-shadow 0.16s ease;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+                          <strong style="font-size:13px;line-height:1.25;color:var(--text);">${escapeHtml(c.name)}</strong>
+                          <span style="font-size:11px;font-weight:800;color:var(--primary);white-space:nowrap;">${c.credits} cr.</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);">
+                          <span>${escapeHtml(c.code)} · ${escapeHtml(c.type)}</span>
+                          ${stBadge}
+                        </div>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </details>
+            `;
+          }).join("")}
+        ` : `<div class="ok-box" style="margin-bottom:0;">🎉 ¡Felicidades! Ya tienes aprobadas todas las materias del plan de estudios.</div>`}
+      </div>
+
+      <div class="card">
+        <div class="section-title">
           <span>Servicio Social y Prácticas</span>
           <button class="btn btn-primary btn-sm" onclick="openHoursEditModal()">Actualizar horas</button>
         </div>
@@ -3419,12 +3602,11 @@ function renderProgressTab() {
         </div>
       </div>
 
-      <div class="card">
-        <div class="section-title"><span>Simulador de Promedio</span></div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <input type="number" id="simTargetGrade" class="input-field" style="margin-bottom:0;max-width:110px;" step="0.1" min="0" max="10" value="9.5">
-          <button type="button" class="btn btn-outline btn-sm" onclick="calculateSimulatedAverage()">Calcular</button>
-          <span id="simGradeResult" style="font-size:12.5px;color:var(--text-muted);">Simula tu promedio con tus materias actuales/planeadas.</span>
+      <div class="card no-print">
+        <div class="section-title"><span>Reporte de Avance</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:12.5px;color:var(--text-muted);">Genera una hoja limpia con tu avance para tutorías o coordinación:</span>
+          <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">🖨️ Imprimir / Guardar PDF de Avance</button>
         </div>
       </div>
     </div>
