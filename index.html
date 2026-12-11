@@ -4043,6 +4043,8 @@ function triggerInstallApp() {
 
 function render(preserveScroll = false) {
   const prevY = window.scrollY;
+  const hmapEl = document.getElementById("hmapOuter");
+  const prevHScroll = hmapEl ? hmapEl.scrollLeft : 0;
   const main = document.getElementById("appMain");
   if (currentTab === "today") main.innerHTML = renderTodayTab();
   else if (currentTab === "map") main.innerHTML = renderMapTab();
@@ -4052,13 +4054,21 @@ function render(preserveScroll = false) {
   else if (currentTab === "progress") main.innerHTML = renderProgressTab();
   else if (currentTab === "settings") main.innerHTML = renderSettingsTab();
 
+  if (preserveScroll) {
+    const enterWrap = main.querySelector(".tab-view-enter");
+    if (enterWrap) enterWrap.style.animation = "none";
+    main.querySelectorAll(".course-card").forEach(el => { el.style.animation = "none"; });
+  }
+
   updateTaskBadges();
   updateLiquidDockIndicator(currentTab);
   if (currentTab === "map" && mapOrientation === "horizontal") {
+    const newHmapEl = document.getElementById("hmapOuter");
+    if (newHmapEl && preserveScroll) newHmapEl.scrollLeft = prevHScroll;
     requestAnimationFrame(drawHorizontalMapArrows);
   }
   if (preserveScroll) {
-    requestAnimationFrame(() => window.scrollTo({ top: prevY, behavior: "instant" }));
+    window.scrollTo(0, prevY);
   }
 }
 
