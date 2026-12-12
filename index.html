@@ -562,7 +562,6 @@
   .btn-amber { background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff; }
   .btn-red { background: linear-gradient(135deg, #dc2626, #f43f5e); color: #fff; }
   .btn-outline { background: var(--surface-solid); color: var(--text); border: 1.5px solid var(--border); }
-  .btn-soft-approve { background: rgba(16, 185, 129, 0.08); color: var(--green); border: 1.5px solid rgba(16, 185, 129, 0.38); }
   .btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: 11px; }
 
   .hero-banner {
@@ -1008,7 +1007,7 @@ function normalizeDecodedState(parsed) {
       due: String(row[2] || ""),
       done: !!row[3],
       priority: String(row[4] || "media"),
-      notes: String(row[5] || ""),
+      notes: "",
       remind: true,
       notified: false
     })) : [];
@@ -1318,6 +1317,50 @@ function saveSemesterPeriod(field, value) {
   state.semesterPeriod[field] = value;
   saveState();
   render();
+}
+
+function getSemesterCountdownInfo() {
+  const period = state.semesterPeriod || {};
+  const now = new Date();
+  const sDate = period.startDate ? new Date(period.startDate + "T00:00:00") : null;
+  const eDate = period.endDate ? new Date(period.endDate + "T23:59:59") : null;
+  const validStart = sDate && !isNaN(sDate.getTime());
+  const validEnd = eDate && !isNaN(eDate.getTime());
+
+  if (!validStart && !validEnd) return null;
+
+  if (validStart && now < sDate) {
+    const daysToStart = Math.ceil((sDate - now) / (1000 * 60 * 60 * 24));
+    return {
+      phase: "upcoming",
+      shortText: daysToStart === 1 ? "Mañana inician clases" : `Faltan ${daysToStart} días para iniciar clases`,
+      badgeClass: "b-plan",
+      pct: 0
+    };
+  }
+
+  if (validEnd) {
+    const daysLeft = Math.ceil((eDate - now) / (1000 * 60 * 60 * 24));
+    let pct = 0;
+    if (validStart && eDate > sDate) {
+      const elapsed = Math.max(0, Math.min(eDate - sDate, now - sDate));
+      pct = Math.round((elapsed / (eDate - sDate)) * 100);
+    }
+    if (daysLeft < 0) {
+      return { phase: "ended", shortText: "Semestre finalizado", badgeClass: "b-app", pct: 100 };
+    }
+    if (daysLeft === 0) {
+      return { phase: "active", shortText: "¡Último día de semestre!", badgeClass: "b-curr", pct };
+    }
+    return {
+      phase: "active",
+      shortText: daysLeft === 1 ? "Falta 1 día para terminar este semestre" : `Faltan ${daysLeft} días para terminar este semestre`,
+      badgeClass: daysLeft <= 14 ? "b-curr" : "b-avail",
+      pct
+    };
+  }
+
+  return null;
 }
 
 function getRelatedTreeSets(courseId) {
@@ -2276,11 +2319,13 @@ function updatePerDaySlotTime(dayName, key, val) {
   plannerGroupDraft.perDaySlots[dayName][key] = val;
 }
 
-function formatCandidateOptionLabel(g, idx) {
+function formatCandidateLabel(g, idx = 0) {
   const mod = getModalityMeta(g.modality);
-  const teacher = (g.teacher || "").trim();
-  const base = teacher ? teacher : `Opción ${idx + 1}`;
-  return `${base} · ${mod.short}`;
+  const schTxt = mod.isAsync
+    ? "Campus Virtual"
+    : (g.slots || []).map(s => `${s.day.slice(0, 3)} ${format12h(s.start)}-${format12h(s.end)}`).join(", ");
+  if (g.teacher) return `${g.teacher} · ${schTxt}`;
+  return `Opción ${idx + 1} · ${schTxt}`;
 }
 
 function startEditCandidateGroup(cid, gid) {
@@ -2346,8 +2391,6 @@ function addCandidateGroup() {
 
   if (!state.candidateGroups[plannerCourseId]) state.candidateGroups[plannerCourseId] = [];
   const list = state.candidateGroups[plannerCourseId];
-  const teacherClean = (plannerGroupDraft.teacher || "").trim();
-  const roomClean = modality === "presencial" ? (plannerGroupDraft.room || "").trim() : "";
 
   if (plannerGroupDraft.editingGroupId) {
     const idx = list.findIndex(x => x.id === plannerGroupDraft.editingGroupId);
@@ -2355,12 +2398,11 @@ function addCandidateGroup() {
       list[idx] = {
         ...list[idx],
         modality,
-        groupName: teacherClean || `Opción ${idx + 1}`,
-        teacher: teacherClean,
-        room: roomClean,
+        teacher: (plannerGroupDraft.teacher || "").trim(),
+        room: modality === "presencial" ? (plannerGroupDraft.room || "").trim() : "",
         slots
       };
-      showToast("Opción de horario actualizada");
+      showToast("Horario actualizado");
     }
     plannerGroupDraft.editingGroupId = null;
   } else {
@@ -2368,9 +2410,8 @@ function addCandidateGroup() {
     list.push({
       id: newId,
       modality,
-      groupName: teacherClean || `Opción ${list.length + 1}`,
-      teacher: teacherClean,
-      room: roomClean,
+      teacher: (plannerGroupDraft.teacher || "").trim(),
+      room: modality === "presencial" ? (plannerGroupDraft.room || "").trim() : "",
       slots
     });
     const activeOpt = getActiveScheduleOption();
@@ -2689,7 +2730,7 @@ function renderPlannerTab() {
                   <div style="font-size:12.5px;font-weight:800;color:${isEditing ? 'var(--amber)' : 'var(--primary)'};">
                     ${isEditing ? '✎ Editando opción de horario' : '+ Agregar opción de horario'}
                   </div>
-                  ${isEditing ? `<button type="button" class="btn btn-outline btn-sm" style="padding:3px 9px;font-size:11px;" onclick="cancelEditCandidateGroup()">Cancelar edición</button>` : ""}
+                  ${isEditing ? `<button type="button" class="btn btn-outline btn-sm" style="padding:3px 9px;font-size:11px;" onclick="cancelEditCandidateGroup()">Cancelar</button>` : ""}
                 </div>
 
                 <label style="font-size:11.5px;font-weight:800;color:var(--text-muted);display:block;margin-bottom:4px;">MODALIDAD DE CLASE</label>
@@ -2699,16 +2740,16 @@ function renderPlannerTab() {
                   <button type="button" class="day-pill-btn ${draftMod === 'virtual' ? 'active' : ''}" onclick="setGroupDraftField('modality','virtual')">🌐 Campus Virtual</button>
                 </div>
 
-                <div style="display:grid;grid-template-columns:${draftMod === 'presencial' ? '1.3fr 1fr' : '1fr'};gap:8px;">
+                <div style="display:grid;grid-template-columns:${draftMod === 'presencial' ? '1fr 1fr' : '1fr'};gap:8px;">
                   <input type="text" class="input-field" style="margin-bottom:8px;" placeholder="Docente (opcional)" value="${escapeHtml(plannerGroupDraft.teacher)}" oninput="plannerGroupDraft.teacher=this.value">
                   ${draftMod === "presencial" ? `
-                    <input type="text" class="input-field" style="margin-bottom:8px;" placeholder="Salón (ej. V-204)" value="${escapeHtml(plannerGroupDraft.room)}" oninput="plannerGroupDraft.room=this.value">
+                    <input type="text" class="input-field" style="margin-bottom:8px;" placeholder="Salón / Edificio (ej. V-204)" value="${escapeHtml(plannerGroupDraft.room)}" oninput="plannerGroupDraft.room=this.value">
                   ` : ""}
                 </div>
 
                 ${draftMod === "virtual" ? `
                   <div style="padding:9px 11px;border-radius:11px;background:var(--green-bg);border:1px solid rgba(16,185,129,0.35);color:var(--green);font-size:12px;font-weight:700;margin-bottom:10px;">
-                    🌐 Campus Virtual (en línea): no requiere horario fijo y no interfiere ni marca empalmes en el calendario.
+                    🌐 Campus Virtual (en línea): no requiere horario fijo y no marca empalmes en el calendario.
                   </div>
                 ` : `
                   <div class="days-pill-grid">
@@ -2757,18 +2798,17 @@ function renderPlannerTab() {
               <div style="font-size:12px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">
                 Opciones guardadas para ${escapeHtml(getCourse(plannerCourseId)?.name || "")} (${currentCandidates.length})
               </div>
-              ${currentCandidates.length ? currentCandidates.map((g, gIdx) => {
+              ${currentCandidates.length ? currentCandidates.map((g, idx) => {
                 const isSelected = activeOpt.selections[plannerCourseId] === g.id;
                 const mod = getModalityMeta(g.modality);
                 const schTxt = mod.isAsync
                   ? "🌐 Campus Virtual (En línea)"
                   : (g.slots || []).map(s => `${s.day.slice(0,3)} ${format12h(s.start)}-${format12h(s.end)}`).join(", ");
-                const titleTxt = formatCandidateOptionLabel(g, gIdx);
                 return `
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;border-radius:13px;background:${isSelected ? 'var(--primary-soft)' : 'var(--surface-solid)'};border:1.5px solid ${isSelected ? 'var(--primary)' : 'var(--border)'};margin-bottom:7px;">
                     <div style="min-width:0;cursor:pointer;flex:1;" onclick="selectGroupForOption('${plannerCourseId}','${g.id}')">
                       <div style="font-size:13px;font-weight:800;">
-                        ${isSelected ? '✓ ' : ''}${mod.icon} ${escapeHtml(titleTxt)}
+                        ${isSelected ? '✓ ' : ''}${mod.icon} ${mod.short}${g.teacher ? " · 👤 " + escapeHtml(g.teacher) : ` · Opción ${idx + 1}`}
                       </div>
                       <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">
                         ${escapeHtml(schTxt)}${g.room ? " · 📍 Salón " + escapeHtml(g.room) : ""}
@@ -2811,12 +2851,7 @@ function renderPlannerTab() {
                       <span style="font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(c.name)}</span>
                       <select style="margin-bottom:0;padding:6px 8px;font-size:12px;" onchange="selectGroupForOption('${c.id}', this.value)">
                         <option value="">-- Elegir horario --</option>
-                        ${groups.map((g, gIdx) => {
-                          const mod = getModalityMeta(g.modality);
-                          const info = mod.isAsync ? "Virtual" : (g.slots || []).map(s => `${s.day.slice(0,2)} ${s.start}`).join("/");
-                          const lbl = g.teacher ? `${g.teacher} (${info})` : `Opción ${gIdx + 1} (${info})`;
-                          return `<option value="${g.id}" ${curSel === g.id ? 'selected' : ''}>${escapeHtml(lbl)}</option>`;
-                        }).join("")}
+                        ${groups.map((g, gIdx) => `<option value="${g.id}" ${curSel === g.id ? 'selected' : ''}>${escapeHtml(formatCandidateLabel(g, gIdx))}</option>`).join("")}
                       </select>
                     </div>
                   `;
@@ -2874,7 +2909,7 @@ function renderCurrentAgendaView() {
   }).filter(g => g.items.length > 0);
 
   if (!daysWithClasses.length) {
-    return `<p style="font-size:13px;color:var(--text-muted);margin:0;">Aún no tienes clases con horario fijo. Toca <strong>✎ Editar</strong> en cualquiera de tus materias abajo para asignarle días, hora y salón.</p>`;
+    return `<p style="font-size:13px;color:var(--text-muted);margin:0;">Aún no tienes clases con horario fijo. Toca <strong>✎ Editar día, hora y salón</strong> en cualquiera de tus materias abajo.</p>`;
   }
 
   const todayJs = new Date().getDay();
@@ -2933,27 +2968,8 @@ function renderCurrentTab() {
     }));
   });
   const virtualSchedules = state.currentSchedule.filter(s => s.modality === "virtual" && getCourse(s.courseId));
-
-  const appCreds = getApprovedCredits();
   const currCreds = getCurrentCredits();
-  const currentPct = Math.min(100, Math.round((appCreds / TOTAL_CREDITS_PLAN) * 100));
-  const projectedCreds = appCreds + currCreds;
-  const projectedPct = Math.min(100, Math.round((projectedCreds / TOTAL_CREDITS_PLAN) * 100));
-  const projectedLevel = projectedCreds >= 273 ? "Avanzado" : (projectedCreds >= 135 ? "Intermedio" : "Principiante");
-
-  const period = state.semesterPeriod || {};
-  let periodBadgeHtml = "";
-  if (period.startDate && period.endDate) {
-    const sDate = new Date(period.startDate + "T00:00:00");
-    const eDate = new Date(period.endDate + "T23:59:59");
-    const now = new Date();
-    const totalMs = eDate - sDate;
-    const elapsedMs = Math.max(0, Math.min(totalMs, now - sDate));
-    const semPct = totalMs > 0 ? Math.round((elapsedMs / totalMs) * 100) : 0;
-    const daysLeft = Math.ceil((eDate - now) / (1000 * 60 * 60 * 24));
-    const statusTxt = daysLeft < 0 ? "Semestre finalizado" : (daysLeft === 0 ? "¡Último día!" : `Faltan ${daysLeft} días (${semPct}% transcurrido)`);
-    periodBadgeHtml = `<span class="badge ${daysLeft <= 14 ? 'b-amber' : 'b-avail'}">${statusTxt}</span>`;
-  }
+  const countdown = getSemesterCountdownInfo();
 
   return `
     <div class="tab-view-enter">
@@ -2963,47 +2979,18 @@ function renderCurrentTab() {
           <span class="badge b-curr">${currCreds} créd.</span>
         </div>
 
+        ${countdown ? `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-radius:13px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:10px;flex-wrap:wrap;">
+            <span style="font-size:12.5px;font-weight:800;color:var(--text);">⏳ ${escapeHtml(countdown.shortText)}</span>
+            <button type="button" class="btn btn-outline btn-sm" style="padding:4px 9px;font-size:11px;" onclick="switchTab('progress')">Cambiar fechas</button>
+          </div>
+        ` : ""}
+
         <div class="mode-switch-wrap" style="grid-template-columns:repeat(3, 1fr);margin-bottom:12px;">
           <button type="button" class="mode-switch-btn ${currentCalMode === 'agenda' ? 'active' : ''}" onclick="currentCalMode='agenda'; render(true);">📋 Por Día</button>
           <button type="button" class="mode-switch-btn ${currentCalMode === 'week' ? 'active' : ''}" onclick="currentCalMode='week'; render(true);">🗓 Semana</button>
           <button type="button" class="mode-switch-btn ${currentCalMode === 'month' ? 'active' : ''}" onclick="currentCalMode='month'; render(true);">📅 Mes</button>
         </div>
-
-        <details class="fold" style="margin-bottom:10px;" ${(!period.startDate || !period.endDate) ? "open" : ""}>
-          <summary>
-            <span>🗓 Duración del semestre ${period.startDate && period.endDate ? `(${formatDateTime(period.startDate + "T12:00").split(" ")[0]} – ${formatDateTime(period.endDate + "T12:00").split(" ")[0]})` : "(Configurar fechas)"}</span>
-          </summary>
-          <div style="padding:8px 10px;border-radius:13px;background:var(--surface-2);border:1px solid var(--border);margin-top:4px;">
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;">
-              <div>
-                <label style="font-size:11px;font-weight:700;display:block;margin-bottom:3px;">Inicio de clases</label>
-                <input type="date" class="input-field" style="margin-bottom:0;padding:7px 9px;font-size:12.5px;" value="${escapeHtml(period.startDate || "")}" onchange="saveSemesterPeriod('startDate', this.value)">
-              </div>
-              <div>
-                <label style="font-size:11px;font-weight:700;display:block;margin-bottom:3px;">Fin de semestre</label>
-                <input type="date" class="input-field" style="margin-bottom:0;padding:7px 9px;font-size:12.5px;" value="${escapeHtml(period.endDate || "")}" onchange="saveSemesterPeriod('endDate', this.value)">
-              </div>
-            </div>
-            ${periodBadgeHtml ? `<div style="margin-top:7px;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--text-muted);"><span>Se usa para calcular tu egreso exacto</span>${periodBadgeHtml}</div>` : ""}
-          </div>
-        </details>
-
-        ${currCreds > 0 ? `
-          <div style="padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:12px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;margin-bottom:6px;flex-wrap:wrap;">
-              <span style="font-weight:800;color:var(--text);">📈 Proyección al terminar este semestre:</span>
-              <span style="font-weight:800;color:var(--primary);">${currentPct}% → ${projectedPct}% (${projectedCreds}/${TOTAL_CREDITS_PLAN} cr.)</span>
-            </div>
-            <div style="height:8px;border-radius:999px;background:var(--border);overflow:hidden;display:flex;">
-              <div style="width:${currentPct}%;background:var(--green);height:100%;"></div>
-              <div style="width:${Math.max(0, projectedPct - currentPct)}%;background:linear-gradient(90deg, var(--amber), var(--primary));height:100%;"></div>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--text-muted);margin-top:5px;">
-              <span>Nivel al aprobar: <strong>${projectedLevel}</strong></span>
-              <span>+${currCreds} créd. en curso</span>
-            </div>
-          </div>
-        ` : ""}
 
         ${currentCalMode === "agenda"
           ? renderCurrentAgendaView()
@@ -3054,7 +3041,7 @@ function renderCurrentTab() {
                     <div style="padding:6px 10px;border-radius:11px;background:var(--surface-solid);border:1px solid var(--border);font-size:12px;font-weight:800;color:var(--text);display:inline-flex;align-items:center;gap:6px;">
                       <span style="color:var(--primary);">${sl.day.slice(0,3)}</span>
                       <span>${format12h(sl.start)} - ${format12h(sl.end)}</span>
-                      ${sch.room ? `<span style="color:var(--green);">· 📍 ${escapeHtml(sch.room)}</span>` : ""}
+                      ${sch.room ? `<span style="color:var(--green);">· 📍 Salón ${escapeHtml(sch.room)}</span>` : ""}
                     </div>
                   `).join("")}
                 </div>
@@ -3116,7 +3103,7 @@ function renderCurrentScheduleModalBody() {
       <button type="button" class="day-pill-btn ${modKey === 'virtual' ? 'active' : ''}" onclick="currentScheduleDraft.modality='virtual'; renderCurrentScheduleModalBody();">🌐 Campus Virtual</button>
     </div>
 
-    <div style="display:grid;grid-template-columns:${modKey === 'presencial' ? '1.2fr 1fr' : '1fr'};gap:8px;">
+    <div style="display:grid;grid-template-columns:${modKey === 'presencial' ? '1fr 1fr' : '1fr'};gap:8px;">
       <div>
         <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Docente</label>
         <input type="text" class="input-field" placeholder="Ej. Dra. Gómez" value="${escapeHtml(currentScheduleDraft.teacher)}" oninput="currentScheduleDraft.teacher=this.value">
@@ -3240,17 +3227,22 @@ function openTaskDetailModal(tid) {
       ${t.remind ? `<span class="badge b-plan">🔔 Con aviso</span>` : ""}
     </div>
 
-    <div style="padding:11px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);display:flex;flex-direction:column;gap:7px;font-size:12.5px;margin-bottom:14px;">
+    <div style="padding:11px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);display:flex;flex-direction:column;gap:8px;font-size:12.5px;margin-bottom:14px;">
       <div><strong>Materia:</strong> ${c ? `${escapeHtml(c.name)} (${escapeHtml(c.code)})` : "General / Sin materia"}</div>
       <div><strong>Fecha límite:</strong> ${t.due ? formatDateTime(t.due) : "Sin fecha asignada"}</div>
-      ${t.notes ? `<div style="padding-top:6px;border-top:1px dashed var(--border);"><strong>Notas / Requisitos:</strong><div style="margin-top:3px;white-space:pre-wrap;color:var(--text);">${escapeHtml(t.notes)}</div></div>` : ""}
+      ${t.notes ? `
+        <div style="padding-top:6px;border-top:1px dashed var(--border);">
+          <strong>Notas / Requisitos:</strong>
+          <div style="margin-top:3px;color:var(--text);white-space:pre-wrap;line-height:1.4;">${escapeHtml(t.notes)}</div>
+        </div>
+      ` : ""}
     </div>
 
     <div style="display:grid;grid-template-columns:1fr auto auto;gap:8px;">
       <button type="button" class="btn ${t.done ? 'btn-outline' : 'btn-green'}" onclick="toggleTask('${t.id}'); closeModal('newTaskModal');">
         ${t.done ? '↩ Pendiente' : '✓ Terminar'}
       </button>
-      <button type="button" class="btn btn-outline" onclick="openTaskFormModal('${t.id}')">✎ Editar</button>
+      <button type="button" class="btn btn-outline" onclick="openEditTaskModal('${t.id}')">✎ Editar</button>
       <button type="button" class="btn btn-red" onclick="deleteTask('${t.id}'); closeModal('newTaskModal');">Eliminar</button>
     </div>
   `;
@@ -3265,69 +3257,65 @@ function deleteTask(tid) {
   render();
 }
 
-function openTaskFormModal(editTid = null) {
-  const existing = editTid ? state.tasks.find(x => x.id === editTid) : null;
-  const activeCourses = state.currentIds.map(id => getCourse(id)).filter(Boolean);
-  const selectableCourses = activeCourses.length
-    ? activeCourses
-    : COURSES.filter(c => !state.approvedIds.includes(c.id));
+function getTaskSelectableCourses(extraCourseId = "") {
+  const chosenIds = Array.from(new Set([
+    ...(state.currentIds || []),
+    ...(extraCourseId ? [extraCourseId] : [])
+  ]));
+  const list = chosenIds.map(id => getCourse(id)).filter(Boolean);
+  if (list.length) return list;
+  return COURSES.filter(c => !state.approvedIds.includes(c.id));
+}
 
-  const extraSelected = existing && existing.courseId && !selectableCourses.some(c => c.id === existing.courseId)
-    ? getCourse(existing.courseId)
-    : null;
-
+function openNewTaskModal() {
+  const selectableCourses = getTaskSelectableCourses();
   document.getElementById("newTaskModalBody").innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h2 style="margin:0;font-size:17px;color:var(--primary);">${existing ? "✎ Editar Tarea / Entrega" : "+ Nueva Tarea / Entrega"}</h2>
+      <h2 style="margin:0;font-size:17px;color:var(--primary);">+ Nueva Tarea / Entrega</h2>
       <button class="btn btn-outline btn-sm" onclick="closeModal('newTaskModal')">✕</button>
     </div>
 
     <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Título de la entrega</label>
-    <input type="text" id="ntTitle" class="input-field" placeholder="Ej. Reporte de observación..." value="${escapeHtml(existing?.title || "")}">
+    <input type="text" id="ntTitle" class="input-field" placeholder="Ej. Reporte de observación...">
 
     <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Materia del semestre actual</label>
     <select id="ntCourse">
       <option value="">General / Sin materia</option>
-      ${extraSelected ? `<option value="${extraSelected.id}" selected>${escapeHtml(extraSelected.name)}</option>` : ""}
-      ${selectableCourses.map(c => `<option value="${c.id}" ${(existing?.courseId || "") === c.id ? "selected" : ""}>${escapeHtml(c.name)}</option>`).join("")}
+      ${selectableCourses.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("")}
     </select>
 
     <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;">
       <div>
         <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Fecha y hora límite</label>
-        <input type="datetime-local" id="ntDue" class="input-field" value="${escapeHtml(existing?.due || "")}">
+        <input type="datetime-local" id="ntDue" class="input-field">
       </div>
       <div>
         <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Prioridad</label>
         <select id="ntPriority">
-          <option value="media" ${(existing?.priority || "media") === "media" ? "selected" : ""}>Media</option>
-          <option value="alta" ${existing?.priority === "alta" ? "selected" : ""}>Alta</option>
-          <option value="baja" ${existing?.priority === "baja" ? "selected" : ""}>Baja</option>
+          <option value="media">Media</option>
+          <option value="alta">Alta</option>
+          <option value="baja">Baja</option>
         </select>
       </div>
     </div>
 
     <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Notas y requisitos (opcional)</label>
-    <textarea id="ntNotes" class="input-field" rows="3" placeholder="Ej. Entregar impreso en físico, formato APA 7, en parejas, llevar rúbrica...">${escapeHtml(existing?.notes || "")}</textarea>
+    <textarea id="ntNotes" class="input-field" rows="3" placeholder="Ej. Entrega en físico engargolado, formato APA 7, en parejas..."></textarea>
 
     <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;margin-bottom:12px;cursor:pointer;">
-      <input type="checkbox" id="ntRemind" ${existing ? (existing.remind ? "checked" : "") : "checked"}>
+      <input type="checkbox" id="ntRemind" checked>
       <span>Activar recordatorio previo</span>
     </label>
 
     <div style="display:flex;justify-content:flex-end;gap:8px;">
       <button type="button" class="btn btn-outline" onclick="closeModal('newTaskModal')">Cancelar</button>
-      <button type="button" class="btn btn-primary" onclick="saveTaskFromModal(${existing ? `'${existing.id}'` : "null"})">${existing ? "Guardar cambios" : "Guardar tarea"}</button>
+      <button type="button" class="btn btn-primary" onclick="saveNewTaskFromModal()">Guardar tarea</button>
     </div>
   `;
   openModal("newTaskModal");
 }
 
-function openNewTaskModal() {
-  openTaskFormModal(null);
-}
-
-function saveTaskFromModal(editTid = null) {
+function saveNewTaskFromModal() {
   const title = (document.getElementById("ntTitle")?.value || "").trim();
   if (!title) { showToast("Escribe un título para la tarea"); return; }
   const courseId = document.getElementById("ntCourse")?.value || "";
@@ -3336,38 +3324,90 @@ function saveTaskFromModal(editTid = null) {
   const notes = (document.getElementById("ntNotes")?.value || "").trim();
   const remind = !!document.getElementById("ntRemind")?.checked;
 
-  if (editTid) {
-    const idx = state.tasks.findIndex(x => x.id === editTid);
-    if (idx >= 0) {
-      const dueChanged = state.tasks[idx].due !== due;
-      state.tasks[idx] = {
-        ...state.tasks[idx],
-        title,
-        courseId,
-        due,
-        priority,
-        notes,
-        remind,
-        notified: dueChanged ? false : state.tasks[idx].notified
-      };
-      showToast("Tarea actualizada");
-    }
-  } else {
-    state.tasks.push({
-      id: "task-" + Date.now(),
-      title,
-      courseId,
-      due,
-      priority,
-      notes,
-      remind,
-      notified: false,
-      done: false
-    });
-    showToast("Tarea agregada");
-  }
+  state.tasks.push({
+    id: "task-" + Date.now(),
+    title,
+    courseId,
+    due,
+    priority,
+    notes,
+    remind,
+    notified: false,
+    done: false
+  });
   saveState();
   closeModal("newTaskModal");
+  showToast("Tarea agregada");
+  render();
+}
+
+function openEditTaskModal(tid) {
+  const t = state.tasks.find(x => x.id === tid);
+  if (!t) return;
+  const selectableCourses = getTaskSelectableCourses(t.courseId);
+  document.getElementById("newTaskModalBody").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h2 style="margin:0;font-size:17px;color:var(--primary);">✎ Editar Tarea</h2>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('newTaskModal')">✕</button>
+    </div>
+
+    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Título de la entrega</label>
+    <input type="text" id="etTitle" class="input-field" value="${escapeHtml(t.title)}">
+
+    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Materia</label>
+    <select id="etCourse">
+      <option value="">General / Sin materia</option>
+      ${selectableCourses.map(c => `<option value="${c.id}" ${t.courseId === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join("")}
+    </select>
+
+    <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;">
+      <div>
+        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Fecha y hora límite</label>
+        <input type="datetime-local" id="etDue" class="input-field" value="${escapeHtml(t.due || "")}">
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Prioridad</label>
+        <select id="etPriority">
+          <option value="media" ${t.priority === 'media' ? 'selected' : ''}>Media</option>
+          <option value="alta" ${t.priority === 'alta' ? 'selected' : ''}>Alta</option>
+          <option value="baja" ${t.priority === 'baja' ? 'selected' : ''}>Baja</option>
+        </select>
+      </div>
+    </div>
+
+    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Notas y requisitos</label>
+    <textarea id="etNotes" class="input-field" rows="3" placeholder="Ej. Entrega en físico, portada oficial, equipo...">${escapeHtml(t.notes || "")}</textarea>
+
+    <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;margin-bottom:12px;cursor:pointer;">
+      <input type="checkbox" id="etRemind" ${t.remind ? 'checked' : ''}>
+      <span>Activar recordatorio previo</span>
+    </label>
+
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" class="btn btn-outline" onclick="closeModal('newTaskModal')">Cancelar</button>
+      <button type="button" class="btn btn-primary" onclick="saveEditedTask('${t.id}')">Guardar cambios</button>
+    </div>
+  `;
+  openModal("newTaskModal");
+}
+
+function saveEditedTask(tid) {
+  const t = state.tasks.find(x => x.id === tid);
+  if (!t) return;
+  const title = (document.getElementById("etTitle")?.value || "").trim();
+  if (!title) { showToast("Escribe un título para la tarea"); return; }
+  const newDue = document.getElementById("etDue")?.value || "";
+  if (newDue !== t.due) t.notified = false;
+  t.title = title;
+  t.courseId = document.getElementById("etCourse")?.value || "";
+  t.due = newDue;
+  t.priority = document.getElementById("etPriority")?.value || "media";
+  t.notes = (document.getElementById("etNotes")?.value || "").trim();
+  t.remind = !!document.getElementById("etRemind")?.checked;
+
+  saveState();
+  closeModal("newTaskModal");
+  showToast("Tarea actualizada");
   render();
 }
 
@@ -3448,13 +3488,13 @@ function renderTasksTab() {
                 <div style="min-width:0;flex:1;cursor:pointer;" onclick="openTaskDetailModal('${t.id}')">
                   <div style="font-size:13.5px;font-weight:800;">${escapeHtml(t.title)}</div>
                   <div style="font-size:11.5px;color:var(--primary);font-weight:700;">${c ? escapeHtml(c.name) : "General"}</div>
-                  ${t.notes ? `<div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;line-height:1.3;">📝 ${escapeHtml(t.notes)}</div>` : ""}
                   ${t.due ? `<div style="font-size:11px;color:${overdue ? 'var(--red)' : 'var(--text-muted)'};margin-top:2px;">${overdue ? '⚠ Vencida: ' : '⏰ '}${formatDateTime(t.due)}</div>` : ""}
+                  ${t.notes ? `<div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;white-space:pre-wrap;line-height:1.35;">📝 ${escapeHtml(t.notes)}</div>` : ""}
                 </div>
               </div>
               <div class="row-flex" style="gap:5px;flex-shrink:0;">
-                <button class="btn btn-outline btn-sm" style="padding:5px 8px;" title="Editar tarea" onclick="openTaskFormModal('${t.id}')">✎</button>
-                <button class="btn btn-outline btn-sm" style="padding:5px 8px;color:var(--red);" title="Eliminar tarea" onclick="deleteTask('${t.id}')">✕</button>
+                <button class="btn btn-outline btn-sm" style="padding:5px 8px;" onclick="openEditTaskModal('${t.id}')" title="Editar tarea">✎</button>
+                <button class="btn btn-outline btn-sm" style="padding:5px 8px;color:var(--red);" onclick="deleteTask('${t.id}')" title="Eliminar">✕</button>
               </div>
             </div>
           `;
@@ -3554,6 +3594,9 @@ function renderProgressTab() {
   const currWidthPct = Math.min(100 - pct, Math.round((currCreds / TOTAL_CREDITS_PLAN) * 100));
   const planWidthPct = Math.max(0, projectedPct - pct - currWidthPct);
 
+  const period = state.semesterPeriod || {};
+  const countdown = getSemesterCountdownInfo();
+
   return `
     <div class="tab-view-enter">
       <div class="card">
@@ -3601,6 +3644,35 @@ function renderProgressTab() {
             <div style="font-size:12px;font-weight:800;margin-top:4px;line-height:1.25;">${escapeHtml(gradEst)}</div>
           </div>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>🗓 Duración del Semestre Actual</span>
+          ${countdown ? `<span class="badge ${countdown.badgeClass}">${escapeHtml(countdown.shortText)}</span>` : ""}
+        </div>
+        <p style="font-size:12px;color:var(--text-muted);margin:0 0 10px;">
+          Configura las fechas de inicio y cierre de tu semestre para calcular los días restantes y tu proyección exacta de egreso.
+        </p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;">Inicio de clases</label>
+            <input type="date" class="input-field" style="margin-bottom:0;" value="${escapeHtml(period.startDate || "")}" onchange="saveSemesterPeriod('startDate', this.value)">
+          </div>
+          <div>
+            <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;">Fin de semestre</label>
+            <input type="date" class="input-field" style="margin-bottom:0;" value="${escapeHtml(period.endDate || "")}" onchange="saveSemesterPeriod('endDate', this.value)">
+          </div>
+        </div>
+        ${countdown && period.startDate && period.endDate ? `
+          <div style="margin-top:10px;">
+            <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:4px;">
+              <span>Progreso del semestre</span>
+              <span>${countdown.pct}%</span>
+            </div>
+            <div class="ov-bar-track" style="margin-top:0;"><div class="ov-bar-fill" style="width:${countdown.pct}%;"></div></div>
+          </div>
+        ` : ""}
       </div>
 
       <div class="card">
@@ -3757,7 +3829,7 @@ function renderSettingsTab() {
           <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:12px;">
             <div>
               <strong style="font-size:13.5px;">Modo Oscuro OLED</strong>
-              <div style="font-size:12px;color:var(--text-muted);">Alto contraste y fondo negro puro</div>
+              <div style="font-size:12px;color:var(--text-muted);">Alto contraste para pantallas OLED</div>
             </div>
             <button class="btn ${s.darkMode ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="toggleDarkMode()">
               ${s.darkMode ? 'Activado' : 'Desactivado'}
@@ -3794,29 +3866,25 @@ function renderSettingsTab() {
 
         <div class="card">
           <div class="section-title"><span>Respaldo y Transferencia</span></div>
-          <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 10px;">
-            Tus cambios se guardan automáticamente en este dispositivo. Exporta un archivo <strong>.JSON</strong> o copia tu código para pasarlo a otro equipo.
-          </p>
-
-          <div class="row-flex" style="margin-bottom:12px;">
-            <button class="btn btn-primary btn-sm" onclick="exportJsonBackup()">Descargar respaldo .JSON</button>
-            <button class="btn btn-outline btn-sm" onclick="copyTransferCode()">Copiar código</button>
-            <label class="btn btn-outline btn-sm" style="margin:0;cursor:pointer;">
-              Cargar .JSON
-              <input type="file" accept=".json,application/json" style="display:none;" onchange="importJsonBackupFile(event)">
-            </label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+            <button class="btn btn-primary btn-sm" onclick="exportProgressJSON()">⬇ Exportar .JSON</button>
+            <button class="btn btn-outline btn-sm" onclick="document.getElementById('importJsonInput').click()">⬆ Importar .JSON</button>
+            <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" onchange="importProgressJSON(this)">
           </div>
 
-          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Restaurar o combinar desde código</label>
-          <textarea id="pasteTransferCodeInput" class="input-field" rows="3" placeholder="Pega aquí tu código de respaldo (U1:... o JSON)..."></textarea>
-          <div class="row-flex">
-            <button class="btn btn-primary btn-sm" onclick="importFromPastedText('merge')">⇄ Combinar avances</button>
-            <button class="btn btn-outline btn-sm" onclick="importFromPastedText('replace')">Reemplazar todo</button>
+          <div style="font-size:12.5px;font-weight:800;margin-bottom:5px;">Código rápido de transferencia</div>
+          <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:8px;">
+            <input type="text" readonly class="input-field" style="margin-bottom:0;font-size:11px;font-family:monospace;" value="${escapeHtml(encodeStateTransferCode())}">
+            <button class="btn btn-outline btn-sm" onclick="copyTextValue(encodeStateTransferCode(), 'Código copiado')">Copiar</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
+            <input type="text" id="pasteTransferCodeInput" class="input-field" style="margin-bottom:0;font-size:12px;" placeholder="Pega aquí código U1:... de otro equipo">
+            <button class="btn btn-green btn-sm" onclick="importFromTransferCodeInput()">Cargar</button>
           </div>
 
-          <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:12px;color:var(--text-muted);">Reiniciar datos locales</span>
-            <button class="btn btn-red btn-sm" onclick="resetAllProgressData()">Borrar todo</button>
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span style="font-size:12px;color:var(--text-muted);">Reiniciar avance curricular</span>
+            <button class="btn btn-red btn-sm" onclick="resetAllProgressData()">Reiniciar todo</button>
           </div>
         </div>
       </div>
@@ -3824,100 +3892,94 @@ function renderSettingsTab() {
   `;
 }
 
-function updateNotifyLead(val) {
-  if (!state.settings) state.settings = defaultState().settings;
-  state.settings.notifyBeforeMin = parseInt(val, 10) || 60;
-  saveState();
-  showToast("Anticipación de aviso actualizada");
+function encodeStateTransferCode() {
+  try {
+    const idToIdx = {};
+    BASE_COURSES.forEach((c, i) => { idToIdx[c.id] = i; });
+    const packId = (id) => (idToIdx[id] !== undefined ? idToIdx[id] : id);
+    const grades = {};
+    Object.entries(state.grades || {}).forEach(([k, v]) => {
+      if (v !== null && v !== undefined && v !== "") grades[packId(k)] = v;
+    });
+    const compact = {
+      v: 1,
+      a: (state.approvedIds || []).map(packId),
+      c: (state.currentIds || []).map(packId),
+      p: (state.plannedIds || []).map(packId),
+      f: (state.failedIds || []).map(packId),
+      g: grades,
+      h: [
+        state.hours?.practicasDone || 0,
+        state.hours?.practicasGoal || 240,
+        state.hours?.servicioDone || 0,
+        state.hours?.servicioGoal || 480
+      ]
+    };
+    const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(compact))))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    return "U1:" + b64;
+  } catch (e) {
+    return "";
+  }
 }
 
-function toggleNextClassNotify(checked) {
-  if (!state.settings) state.settings = defaultState().settings;
-  state.settings.notifyNextClass = !!checked;
-  saveState();
-  showToast(checked ? "Avisos de siguiente clase activados" : "Avisos de clase desactivados");
-}
-
-function requestNotificationsPermission() {
-  if (!("Notification" in window)) {
-    showToast("Tu navegador no soporta notificaciones nativas");
+function importFromTransferCodeInput() {
+  const raw = document.getElementById("pasteTransferCodeInput")?.value || "";
+  const decoded = decodeSyncPayload(raw);
+  if (!decoded) {
+    showToast("Código inválido o incompleto");
     return;
   }
-  Notification.requestPermission().then(perm => {
-    if (perm === "granted") {
-      showToast("Notificaciones activadas");
-      sendTestTaskNotification();
-    } else {
-      showToast("Permiso de notificaciones denegado");
-    }
-    render();
-  });
+  captureUndoSnapshot();
+  state = decoded;
+  rebuildCoursesCatalog();
+  saveState();
+  applyAppearance();
+  render();
+  showToast("Progreso importado correctamente", true);
 }
 
-function sendTestTaskNotification() {
-  if ("Notification" in window && Notification.permission === "granted") {
-    new Notification("Psicología UACJ", {
-      body: "Las notificaciones de tareas y próximas clases están activas."
-    });
+function exportProgressJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `respaldo-psicologia-uacj-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast("Respaldo .JSON descargado");
+}
+
+function importProgressJSON(input) {
+  const file = input?.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = normalizeDecodedState(JSON.parse(String(reader.result || "")));
+      if (!parsed) { showToast("Archivo JSON no válido"); return; }
+      captureUndoSnapshot();
+      state = parsed;
+      rebuildCoursesCatalog();
+      saveState();
+      applyAppearance();
+      render();
+      showToast("Respaldo restaurado", true);
+    } catch (e) {
+      showToast("No se pudo leer el archivo");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function copyTextValue(text, msg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => showToast(msg));
   } else {
-    showToast("Aviso de prueba: Psicología UACJ");
+    showToast(msg);
   }
-}
-
-function checkScheduledReminders() {
-  const now = new Date();
-  const leadMs = ((state.settings?.notifyBeforeMin || 60)) * 60 * 1000;
-  let updated = false;
-
-  (state.tasks || []).forEach(t => {
-    if (t.done || !t.remind || !t.due || t.notified) return;
-    const dueMs = new Date(t.due).getTime();
-    if (isNaN(dueMs)) return;
-    const diff = dueMs - now.getTime();
-    if (diff > 0 && diff <= leadMs) {
-      t.notified = true;
-      updated = true;
-      const cName = getCourse(t.courseId)?.name || "Psicología UACJ";
-      const body = `${t.title} (${cName}) — Entrega: ${formatDateTime(t.due)}`;
-      if ("Notification" in window && Notification.permission === "granted") {
-        new Notification("⏰ Recordatorio de Entrega", { body });
-      } else {
-        showToast("⏰ " + body);
-      }
-    }
-  });
-
-  if (state.settings?.notifyNextClass !== false) {
-    const jsDay = now.getDay();
-    const todayName = jsDay >= 1 && jsDay <= 6 ? DAYS[jsDay - 1] : null;
-    if (todayName) {
-      const nowMin = now.getHours() * 60 + now.getMinutes();
-      const dateStamp = now.toISOString().slice(0, 10);
-      (state.currentSchedule || []).forEach(item => {
-        if (item.modality === "virtual") return;
-        const c = getCourse(item.courseId);
-        if (!c) return;
-        (item.slots || []).forEach(sl => {
-          if (sl.day !== todayName) return;
-          const startMin = timeToMin(sl.start);
-          const diffMin = startMin - nowMin;
-          const key = `${dateStamp}_${c.id}_${sl.start}`;
-          if (diffMin > 0 && diffMin <= 15 && !notifiedClassKeys.has(key)) {
-            notifiedClassKeys.add(key);
-            const place = item.modality === "teams" ? "Microsoft Teams" : (item.room ? `Salón ${item.room}` : "Presencial");
-            const body = `En ${diffMin} min: ${c.name} (${format12h(sl.start)} · ${place})`;
-            if ("Notification" in window && Notification.permission === "granted") {
-              new Notification("🎓 Siguiente Clase", { body });
-            } else {
-              showToast("🎓 " + body);
-            }
-          }
-        });
-      });
-    }
-  }
-
-  if (updated) saveState();
 }
 
 function openDrawer() {
@@ -3930,241 +3992,183 @@ function closeDrawer() {
   document.getElementById("drawerPanel")?.classList.remove("open");
 }
 
-function updateTaskBadges() {
-  const pending = (state.tasks || []).filter(t => !t.done).length;
-  const appCreds = getApprovedCredits();
-  const pct = Math.min(100, Math.round((appCreds / TOTAL_CREDITS_PLAN) * 100));
-
-  const hdrSummary = document.getElementById("hdrProgressSummary");
-  if (hdrSummary) hdrSummary.textContent = `${appCreds}/${TOTAL_CREDITS_PLAN} · ${pct}%`;
-
-  const drawerPct = document.getElementById("drawerMenuProgressPct");
-  if (drawerPct) drawerPct.textContent = `${pct}%`;
-
-  const navCount = document.getElementById("navTaskCount");
-  if (navCount) {
-    navCount.textContent = pending;
-    navCount.style.display = pending > 0 ? "inline-block" : "none";
-  }
-
-  const dnavCount = document.getElementById("dnavTaskCount");
-  if (dnavCount) {
-    dnavCount.textContent = pending;
-    dnavCount.style.display = pending > 0 ? "inline-block" : "none";
-  }
-
-  const drawerBadge = document.getElementById("drawerPendingBadge");
-  if (drawerBadge) {
-    drawerBadge.textContent = pending;
-    drawerBadge.style.display = pending > 0 ? "flex" : "none";
-  }
+function updateNotifyLead(val) {
+  if (!state.settings) state.settings = defaultState().settings;
+  state.settings.notifyBeforeMin = parseInt(val, 10) || 60;
+  saveState();
+  showToast("Tiempo de aviso actualizado");
 }
 
-function copyTextValue(text, successMsg = "Copiado al portapapeles") {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+function toggleNextClassNotify(checked) {
+  if (!state.settings) state.settings = defaultState().settings;
+  state.settings.notifyNextClass = !!checked;
+  saveState();
+  showToast(checked ? "Recordatorio de siguiente clase activado" : "Recordatorio de clases desactivado");
+}
+
+function requestNotificationsPermission() {
+  if (!("Notification" in window)) {
+    showToast("Este navegador no soporta notificaciones");
+    return;
+  }
+  Notification.requestPermission().then(perm => {
+    render();
+    if (perm === "granted") {
+      showToast("¡Notificaciones activadas!");
+      sendTestTaskNotification();
+    } else {
+      showToast("Permiso de notificaciones denegado");
+    }
+  });
+}
+
+function sendTestTaskNotification() {
+  if ("Notification" in window && Notification.permission === "granted") {
+    new Notification("Psicología UACJ", {
+      body: "Las alertas de tareas y de tu siguiente clase están activas."
+    });
   } else {
-    fallbackCopy(text, successMsg);
+    showToast("Activa primero el permiso del navegador");
   }
 }
 
-function fallbackCopy(text, successMsg) {
-  const ta = document.createElement("textarea");
-  ta.value = text;
-  document.body.appendChild(ta);
-  ta.select();
-  try {
-    document.execCommand("copy");
-    showToast(successMsg);
-  } catch (e) {
-    showToast("No se pudo copiar automáticamente");
-  }
-  document.body.removeChild(ta);
-}
+function checkDueTasksAndClassesNotifications() {
+  const now = new Date();
+  const leadMs = ((state.settings?.notifyBeforeMin) || 60) * 60 * 1000;
+  let changed = false;
 
-function encodeStateTransferCode() {
-  const idIndexMap = new Map(BASE_COURSES.map((c, idx) => [c.id, idx]));
-  const mapId = (id) => idIndexMap.has(id) ? idIndexMap.get(id) : id;
-
-  const compactGrades = {};
-  Object.entries(state.grades || {}).forEach(([cid, val]) => {
-    compactGrades[mapId(cid)] = val;
+  (state.tasks || []).forEach(t => {
+    if (t.done || !t.remind || !t.due || t.notified) return;
+    const dueTime = new Date(t.due).getTime();
+    if (isNaN(dueTime)) return;
+    const diff = dueTime - now.getTime();
+    if (diff > 0 && diff <= leadMs) {
+      t.notified = true;
+      changed = true;
+      const cName = getCourse(t.courseId)?.name || "Psicología UACJ";
+      const msg = `Entrega próxima: ${t.title} (${cName})`;
+      showToast("🔔 " + msg);
+      if ("Notification" in window && Notification.permission === "granted") {
+        try { new Notification("Recordatorio de Tarea — UACJ", { body: msg }); } catch (e) {}
+      }
+    }
   });
 
-  const compact = {
-    v: 1,
-    a: (state.approvedIds || []).map(mapId),
-    c: (state.currentIds || []).map(mapId),
-    p: (state.plannedIds || []).map(mapId),
-    f: (state.failedIds || []).map(mapId),
-    g: compactGrades,
-    h: [
-      state.hours?.practicasDone || 0,
-      state.hours?.practicasGoal || 240,
-      state.hours?.servicioDone || 0,
-      state.hours?.servicioGoal || 480
-    ],
-    t: (state.tasks || []).slice(0, 25).map(tk => [
-      tk.title,
-      tk.courseId ? mapId(tk.courseId) : "",
-      tk.due || "",
-      tk.done ? 1 : 0,
-      tk.priority || "media",
-      tk.notes || ""
-    ])
-  };
+  if (state.settings?.notifyNextClass !== false) {
+    const jsDay = now.getDay();
+    const todayName = jsDay >= 1 && jsDay <= 6 ? DAYS[jsDay - 1] : null;
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const dateKey = now.toISOString().slice(0, 10);
 
-  const json = JSON.stringify(compact);
-  const b64 = btoa(unescape(encodeURIComponent(json)))
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
-  return "U1:" + b64;
-}
-
-function copyTransferCode() {
-  copyTextValue(encodeStateTransferCode(), "Código de progreso copiado");
-}
-
-function exportJsonBackup() {
-  const dataStr = JSON.stringify(state, null, 2);
-  const blob = new Blob([dataStr], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `respaldo-psicologia-uacj-${new Date().toISOString().slice(0, 10)}.json`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-  showToast("Respaldo .JSON descargado");
-}
-
-function importJsonBackupFile(event) {
-  const file = event.target.files?.[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const parsed = normalizeDecodedState(JSON.parse(reader.result));
-      if (!parsed || !Array.isArray(parsed.approvedIds)) throw new Error("Inválido");
-      captureUndoSnapshot();
-      state = parsed;
-      rebuildCoursesCatalog();
-      applyAppearance();
-      saveState();
-      render();
-      showToast("Respaldo .JSON restaurado", true);
-    } catch (e) {
-      showToast("El archivo .JSON no es válido");
+    if (todayName) {
+      (state.currentSchedule || []).forEach(item => {
+        if (item.modality === "virtual") return;
+        const c = getCourse(item.courseId);
+        if (!c) return;
+        (item.slots || []).forEach(sl => {
+          if (sl.day !== todayName) return;
+          const startMin = timeToMin(sl.start);
+          const diffMin = startMin - nowMin;
+          const key = `${dateKey}-${c.id}-${sl.start}`;
+          if (diffMin > 0 && diffMin <= 15 && !notifiedClassKeys.has(key)) {
+            notifiedClassKeys.add(key);
+            const where = item.modality === "teams" ? "Teams" : (item.room ? `Salón ${item.room}` : "Presencial");
+            const body = `En ${diffMin} min: ${c.name} (${format12h(sl.start)} · ${where})`;
+            showToast("🏫 " + body);
+            if ("Notification" in window && Notification.permission === "granted") {
+              try { new Notification("Siguiente clase — Psicología UACJ", { body }); } catch (e) {}
+            }
+          }
+        });
+      });
     }
-  };
-  reader.readAsText(file);
+  }
+
+  if (changed) saveState();
 }
 
-function applyImportedStateData(incoming, mode = "merge") {
-  captureUndoSnapshot();
-  if (mode === "replace") {
-    state = { ...defaultState(), ...incoming };
-  } else {
-    const mergeUnique = (a, b) => Array.from(new Set([...(a || []), ...(b || [])]));
-    state.approvedIds = mergeUnique(state.approvedIds, incoming.approvedIds);
-    state.currentIds = mergeUnique(state.currentIds, incoming.currentIds).filter(id => !state.approvedIds.includes(id));
-    state.plannedIds = mergeUnique(state.plannedIds, incoming.plannedIds).filter(id => !state.approvedIds.includes(id));
-    state.grades = { ...(state.grades || {}), ...(incoming.grades || {}) };
-    if (incoming.hours) {
-      state.hours.practicasDone = Math.max(state.hours.practicasDone || 0, incoming.hours.practicasDone || 0);
-      state.hours.servicioDone = Math.max(state.hours.servicioDone || 0, incoming.hours.servicioDone || 0);
-    }
-    const existingTaskKeys = new Set((state.tasks || []).map(t => `${t.title}|${t.due || ""}`));
-    (incoming.tasks || []).forEach(t => {
-      const key = `${t.title}|${t.due || ""}`;
-      if (!existingTaskKeys.has(key)) {
-        state.tasks.push({ ...t, id: "t-imp-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6) });
-      }
-    });
-  }
-  rebuildCoursesCatalog();
-  saveState();
-  render();
-  showToast(mode === "merge" ? "Avances combinados correctamente" : "Progreso reemplazado", true);
-}
-
-function importFromPastedText(mode = "merge") {
-  const raw = document.getElementById("pasteTransferCodeInput")?.value || "";
-  if (!raw.trim()) {
-    showToast("Pega primero un código de respaldo en el cuadro");
-    return;
-  }
-  const parsed = decodeSyncPayload(raw);
-  if (!parsed || !Array.isArray(parsed.approvedIds)) {
-    showToast("Código incompleto o no válido. Verifica haberlo copiado entero.");
-    return;
-  }
-  applyImportedStateData(parsed, mode);
+function setupStaticPWA() {
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+  });
 }
 
 function triggerInstallApp() {
   if (deferredInstallPrompt) {
     deferredInstallPrompt.prompt();
-    deferredInstallPrompt.userChoice.finally(() => { deferredInstallPrompt = null; });
+    deferredInstallPrompt = null;
   } else {
-    showToast("En tu navegador abre el menú (⋮ o Compartir) → 'Agregar a pantalla de inicio'");
+    showToast("En tu navegador abre el menú (⋮ o Compartir) y elige 'Agregar a pantalla de inicio'");
   }
+}
+
+function updateHeaderAndNavBadges() {
+  const appCreds = getApprovedCredits();
+  const pct = Math.min(100, Math.round((appCreds / TOTAL_CREDITS_PLAN) * 100));
+  const hdr = document.getElementById("hdrProgressSummary");
+  if (hdr) hdr.textContent = `${appCreds}/${TOTAL_CREDITS_PLAN} · ${pct}%`;
+
+  const drawerPct = document.getElementById("drawerMenuProgressPct");
+  if (drawerPct) drawerPct.textContent = `${pct}%`;
+
+  const pendingTasks = state.tasks.filter(t => !t.done).length;
+  ["dnavTaskCount", "navTaskCount", "drawerPendingBadge"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (pendingTasks > 0) {
+      el.style.display = "inline-flex";
+      el.textContent = pendingTasks;
+    } else {
+      el.style.display = "none";
+    }
+  });
 }
 
 function render(preserveScroll = false) {
-  const prevY = window.scrollY;
-  const hmapEl = document.getElementById("hmapOuter");
-  const prevHScroll = hmapEl ? hmapEl.scrollLeft : 0;
-  const main = document.getElementById("appMain");
-  if (currentTab === "today") main.innerHTML = renderTodayTab();
-  else if (currentTab === "map") main.innerHTML = renderMapTab();
-  else if (currentTab === "planner") main.innerHTML = renderPlannerTab();
-  else if (currentTab === "current") main.innerHTML = renderCurrentTab();
-  else if (currentTab === "tasks") main.innerHTML = renderTasksTab();
-  else if (currentTab === "progress") main.innerHTML = renderProgressTab();
-  else if (currentTab === "settings") main.innerHTML = renderSettingsTab();
+  const prevScroll = preserveScroll ? window.scrollY : 0;
+  const mainEl = document.getElementById("appMain");
+  if (!mainEl) return;
 
-  if (preserveScroll) {
-    const enterWrap = main.querySelector(".tab-view-enter");
-    if (enterWrap) enterWrap.style.animation = "none";
-    main.querySelectorAll(".course-card").forEach(el => { el.style.animation = "none"; });
-  }
+  if (currentTab === "today") mainEl.innerHTML = renderTodayTab();
+  else if (currentTab === "map") mainEl.innerHTML = renderMapTab();
+  else if (currentTab === "planner") mainEl.innerHTML = renderPlannerTab();
+  else if (currentTab === "current") mainEl.innerHTML = renderCurrentTab();
+  else if (currentTab === "tasks") mainEl.innerHTML = renderTasksTab();
+  else if (currentTab === "progress") mainEl.innerHTML = renderProgressTab();
+  else if (currentTab === "settings") mainEl.innerHTML = renderSettingsTab();
+  else mainEl.innerHTML = renderMapTab();
 
-  updateTaskBadges();
+  updateHeaderAndNavBadges();
   updateLiquidDockIndicator(currentTab);
+
   if (currentTab === "map" && mapOrientation === "horizontal") {
-    const newHmapEl = document.getElementById("hmapOuter");
-    if (newHmapEl && preserveScroll) newHmapEl.scrollLeft = prevHScroll;
     requestAnimationFrame(drawHorizontalMapArrows);
   }
   if (preserveScroll) {
-    window.scrollTo(0, prevY);
+    window.scrollTo(0, prevScroll);
   }
 }
 
-window.addEventListener("beforeinstallprompt", e => {
-  e.preventDefault();
-  deferredInstallPrompt = e;
-});
-
 window.addEventListener("resize", () => {
-  if (currentTab === "map" && mapOrientation === "horizontal") drawHorizontalMapArrows();
+  if (currentTab === "map" && mapOrientation === "horizontal" && selectedMatrixCourseId) {
+    drawHorizontalMapArrows();
+  }
 });
 
-document.addEventListener("pointermove", (e) => {
+document.addEventListener("pointermove", e => {
   const el = e.target.closest(".card, .ov-card, .task-item");
   if (!el) return;
   const r = el.getBoundingClientRect();
-  el.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%");
-  el.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%");
+  el.style.setProperty("--mx", (e.clientX - r.left) + "px");
+  el.style.setProperty("--my", (e.clientY - r.top) + "px");
 }, { passive: true });
 
 applyAppearance();
+setupStaticPWA();
 render();
-checkScheduledReminders();
-setInterval(checkScheduledReminders, 45000);
+setTimeout(checkDueTasksAndClassesNotifications, 1500);
+setInterval(checkDueTasksAndClassesNotifications, 30000);
 </script>
 </body>
 </html>
