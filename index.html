@@ -43,35 +43,34 @@
   }
 
   body.dark-mode {
-    --bg: #0c0714;
+    --bg: #05030a;
     --bg-gradient:
-      radial-gradient(circle at 12% 8%, rgba(168, 85, 247, 0.28), transparent 44%),
-      radial-gradient(circle at 88% 18%, rgba(236, 72, 153, 0.2), transparent 44%),
-      radial-gradient(circle at 50% 95%, rgba(56, 189, 248, 0.16), transparent 46%),
-      #0c0714;
-    --surface: rgba(26, 17, 40, 0.72);
-    --surface-solid: #181026;
-    --surface-2: rgba(38, 25, 58, 0.78);
-    --glass-border: rgba(255, 255, 255, 0.16);
-    --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
-    --primary: #b57bff;
+      radial-gradient(circle at 12% 8%, rgba(168, 85, 247, 0.22), transparent 42%),
+      radial-gradient(circle at 88% 18%, rgba(236, 72, 153, 0.16), transparent 42%),
+      #05030a;
+    --surface: rgba(18, 14, 28, 0.94);
+    --surface-solid: #120e1c;
+    --surface-2: #1c162b;
+    --glass-border: rgba(255, 255, 255, 0.22);
+    --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+    --primary: #c084fc;
     --primary-2: #f472b6;
-    --accent-glow: rgba(168, 85, 247, 0.35);
-    --primary-soft: rgba(168, 85, 247, 0.22);
-    --primary-border: rgba(192, 132, 252, 0.38);
-    --text: #f5effd;
-    --text-muted: #b09ec7;
-    --border: rgba(139, 92, 246, 0.26);
+    --accent-glow: rgba(192, 132, 252, 0.42);
+    --primary-soft: rgba(192, 132, 252, 0.26);
+    --primary-border: rgba(216, 180, 254, 0.48);
+    --text: #ffffff;
+    --text-muted: #d4c8e8;
+    --border: rgba(192, 132, 252, 0.32);
     --green: #34d399;
-    --green-bg: rgba(16, 185, 129, 0.2);
+    --green-bg: rgba(16, 185, 129, 0.26);
     --blue: #60a5fa;
-    --blue-bg: rgba(59, 130, 246, 0.2);
+    --blue-bg: rgba(59, 130, 246, 0.26);
     --amber: #fbbf24;
-    --amber-bg: rgba(245, 158, 11, 0.2);
+    --amber-bg: rgba(245, 158, 11, 0.26);
     --red: #f87171;
-    --red-bg: rgba(239, 68, 68, 0.2);
-    --shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
-    --shadow-hover: 0 20px 44px rgba(0, 0, 0, 0.65);
+    --red-bg: rgba(239, 68, 68, 0.26);
+    --shadow: 0 14px 34px rgba(0, 0, 0, 0.72);
+    --shadow-hover: 0 20px 44px rgba(0, 0, 0, 0.85);
   }
 
   body.theme-teal { --primary: #0f766e; --primary-2: #0284c7; --accent-glow: rgba(20, 184, 166, 0.3); --primary-soft: rgba(20, 184, 166, 0.14); --primary-border: rgba(45, 212, 191, 0.4); }
@@ -128,9 +127,9 @@
     -webkit-backdrop-filter: blur(24px) saturate(190%);
   }
   body.dark-mode header {
-    background: rgba(20, 13, 32, 0.76);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.38);
+    background: rgba(10, 7, 18, 0.92);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
   }
   .header-inner {
     max-width: 1140px;
@@ -491,9 +490,9 @@
     position: relative;
   }
   body.dark-mode .bottom-nav {
-    background: rgba(24, 15, 38, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    background: rgba(16, 12, 26, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.22);
   }
   .liquid-pill-indicator {
     position: absolute;
@@ -689,10 +688,28 @@
       inset 0 0 24px rgba(255,255,255,0.22);
   }
   body.dark-mode .card, body.dark-mode .ov-card, body.dark-mode .task-item {
+    background-color: #120e1c;
     background-image:
-      radial-gradient(280px circle at var(--mx, 30%) var(--my, -10%), rgba(255,255,255,0.18), transparent 62%),
-      linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03) 45%, rgba(255,255,255,0.07));
-    box-shadow: 0 16px 38px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.24), inset 0 0 26px rgba(255,255,255,0.05);
+      radial-gradient(280px circle at var(--mx, 30%) var(--my, -10%), rgba(192,132,252,0.14), transparent 62%),
+      linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02) 45%, rgba(255,255,255,0.05));
+    box-shadow: 0 16px 38px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.22);
+  }
+  body.dark-mode select,
+  body.dark-mode input,
+  body.dark-mode textarea {
+    background: #1a1428;
+    color: #ffffff;
+    border-color: rgba(192, 132, 252, 0.38);
+  }
+  body.dark-mode .btn-outline {
+    background: #1c162b;
+    color: #ffffff;
+    border-color: rgba(192, 132, 252, 0.42);
+  }
+  body.dark-mode .chip {
+    background: #1c162b;
+    color: #f5effd;
+    border-color: rgba(192, 132, 252, 0.36);
   }
   .ov-bar-fill { position: relative; overflow: hidden; transition: width 1s cubic-bezier(0.22,1,0.36,1); }
   .ov-bar-fill::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent); animation: shimmer 2.6s infinite; }
@@ -1102,7 +1119,7 @@ let plannerGroupDraft = {
     "Miércoles": { start: "08:00", end: "10:00" }
   }
 };
-let currentCalMode = "week";
+let currentCalMode = "agenda";
 let taskFilter = "pending";
 let taskCourseFilter = "all";
 let currentScheduleDraft = null;
@@ -2735,61 +2752,66 @@ function renderPlannerTab() {
                 </button>
               </div>
 
+              <div style="font-size:12px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">
+                Grupos guardados para ${escapeHtml(getCourse(plannerCourseId)?.name || "")} (${currentCandidates.length})
+              </div>
               ${currentCandidates.length ? currentCandidates.map(g => {
+                const isSelected = activeOpt.selections[plannerCourseId] === g.id;
                 const mod = getModalityMeta(g.modality);
                 const schTxt = mod.isAsync
-                  ? "🌐 Campus Virtual (En línea · Sin horario fijo)"
-                  : `${mod.icon} ${mod.short} · ${(g.slots || []).map(s => s.day.slice(0,3) + " " + format12h(s.start) + "-" + format12h(s.end)).join(", ")}`;
+                  ? "🌐 Campus Virtual (En línea)"
+                  : (g.slots || []).map(s => `${s.day.slice(0,3)} ${format12h(s.start)}-${format12h(s.end)}`).join(", ");
                 return `
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;border-radius:12px;border:1.5px solid ${plannerGroupDraft.editingGroupId === g.id ? 'var(--amber)' : 'var(--border)'};background:var(--surface-solid);margin-bottom:6px;">
-                    <div style="min-width:0;">
-                      <strong style="font-size:13px;">${escapeHtml(g.groupName)}</strong>
-                      ${g.teacher ? `<span style="font-size:12px;color:var(--text-muted);"> · 👤 ${escapeHtml(g.teacher)}</span>` : ""}
-                      ${g.room && !mod.isAsync ? `<span style="font-size:11.5px;color:var(--text-muted);"> · 📍 ${escapeHtml(g.room)}</span>` : ""}
-                      <div style="font-size:11.5px;color:var(--primary);font-weight:700;margin-top:2px;">
-                        ${schTxt}
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;border-radius:13px;background:${isSelected ? 'var(--primary-soft)' : 'var(--surface-solid)'};border:1.5px solid ${isSelected ? 'var(--primary)' : 'var(--border)'};margin-bottom:7px;">
+                    <div style="min-width:0;cursor:pointer;flex:1;" onclick="selectGroupForOption('${plannerCourseId}','${g.id}')">
+                      <div style="font-size:13px;font-weight:800;">
+                        ${isSelected ? '✓ ' : ''}${escapeHtml(g.groupName)} · ${mod.icon} ${mod.short}
+                      </div>
+                      <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">
+                        ${escapeHtml(schTxt)}${g.teacher ? " · 👤 " + escapeHtml(g.teacher) : ""}${g.room ? " · 📍 " + escapeHtml(g.room) : ""}
                       </div>
                     </div>
-                    <div style="display:flex;gap:5px;flex-shrink:0;">
-                      <button class="btn btn-outline btn-sm" title="Editar grupo" onclick="startEditCandidateGroup('${plannerCourseId}','${g.id}')">✎</button>
-                      <button class="btn btn-outline btn-sm" title="Eliminar grupo" style="color:var(--red);" onclick="deleteCandidateGroup('${plannerCourseId}','${g.id}')">✕</button>
+                    <div class="row-flex" style="gap:5px;flex-shrink:0;">
+                      <button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px;" onclick="startEditCandidateGroup('${plannerCourseId}','${g.id}')">✎</button>
+                      <button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px;color:var(--red);" onclick="deleteCandidateGroup('${plannerCourseId}','${g.id}')">✕</button>
                     </div>
                   </div>
                 `;
-              }).join("") : `<p style="font-size:12.5px;color:var(--text-muted);margin:0;">Agrega una o más opciones de grupo/profe para esta materia.</p>`}
+              }).join("") : `<p style="font-size:12.5px;color:var(--text-muted);margin:0;">Aún no has agregado grupos para esta materia.</p>`}
             </div>
           </div>
 
           <div class="sticky-col">
             <div class="card">
               <div class="section-title">
-                <span>2. Comparador de Opciones</span>
-                <button class="btn btn-outline btn-sm" onclick="generateConflictFreeOption()">✨ Auto-combinar</button>
+                <span>2. Comparador y Horario</span>
+                <div class="row-flex" style="gap:5px;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="addScheduleOption()">+ Opción</button>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="generateConflictFreeOption()">✨ Auto-combinar</button>
+                </div>
               </div>
 
-              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+              <div class="sem-pills-strip" style="margin-bottom:8px;">
                 ${state.scheduleOptions.map(opt => `
-                  <button class="chip ${opt.id === activeOpt.id ? 'active' : ''}" onclick="state.activeOptionId='${opt.id}'; saveState(); render(true);">${escapeHtml(opt.name)}</button>
+                  <button type="button" class="sem-pill ${opt.id === activeOpt.id ? 'active' : ''}" onclick="state.activeOptionId='${opt.id}'; saveState(); render(true);">
+                    ${escapeHtml(opt.name)}
+                  </button>
                 `).join("")}
-                <button class="chip" onclick="addScheduleOption()">+ Opción</button>
               </div>
 
-              <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px;">
+              <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">
                 ${plannedCourses.map(c => {
                   const groups = state.candidateGroups[c.id] || [];
-                  const chosenId = activeOpt.selections[c.id] || "";
+                  const curSel = activeOpt.selections[c.id] || "";
                   return `
-                    <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:8px;align-items:center;">
-                      <span style="font-size:12px;font-weight:800;">${escapeHtml(c.name)}</span>
-                      <select style="margin-bottom:0;padding:7px 9px;font-size:12px;" onchange="selectGroupForOption('${c.id}', this.value)">
-                        <option value="">-- Sin grupo --</option>
+                    <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:8px;align-items:center;">
+                      <span style="font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(c.name)}</span>
+                      <select style="margin-bottom:0;padding:6px 8px;font-size:12px;" onchange="selectGroupForOption('${c.id}', this.value)">
+                        <option value="">-- Elegir grupo --</option>
                         ${groups.map(g => {
                           const mod = getModalityMeta(g.modality);
-                          const detailStr = mod.isAsync
-                            ? "🌐 Campus Virtual"
-                            : (g.slots || []).map(s => s.day.slice(0,2) + " " + s.start).join("/");
-                          const teacherStr = g.teacher ? ` · ${g.teacher}` : "";
-                          return `<option value="${g.id}" ${chosenId === g.id ? 'selected' : ''}>${escapeHtml(g.groupName)}${escapeHtml(teacherStr)} (${detailStr})</option>`;
+                          const info = mod.isAsync ? "Virtual" : (g.slots || []).map(s => `${s.day.slice(0,2)} ${s.start}`).join("/");
+                          return `<option value="${g.id}" ${curSel === g.id ? 'selected' : ''}>${escapeHtml(g.groupName)} (${info})${g.teacher ? ' - ' + escapeHtml(g.teacher) : ''}</option>`;
                         }).join("")}
                       </select>
                     </div>
@@ -2798,28 +2820,100 @@ function renderPlannerTab() {
               </div>
 
               ${conflicts.length
-                ? `<div class="conflict-box">⚠ Empalme detectado: ${escapeHtml(conflicts.join(" · "))}</div>`
-                : ((entries.length || virtualSelected.length) ? `<div class="ok-box">✓ Sin empalmes en ${escapeHtml(activeOpt.name)}</div>` : "")}
+                ? `<div class="conflict-box">⚠️ Empalme detectado: ${escapeHtml(conflicts.join(" · "))}</div>`
+                : (entries.length || virtualSelected.length
+                  ? `<div class="ok-box">✓ Sin empalmes entre tus grupos seleccionados.</div>`
+                  : "")}
 
               ${renderVisualCalendarGrid(entries)}
 
               ${virtualSelected.length ? `
-                <div style="margin-top:10px;padding:9px 11px;border-radius:12px;background:var(--green-bg);border:1px solid rgba(16,185,129,0.35);font-size:12px;">
-                  <strong style="color:var(--green);">🌐 En Campus Virtual (no ocupan bloque en calendario):</strong>
-                  <div style="color:var(--text);margin-top:3px;">
-                    ${virtualSelected.map(v => `• ${escapeHtml(v.course.name)} (${escapeHtml(v.group.groupName)}${v.group.teacher ? " · 👤 " + escapeHtml(v.group.teacher) : ""})`).join("<br>")}
-                  </div>
+                <div style="margin-top:10px;padding:8px 11px;border-radius:12px;background:var(--green-bg);font-size:12px;">
+                  <strong style="color:var(--green);">🌐 En Campus Virtual (sin ocupar bloque):</strong>
+                  <div style="margin-top:2px;">${virtualSelected.map(v => `${escapeHtml(v.course.name)} (${escapeHtml(v.group.groupName)})`).join(" · ")}</div>
                 </div>
               ` : ""}
 
-              <div class="row-flex" style="margin-top:12px;">
-                <button class="btn btn-outline btn-sm" style="flex:1;" onclick="copyTextValue(buildScheduleTextSummary(getActiveScheduleOption(), []), 'Resumen copiado')">Copiar resumen</button>
-                <button class="btn btn-green btn-sm" style="flex:1;" onclick="confirmFinalScheduleOption()">✓ Confirmar horario</button>
+              <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-top:12px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="copyTextValue(buildScheduleTextSummary(getActiveScheduleOption(), []), 'Resumen de horario copiado')">📋 Copiar resumen</button>
+                <button type="button" class="btn btn-green btn-sm" onclick="confirmFinalScheduleOption()">✓ Confirmar como Semestre Actual</button>
               </div>
             </div>
           </div>
         </div>
       ` : ""}
+    </div>
+  `;
+}
+
+function renderCurrentAgendaView() {
+  const daysWithClasses = DAYS.map(dayName => {
+    const items = [];
+    state.currentSchedule.forEach(item => {
+      if (item.modality === "virtual") return;
+      const c = getCourse(item.courseId);
+      if (!c) return;
+      (item.slots || []).forEach(sl => {
+        if (sl.day === dayName) {
+          items.push({
+            course: c,
+            groupName: item.groupName || "",
+            teacher: item.teacher || "",
+            room: item.room || "",
+            modality: item.modality || "presencial",
+            slot: sl
+          });
+        }
+      });
+    });
+    items.sort((a, b) => timeToMin(a.slot.start) - timeToMin(b.slot.start));
+    return { dayName, items };
+  }).filter(g => g.items.length > 0);
+
+  if (!daysWithClasses.length) {
+    return `<p style="font-size:13px;color:var(--text-muted);margin:0;">Aún no tienes clases con horario fijo. Toca <strong>✎ Editar</strong> en cualquiera de tus materias abajo para asignarle días, hora y salón.</p>`;
+  }
+
+  const todayJs = new Date().getDay();
+  const todayName = todayJs >= 1 && todayJs <= 6 ? DAYS[todayJs - 1] : "";
+
+  return `
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      ${daysWithClasses.map(group => {
+        const isToday = group.dayName === todayName;
+        return `
+          <div style="padding:11px 12px;border-radius:16px;background:var(--surface-2);border:1.5px solid ${isToday ? 'var(--primary)' : 'var(--border)'};">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:13.5px;color:${isToday ? 'var(--primary)' : 'var(--text)'};">${group.dayName}</strong>
+              ${isToday ? `<span class="badge b-avail">Hoy</span>` : `<span style="font-size:11px;font-weight:700;color:var(--text-muted);">${group.items.length} clase(s)</span>`}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:7px;">
+              ${group.items.map(it => {
+                const mod = getModalityMeta(it.modality);
+                const placeLabel = it.modality === "teams"
+                  ? "💻 Microsoft Teams"
+                  : (it.room ? `📍 Salón ${escapeHtml(it.room)}` : "🏫 Salón por definir");
+                return `
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 11px;border-radius:13px;background:var(--surface-solid);border:1px solid var(--border);cursor:pointer;" onclick="openEditCurrentScheduleModal('${it.course.id}')">
+                    <div style="min-width:0;">
+                      <div style="font-size:13.5px;font-weight:800;color:var(--text);">${escapeHtml(it.course.name)}</div>
+                      <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--text-muted);margin-top:3px;font-weight:700;">
+                        <span style="color:var(--primary);">${placeLabel}</span>
+                        ${it.groupName ? `<span>· Grupo ${escapeHtml(it.groupName)}</span>` : ""}
+                        ${it.teacher ? `<span>· 👤 ${escapeHtml(it.teacher)}</span>` : ""}
+                      </div>
+                    </div>
+                    <div style="text-align:right;flex-shrink:0;">
+                      <div style="font-size:12.5px;font-weight:900;color:var(--text);">${format12h(it.slot.start)}</div>
+                      <div style="font-size:11px;font-weight:700;color:var(--text-muted);">a ${format12h(it.slot.end)}</div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("")}
     </div>
   `;
 }
@@ -2866,12 +2960,13 @@ function renderCurrentTab() {
       <div class="card">
         <div class="section-title">
           <span>Semestre Actual (${state.currentIds.length} materias)</span>
-          <div class="row-flex">
-            <span class="badge b-curr">${currCreds} créd.</span>
-            <button class="btn btn-outline btn-sm" onclick="currentCalMode = currentCalMode === 'week' ? 'month' : 'week'; render();">
-              ${currentCalMode === 'week' ? 'Vista Mes' : 'Vista Semana'}
-            </button>
-          </div>
+          <span class="badge b-curr">${currCreds} créd.</span>
+        </div>
+
+        <div class="mode-switch-wrap" style="grid-template-columns:repeat(3, 1fr);margin-bottom:12px;">
+          <button type="button" class="mode-switch-btn ${currentCalMode === 'agenda' ? 'active' : ''}" onclick="currentCalMode='agenda'; render(true);">📋 Por Día</button>
+          <button type="button" class="mode-switch-btn ${currentCalMode === 'week' ? 'active' : ''}" onclick="currentCalMode='week'; render(true);">🗓 Semana</button>
+          <button type="button" class="mode-switch-btn ${currentCalMode === 'month' ? 'active' : ''}" onclick="currentCalMode='month'; render(true);">📅 Mes</button>
         </div>
 
         <details class="fold" style="margin-bottom:10px;" ${(!period.startDate || !period.endDate) ? "open" : ""}>
@@ -2894,7 +2989,7 @@ function renderCurrentTab() {
         </details>
 
         ${currCreds > 0 ? `
-          <div style="padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:10px;">
+          <div style="padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:12px;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;margin-bottom:6px;flex-wrap:wrap;">
               <span style="font-weight:800;color:var(--text);">📈 Proyección al terminar este semestre:</span>
               <span style="font-weight:800;color:var(--primary);">${currentPct}% → ${projectedPct}% (${projectedCreds}/${TOTAL_CREDITS_PLAN} cr.)</span>
@@ -2910,16 +3005,18 @@ function renderCurrentTab() {
           </div>
         ` : ""}
 
-        ${currentCalMode === "week"
-          ? (entries.length
-            ? renderVisualCalendarGrid(entries)
-            : `<p style="font-size:13px;color:var(--text-muted);margin:0;">${virtualSchedules.length ? "Tus materias actuales son en Campus Virtual (sin horario fijo)." : "Aún no tienes horario confirmado. Confírmalo desde el <strong>Planeador</strong> o toca <strong>✎</strong> en tus materias abajo para asignarles horario."}</p>`)
-          : renderCurrentMonthCalendar()}
+        ${currentCalMode === "agenda"
+          ? renderCurrentAgendaView()
+          : (currentCalMode === "week"
+            ? (entries.length
+              ? renderVisualCalendarGrid(entries)
+              : `<p style="font-size:13px;color:var(--text-muted);margin:0;">${virtualSchedules.length ? "Tus materias actuales son en Campus Virtual (sin horario fijo)." : "Aún no tienes horario confirmado. Confírmalo desde el <strong>Planeador</strong> o toca <strong>✎ Editar</strong> en tus materias abajo."}</p>`)
+            : renderCurrentMonthCalendar())}
 
         ${virtualSchedules.length ? `
-          <div style="margin-top:10px;padding:9px 12px;border-radius:13px;background:var(--green-bg);border:1px solid rgba(16,185,129,0.35);font-size:12px;">
+          <div style="margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--green-bg);border:1px solid rgba(16,185,129,0.42);font-size:12.5px;">
             <strong style="color:var(--green);">🌐 Materias en Campus Virtual (En línea · Sin horario fijo):</strong>
-            <div style="color:var(--text);margin-top:3px;">
+            <div style="color:var(--text);margin-top:4px;line-height:1.45;">
               ${virtualSchedules.map(vs => {
                 const c = getCourse(vs.courseId);
                 return `• <strong>${escapeHtml(c.name)}</strong> (${escapeHtml(vs.groupName || "Virtual")}${vs.teacher ? " · 👤 " + escapeHtml(vs.teacher) : ""})`;
@@ -2930,29 +3027,45 @@ function renderCurrentTab() {
       </div>
 
       <div class="card">
-        <div class="section-title"><span>Materias en curso</span></div>
+        <div class="section-title"><span>Detalle por Materia (${state.currentIds.length})</span></div>
         ${state.currentIds.length ? state.currentIds.map(cid => {
           const c = getCourse(cid);
           if (!c) return "";
           const sch = state.currentSchedule.find(s => s.courseId === cid);
           const mod = getModalityMeta(sch?.modality);
-          const schDetails = !sch
-            ? "Sin horario ni modalidad asignada"
-            : (mod.isAsync
-              ? `${mod.icon} Campus Virtual (En línea) · ${escapeHtml(sch.groupName)}${sch.teacher ? " · 👤 " + escapeHtml(sch.teacher) : ""}`
-              : `${mod.icon} ${mod.short} · ${escapeHtml(sch.groupName)}${sch.teacher ? " · 👤 " + escapeHtml(sch.teacher) : ""}${sch.room ? " · 📍 " + escapeHtml(sch.room) : ""} · ${(sch.slots || []).map(s => s.day.slice(0,3) + " " + format12h(s.start) + "-" + format12h(s.end)).join(", ")}`);
+          const slotsList = sch?.slots || [];
+
           return `
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:8px;">
-              <div style="min-width:0;">
-                <strong style="font-size:14px;">${escapeHtml(c.name)}</strong>
-                <div style="font-size:12px;color:var(--text-muted);">
-                  ${schDetails}
+            <div style="padding:13px;border-radius:16px;background:var(--surface-2);border:1.5px solid var(--border);margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                <div style="min-width:0;">
+                  <div style="font-size:15px;font-weight:800;color:var(--text);line-height:1.25;">${escapeHtml(c.name)}</div>
+                  <div style="font-size:12px;color:var(--text-muted);margin-top:3px;font-weight:700;">
+                    ${sch ? `${mod.icon} ${mod.label} · Grupo ${escapeHtml(sch.groupName || "A")}` : "⚠️ Sin horario ni salón asignado"}
+                    ${sch?.teacher ? ` · 👤 ${escapeHtml(sch.teacher)}` : ""}
+                  </div>
                 </div>
+                <span class="badge b-avail" style="flex-shrink:0;">${c.credits} cr.</span>
               </div>
-              <div style="display:flex;gap:6px;flex-shrink:0;">
-                <button class="btn btn-outline btn-sm" title="Editar horario y docente" onclick="openEditCurrentScheduleModal('${cid}')">✎</button>
-                <button class="btn btn-green btn-sm" onclick="toggleApproved('${cid}')">✓ Aprobar</button>
-                <button class="btn btn-outline btn-sm" onclick="toggleCurrent('${cid}')">✕</button>
+
+              ${sch && !mod.isAsync && slotsList.length ? `
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;">
+                  ${slotsList.map(sl => `
+                    <div style="padding:6px 10px;border-radius:11px;background:var(--surface-solid);border:1px solid var(--border);font-size:12px;font-weight:800;color:var(--text);display:inline-flex;align-items:center;gap:6px;">
+                      <span style="color:var(--primary);">${sl.day.slice(0,3)}</span>
+                      <span>${format12h(sl.start)} - ${format12h(sl.end)}</span>
+                      ${sch.room ? `<span style="color:var(--green);">· 📍 ${escapeHtml(sch.room)}</span>` : ""}
+                    </div>
+                  `).join("")}
+                </div>
+              ` : ""}
+
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid var(--border);">
+                <button class="btn btn-outline btn-sm" onclick="openEditCurrentScheduleModal('${cid}')">✎ Editar día, hora y salón</button>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-green btn-sm" onclick="toggleApproved('${cid}')">✓ Aprobar</button>
+                  <button class="btn btn-outline btn-sm" style="color:var(--red);" onclick="toggleCurrent('${cid}')">Quitar</button>
+                </div>
               </div>
             </div>
           `;
