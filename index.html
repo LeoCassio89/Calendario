@@ -3255,24 +3255,24 @@ function deleteTask(tid) {
 }
 
 function openNewTaskModal() {
-  const templates = ["Reporte de Práctica", "Análisis de Caso", "Entrevista / Cámara de Gesell", "Examen Parcial", "Ensayo APA 7"];
+  const currentCourses = (state.currentIds || []).map(id => getCourse(id)).filter(Boolean);
+  const availableCourses = currentCourses.length
+    ? currentCourses
+    : COURSES.filter(c => !state.approvedIds.includes(c.id));
+
   document.getElementById("newTaskModalBody").innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
       <h2 style="margin:0;font-size:17px;color:var(--primary);">+ Nueva Tarea / Entrega</h2>
       <button class="btn btn-outline btn-sm" onclick="closeModal('newTaskModal')">✕</button>
     </div>
 
-    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;">
-      ${templates.map(tp => `<button type="button" class="chip" style="padding:5px 10px;font-size:11.5px;" onclick="document.getElementById('ntTitle').value='${tp}: '; document.getElementById('ntTitle').focus();">${tp}</button>`).join("")}
-    </div>
-
     <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Título de la entrega</label>
-    <input type="text" id="ntTitle" class="input-field" placeholder="Ej. Reporte de observación...">
+    <input type="text" id="ntTitle" class="input-field" placeholder="Escribe el título de tu tarea o entrega...">
 
-    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Materia relacionada</label>
+    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Materia (${currentCourses.length ? 'Semestre actual' : 'Disponibles'})</label>
     <select id="ntCourse">
       <option value="">General / Sin materia</option>
-      ${COURSES.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("")}
+      ${availableCourses.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("")}
     </select>
 
     <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;">
