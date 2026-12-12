@@ -1107,7 +1107,6 @@ let plannerCourseId = "";
 let plannerGroupDraft = {
   editingGroupId: null,
   modality: "presencial",
-  groupName: "Grupo A",
   teacher: "",
   room: "",
   scheduleMode: "same",
@@ -1494,7 +1493,6 @@ function renderTodayTab() {
         if (sl.day === todayName) {
           todayClasses.push({
             course: c,
-            groupName: item.groupName,
             teacher: item.teacher || "",
             room: item.room || "",
             modality: item.modality || "presencial",
@@ -1561,7 +1559,7 @@ function renderTodayTab() {
                 <div>
                   <strong style="font-size:13.5px;">${escapeHtml(item.course.name)}</strong>
                   <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">
-                    ${mod.icon} ${mod.short} · ${escapeHtml(item.groupName)}${item.teacher ? " · 👤 " + escapeHtml(item.teacher) : ""}${item.room ? " · 📍 " + escapeHtml(item.room) : ""}
+                    ${mod.icon} ${mod.short}${item.teacher ? " · 👤 " + escapeHtml(item.teacher) : ""}${item.room ? " · 📍 " + escapeHtml(item.room) : ""}
                   </div>
                 </div>
                 <span class="badge b-avail">${format12h(item.slot.start)} - ${format12h(item.slot.end)}</span>
@@ -2291,7 +2289,6 @@ function startEditCandidateGroup(cid, gid) {
   plannerGroupDraft = {
     editingGroupId: g.id,
     modality: g.modality || "presencial",
-    groupName: g.groupName || "Grupo A",
     teacher: g.teacher || "",
     room: g.room || "",
     scheduleMode: isUniform ? "same" : "custom",
@@ -2306,7 +2303,6 @@ function startEditCandidateGroup(cid, gid) {
 function cancelEditCandidateGroup() {
   plannerGroupDraft.editingGroupId = null;
   plannerGroupDraft.modality = "presencial";
-  plannerGroupDraft.groupName = "Grupo A";
   plannerGroupDraft.teacher = "";
   plannerGroupDraft.room = "";
   render(true);
@@ -2342,6 +2338,7 @@ function addCandidateGroup() {
 
   if (!state.candidateGroups[plannerCourseId]) state.candidateGroups[plannerCourseId] = [];
   const list = state.candidateGroups[plannerCourseId];
+  const teacherClean = (plannerGroupDraft.teacher || "").trim();
 
   if (plannerGroupDraft.editingGroupId) {
     const idx = list.findIndex(x => x.id === plannerGroupDraft.editingGroupId);
@@ -2349,12 +2346,12 @@ function addCandidateGroup() {
       list[idx] = {
         ...list[idx],
         modality,
-        groupName: (plannerGroupDraft.groupName || "").trim() || `Grupo ${idx + 1}`,
-        teacher: (plannerGroupDraft.teacher || "").trim(),
+        groupName: teacherClean || `Opción ${idx + 1}`,
+        teacher: teacherClean,
         room: modality === "presencial" ? (plannerGroupDraft.room || "").trim() : "",
         slots
       };
-      showToast("Grupo candidato actualizado");
+      showToast("Opción de horario actualizada");
     }
     plannerGroupDraft.editingGroupId = null;
   } else {
@@ -2362,8 +2359,8 @@ function addCandidateGroup() {
     list.push({
       id: newId,
       modality,
-      groupName: (plannerGroupDraft.groupName || "").trim() || `Grupo ${list.length + 1}`,
-      teacher: (plannerGroupDraft.teacher || "").trim(),
+      groupName: teacherClean || `Opción ${list.length + 1}`,
+      teacher: teacherClean,
       room: modality === "presencial" ? (plannerGroupDraft.room || "").trim() : "",
       slots
     });
@@ -2371,10 +2368,9 @@ function addCandidateGroup() {
     if (!activeOpt.selections[plannerCourseId]) {
       activeOpt.selections[plannerCourseId] = newId;
     }
-    showToast("Grupo candidato agregado");
+    showToast("Opción de horario agregada");
   }
 
-  plannerGroupDraft.groupName = `Grupo ${list.length + 1}`;
   plannerGroupDraft.teacher = "";
   plannerGroupDraft.room = "";
   saveState();
@@ -2446,7 +2442,7 @@ function generateConflictFreeOption() {
     .filter(x => x.groups.length > 0);
 
   if (!coursesWithGroups.length) {
-    showToast("Agrega primero grupos candidatos a tus materias");
+    showToast("Agrega primero opciones de horario a tus materias");
     return;
   }
 
@@ -2490,7 +2486,7 @@ function generateConflictFreeOption() {
   backtrack(0, {});
 
   if (!validCombos.length) {
-    showToast("Todos los grupos registrados chocan entre sí");
+    showToast("Todos los horarios registrados chocan entre sí");
     return;
   }
 
@@ -2529,7 +2525,6 @@ function confirmFinalScheduleOption() {
       newSchedule.push({
         courseId: cid,
         modality: g.modality || "presencial",
-        groupName: g.groupName,
         teacher: g.teacher || "",
         room: g.room || "",
         slots: (g.slots || []).map(s => ({ ...s }))
@@ -2543,7 +2538,7 @@ function confirmFinalScheduleOption() {
   switchTab("current");
 }
 
-function buildScheduleTextSummary(activeOpt, entries) {
+function buildScheduleTextSummary(activeOpt) {
   const lines = [`Horario Planeado — ${activeOpt.name}`];
   state.plannedIds.forEach(cid => {
     const c = getCourse(cid);
@@ -2551,13 +2546,13 @@ function buildScheduleTextSummary(activeOpt, entries) {
     const gid = activeOpt.selections[cid];
     const g = (state.candidateGroups[cid] || []).find(x => x.id === gid);
     if (!g) {
-      lines.push(`• ${c.name}: Sin grupo elegido`);
+      lines.push(`• ${c.name}: Sin horario elegido`);
     } else if (g.modality === "virtual") {
-      lines.push(`• ${c.name} (${g.groupName}): 🌐 Campus Virtual (En línea)${g.teacher ? " | Prof. " + g.teacher : ""}`);
+      lines.push(`• ${c.name}: 🌐 Campus Virtual (En línea)${g.teacher ? " | Prof. " + g.teacher : ""}`);
     } else {
       const mod = getModalityMeta(g.modality);
       const sch = (g.slots || []).map(s => `${s.day.slice(0,3)} ${format12h(s.start)}-${format12h(s.end)}`).join(", ");
-      lines.push(`• ${c.name} (${g.groupName}): ${mod.icon} ${mod.short} | ${sch}${g.teacher ? " | Prof. " + g.teacher : ""}${g.room ? " | " + g.room : ""}`);
+      lines.push(`• ${c.name}: ${mod.icon} ${mod.short} | ${sch}${g.teacher ? " | Prof. " + g.teacher : ""}${g.room ? " | " + g.room : ""}`);
     }
   });
   return lines.join("\n");
@@ -2672,18 +2667,18 @@ function renderPlannerTab() {
           <div>
             <div class="card">
               <div class="section-title">
-                <span>1. Opciones de Grupos por Materia</span>
-                <span class="badge b-avail">${currentCandidates.length} grupo(s)</span>
+                <span>1. Opciones de Horario por Materia</span>
+                <span class="badge b-avail">${currentCandidates.length} opc.</span>
               </div>
               <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Materia a configurar</label>
               <select onchange="plannerCourseId=this.value; plannerGroupDraft.editingGroupId=null; render(true);">
-                ${plannedCourses.map(c => `<option value="${c.id}" ${plannerCourseId === c.id ? 'selected' : ''}>${escapeHtml(c.name)} (${(state.candidateGroups[c.id] || []).length} grupos)</option>`).join("")}
+                ${plannedCourses.map(c => `<option value="${c.id}" ${plannerCourseId === c.id ? 'selected' : ''}>${escapeHtml(c.name)} (${(state.candidateGroups[c.id] || []).length} opc.)</option>`).join("")}
               </select>
 
               <div style="padding:12px;border-radius:15px;background:var(--surface-2);border:1.5px solid ${isEditing ? 'var(--amber)' : 'var(--border)'};margin-bottom:10px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                   <div style="font-size:12.5px;font-weight:800;color:${isEditing ? 'var(--amber)' : 'var(--primary)'};">
-                    ${isEditing ? '✎ Editando grupo candidato' : '+ Agregar grupo candidato'}
+                    ${isEditing ? '✎ Editando opción' : '+ Agregar opción de horario'}
                   </div>
                   ${isEditing ? `<button type="button" class="btn btn-outline btn-sm" style="padding:3px 9px;font-size:11px;" onclick="cancelEditCandidateGroup()">Cancelar edición</button>` : ""}
                 </div>
@@ -2695,14 +2690,12 @@ function renderPlannerTab() {
                   <button type="button" class="day-pill-btn ${draftMod === 'virtual' ? 'active' : ''}" onclick="setGroupDraftField('modality','virtual')">🌐 Campus Virtual</button>
                 </div>
 
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                  <input type="text" class="input-field" style="margin-bottom:8px;" placeholder="Grupo / NRC (ej. A)" value="${escapeHtml(plannerGroupDraft.groupName)}" oninput="plannerGroupDraft.groupName=this.value">
+                <div style="display:grid;grid-template-columns:${draftMod === 'presencial' ? '1fr 1fr' : '1fr'};gap:8px;">
                   <input type="text" class="input-field" style="margin-bottom:8px;" placeholder="Docente (opcional)" value="${escapeHtml(plannerGroupDraft.teacher)}" oninput="plannerGroupDraft.teacher=this.value">
+                  ${draftMod === "presencial" ? `
+                    <input type="text" class="input-field" style="margin-bottom:8px;" placeholder="Aula / Salón (ej. V-204)" value="${escapeHtml(plannerGroupDraft.room)}" oninput="plannerGroupDraft.room=this.value">
+                  ` : ""}
                 </div>
-
-                ${draftMod === "presencial" ? `
-                  <input type="text" class="input-field" style="margin-bottom:8px;" placeholder="Aula / Edificio (ej. Edif. V-204)" value="${escapeHtml(plannerGroupDraft.room)}" oninput="plannerGroupDraft.room=this.value">
-                ` : ""}
 
                 ${draftMod === "virtual" ? `
                   <div style="padding:9px 11px;border-radius:11px;background:var(--green-bg);border:1px solid rgba(16,185,129,0.35);color:var(--green);font-size:12px;font-weight:700;margin-bottom:10px;">
@@ -2748,27 +2741,28 @@ function renderPlannerTab() {
                 `}
 
                 <button type="button" class="btn ${isEditing ? 'btn-amber' : 'btn-primary'} btn-sm" style="width:100%;" onclick="addCandidateGroup()">
-                  ${isEditing ? '✓ Guardar cambios del grupo' : '+ Guardar grupo candidato'}
+                  ${isEditing ? '✓ Guardar cambios' : '+ Guardar opción'}
                 </button>
               </div>
 
               <div style="font-size:12px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">
-                Grupos guardados para ${escapeHtml(getCourse(plannerCourseId)?.name || "")} (${currentCandidates.length})
+                Opciones guardadas para ${escapeHtml(getCourse(plannerCourseId)?.name || "")} (${currentCandidates.length})
               </div>
-              ${currentCandidates.length ? currentCandidates.map(g => {
+              ${currentCandidates.length ? currentCandidates.map((g, idx) => {
                 const isSelected = activeOpt.selections[plannerCourseId] === g.id;
                 const mod = getModalityMeta(g.modality);
                 const schTxt = mod.isAsync
                   ? "🌐 Campus Virtual (En línea)"
                   : (g.slots || []).map(s => `${s.day.slice(0,3)} ${format12h(s.start)}-${format12h(s.end)}`).join(", ");
+                const labelTitle = g.teacher ? `👤 ${g.teacher}` : `Opción ${idx + 1}`;
                 return `
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;border-radius:13px;background:${isSelected ? 'var(--primary-soft)' : 'var(--surface-solid)'};border:1.5px solid ${isSelected ? 'var(--primary)' : 'var(--border)'};margin-bottom:7px;">
                     <div style="min-width:0;cursor:pointer;flex:1;" onclick="selectGroupForOption('${plannerCourseId}','${g.id}')">
                       <div style="font-size:13px;font-weight:800;">
-                        ${isSelected ? '✓ ' : ''}${escapeHtml(g.groupName)} · ${mod.icon} ${mod.short}
+                        ${isSelected ? '✓ ' : ''}${escapeHtml(labelTitle)} · ${mod.icon} ${mod.short}
                       </div>
                       <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">
-                        ${escapeHtml(schTxt)}${g.teacher ? " · 👤 " + escapeHtml(g.teacher) : ""}${g.room ? " · 📍 " + escapeHtml(g.room) : ""}
+                        ${escapeHtml(schTxt)}${g.room ? " · 📍 " + escapeHtml(g.room) : ""}
                       </div>
                     </div>
                     <div class="row-flex" style="gap:5px;flex-shrink:0;">
@@ -2777,7 +2771,7 @@ function renderPlannerTab() {
                     </div>
                   </div>
                 `;
-              }).join("") : `<p style="font-size:12.5px;color:var(--text-muted);margin:0;">Aún no has agregado grupos para esta materia.</p>`}
+              }).join("") : `<p style="font-size:12.5px;color:var(--text-muted);margin:0;">Aún no has agregado opciones para esta materia.</p>`}
             </div>
           </div>
 
@@ -2807,11 +2801,12 @@ function renderPlannerTab() {
                     <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:8px;align-items:center;">
                       <span style="font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(c.name)}</span>
                       <select style="margin-bottom:0;padding:6px 8px;font-size:12px;" onchange="selectGroupForOption('${c.id}', this.value)">
-                        <option value="">-- Elegir grupo --</option>
-                        ${groups.map(g => {
+                        <option value="">-- Elegir opción --</option>
+                        ${groups.map((g, idx) => {
                           const mod = getModalityMeta(g.modality);
                           const info = mod.isAsync ? "Virtual" : (g.slots || []).map(s => `${s.day.slice(0,2)} ${s.start}`).join("/");
-                          return `<option value="${g.id}" ${curSel === g.id ? 'selected' : ''}>${escapeHtml(g.groupName)} (${info})${g.teacher ? ' - ' + escapeHtml(g.teacher) : ''}</option>`;
+                          const optLabel = g.teacher ? `${g.teacher} (${info})` : `Opción ${idx + 1} (${info})`;
+                          return `<option value="${g.id}" ${curSel === g.id ? 'selected' : ''}>${escapeHtml(optLabel)}</option>`;
                         }).join("")}
                       </select>
                     </div>
@@ -2822,7 +2817,7 @@ function renderPlannerTab() {
               ${conflicts.length
                 ? `<div class="conflict-box">⚠️ Empalme detectado: ${escapeHtml(conflicts.join(" · "))}</div>`
                 : (entries.length || virtualSelected.length
-                  ? `<div class="ok-box">✓ Sin empalmes entre tus grupos seleccionados.</div>`
+                  ? `<div class="ok-box">✓ Sin empalmes entre tus horarios seleccionados.</div>`
                   : "")}
 
               ${renderVisualCalendarGrid(entries)}
@@ -2830,12 +2825,12 @@ function renderPlannerTab() {
               ${virtualSelected.length ? `
                 <div style="margin-top:10px;padding:8px 11px;border-radius:12px;background:var(--green-bg);font-size:12px;">
                   <strong style="color:var(--green);">🌐 En Campus Virtual (sin ocupar bloque):</strong>
-                  <div style="margin-top:2px;">${virtualSelected.map(v => `${escapeHtml(v.course.name)} (${escapeHtml(v.group.groupName)})`).join(" · ")}</div>
+                  <div style="margin-top:2px;">${virtualSelected.map(v => escapeHtml(v.course.name)).join(" · ")}</div>
                 </div>
               ` : ""}
 
               <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-top:12px;">
-                <button type="button" class="btn btn-outline btn-sm" onclick="copyTextValue(buildScheduleTextSummary(getActiveScheduleOption(), []), 'Resumen de horario copiado')">📋 Copiar resumen</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="copyTextValue(buildScheduleTextSummary(getActiveScheduleOption()), 'Resumen de horario copiado')">📋 Copiar resumen</button>
                 <button type="button" class="btn btn-green btn-sm" onclick="confirmFinalScheduleOption()">✓ Confirmar como Semestre Actual</button>
               </div>
             </div>
@@ -2857,7 +2852,6 @@ function renderCurrentAgendaView() {
         if (sl.day === dayName) {
           items.push({
             course: c,
-            groupName: item.groupName || "",
             teacher: item.teacher || "",
             room: item.room || "",
             modality: item.modality || "presencial",
@@ -2889,7 +2883,6 @@ function renderCurrentAgendaView() {
             </div>
             <div style="display:flex;flex-direction:column;gap:7px;">
               ${group.items.map(it => {
-                const mod = getModalityMeta(it.modality);
                 const placeLabel = it.modality === "teams"
                   ? "💻 Microsoft Teams"
                   : (it.room ? `📍 Salón ${escapeHtml(it.room)}` : "🏫 Salón por definir");
@@ -2899,7 +2892,6 @@ function renderCurrentAgendaView() {
                       <div style="font-size:13.5px;font-weight:800;color:var(--text);">${escapeHtml(it.course.name)}</div>
                       <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--text-muted);margin-top:3px;font-weight:700;">
                         <span style="color:var(--primary);">${placeLabel}</span>
-                        ${it.groupName ? `<span>· Grupo ${escapeHtml(it.groupName)}</span>` : ""}
                         ${it.teacher ? `<span>· 👤 ${escapeHtml(it.teacher)}</span>` : ""}
                       </div>
                     </div>
@@ -2925,7 +2917,6 @@ function renderCurrentTab() {
     if (!c || item.modality === "virtual") return;
     (item.slots || []).forEach(sl => entries.push({
       course: c,
-      group: { groupName: item.groupName },
       teacher: item.teacher || "",
       room: item.room || "",
       modality: item.modality || "presencial",
@@ -3019,7 +3010,7 @@ function renderCurrentTab() {
             <div style="color:var(--text);margin-top:4px;line-height:1.45;">
               ${virtualSchedules.map(vs => {
                 const c = getCourse(vs.courseId);
-                return `• <strong>${escapeHtml(c.name)}</strong> (${escapeHtml(vs.groupName || "Virtual")}${vs.teacher ? " · 👤 " + escapeHtml(vs.teacher) : ""})`;
+                return `• <strong>${escapeHtml(c.name)}</strong>${vs.teacher ? " · 👤 " + escapeHtml(vs.teacher) : ""}`;
               }).join("<br>")}
             </div>
           </div>
@@ -3041,7 +3032,7 @@ function renderCurrentTab() {
                 <div style="min-width:0;">
                   <div style="font-size:15px;font-weight:800;color:var(--text);line-height:1.25;">${escapeHtml(c.name)}</div>
                   <div style="font-size:12px;color:var(--text-muted);margin-top:3px;font-weight:700;">
-                    ${sch ? `${mod.icon} ${mod.label} · Grupo ${escapeHtml(sch.groupName || "A")}` : "⚠️ Sin horario ni salón asignado"}
+                    ${sch ? `${mod.icon} ${mod.label}` : "⚠️ Sin horario ni salón asignado"}
                     ${sch?.teacher ? ` · 👤 ${escapeHtml(sch.teacher)}` : ""}
                   </div>
                 </div>
@@ -3086,7 +3077,6 @@ function openEditCurrentScheduleModal(cid) {
   currentScheduleDraft = {
     courseId: cid,
     modality: existing?.modality || "presencial",
-    groupName: existing?.groupName || "Grupo A",
     teacher: existing?.teacher || "",
     room: existing?.room || "",
     slots
@@ -3117,21 +3107,18 @@ function renderCurrentScheduleModalBody() {
       <button type="button" class="day-pill-btn ${modKey === 'virtual' ? 'active' : ''}" onclick="currentScheduleDraft.modality='virtual'; renderCurrentScheduleModalBody();">🌐 Campus Virtual</button>
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+    <div style="display:grid;grid-template-columns:${modKey === 'presencial' ? '1fr 1fr' : '1fr'};gap:8px;">
       <div>
-        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Grupo / NRC</label>
-        <input type="text" class="input-field" value="${escapeHtml(currentScheduleDraft.groupName)}" oninput="currentScheduleDraft.groupName=this.value">
-      </div>
-      <div>
-        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Docente</label>
+        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Docente (opcional)</label>
         <input type="text" class="input-field" placeholder="Ej. Dra. Gómez" value="${escapeHtml(currentScheduleDraft.teacher)}" oninput="currentScheduleDraft.teacher=this.value">
       </div>
+      ${modKey === "presencial" ? `
+        <div>
+          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Aula / Salón</label>
+          <input type="text" class="input-field" placeholder="Ej. Edif. V-204" value="${escapeHtml(currentScheduleDraft.room)}" oninput="currentScheduleDraft.room=this.value">
+        </div>
+      ` : ""}
     </div>
-
-    ${modKey === "presencial" ? `
-      <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Aula / Edificio</label>
-      <input type="text" class="input-field" placeholder="Ej. Edif. V-204" value="${escapeHtml(currentScheduleDraft.room)}" oninput="currentScheduleDraft.room=this.value">
-    ` : ""}
 
     ${modKey === "virtual" ? `
       <div style="padding:10px 12px;border-radius:12px;background:var(--green-bg);border:1px solid rgba(16,185,129,0.35);color:var(--green);font-size:12.5px;font-weight:700;margin-bottom:14px;">
@@ -3190,7 +3177,6 @@ function saveCurrentScheduleEdit() {
   const entry = {
     courseId: cid,
     modality,
-    groupName: (currentScheduleDraft.groupName || "").trim() || "Grupo A",
     teacher: (currentScheduleDraft.teacher || "").trim(),
     room: modality === "presencial" ? (currentScheduleDraft.room || "").trim() : "",
     slots: modality === "virtual" ? [] : currentScheduleDraft.slots.map(s => ({ ...s }))
@@ -3675,14 +3661,6 @@ function toggleDarkMode() {
   render();
 }
 
-function saveStudentProfileFromSettings() {
-  const mat = (document.getElementById("setMatricula")?.value || "").trim();
-  const mail = (document.getElementById("setEmail")?.value || "").trim();
-  state.studentInfo = { matricula: mat, email: mail, prompted: true };
-  saveState();
-  showToast("Datos escolares guardados");
-}
-
 function resetAllProgressData() {
   captureUndoSnapshot();
   const keepSettings = state.settings;
@@ -3695,7 +3673,6 @@ function resetAllProgressData() {
 }
 
 function renderSettingsTab() {
-  const info = state.studentInfo || {};
   const s = state.settings || defaultState().settings;
   const notifStatus = ("Notification" in window) ? Notification.permission : "unsupported";
   const leadOptions = [
@@ -3750,19 +3727,6 @@ function renderSettingsTab() {
           </div>
 
           <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
-            <div class="section-title"><span>Notificaciones y Avisos de Tareas</span></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-              <select style="flex:1;min-width:145px;margin-bottom:0;font-size:12.5px;padding:8px 10px;" onchange="updateNotifyLead(this.value)">
-                ${leadOptions.map(o => `<option value="${o.val}" ${(s.notifyBeforeMin || 60) === o.val ? "selected" : ""}>Avisar ${o.label}</option>`).join("")}
-              </select>
-              ${notifStatus !== "granted"
-                ? `<button class="btn btn-primary btn-sm" style="white-space:nowrap;" onclick="requestNotificationsPermission()">Activar avisos</button>`
-                : `<button class="btn btn-outline btn-sm" style="white-space:nowrap;" onclick="sendTestTaskNotification()">Probar aviso</button>`
-              }
-            </div>
-          </div>
-
-          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
             <div class="section-title"><span>Notificaciones de Tareas y Clases</span></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
               <select style="flex:1;min-width:145px;margin-bottom:0;font-size:12.5px;padding:8px 10px;" onchange="updateNotifyLead(this.value)">
@@ -3778,6 +3742,8 @@ function renderSettingsTab() {
               <span>Avisarme 15 min antes de mi siguiente clase (con salón y hora)</span>
             </label>
           </div>
+        </div>
+
         <div class="card">
           <div class="section-title"><span>Respaldo y Transferencia</span></div>
           <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 10px;">
@@ -3852,7 +3818,6 @@ function checkScheduledReminders() {
   const leadMs = (s.notifyBeforeMin || 60) * 60 * 1000;
   let changed = false;
 
-  // 1. Avisos de tareas pendientes
   (state.tasks || []).forEach(t => {
     if (t.done || t.notified || !t.remind || !t.due) return;
     const dueMs = new Date(t.due).getTime();
@@ -3871,7 +3836,6 @@ function checkScheduledReminders() {
   });
   if (changed) saveState();
 
-  // 2. Aviso 15 min antes de la siguiente clase del día
   if (s.notifyNextClass !== false) {
     const jsDay = now.getDay();
     const todayName = jsDay >= 1 && jsDay <= 6 ? DAYS[jsDay - 1] : null;
@@ -3889,13 +3853,12 @@ function checkScheduledReminders() {
           const key = `${dateStamp}_${item.courseId}_${sl.start}`;
           if (minsUntil > 0 && minsUntil <= 15 && !notifiedClassKeys.has(key)) {
             notifiedClassKeys.add(key);
-            const mod = getModalityMeta(item.modality);
-            const place = item.modality === "teams" ? "💻 Microsoft Teams" : (item.room ? `📍 Salón ${item.room}` : "🏫 Presencial");
-            const body = `${c.name} empieza en ${minsUntil} min (${format12h(sl.start)}) · ${place}`;
+            const place = item.modality === "teams" ? "💻 Teams" : (item.room ? `📍 Salón ${item.room}` : "🏫 Presencial");
+            const body = `${c.name} inicia en ${minsUntil} min (${format12h(sl.start)}) · ${place}`;
             if ("Notification" in window && Notification.permission === "granted") {
-              new Notification("🔔 Siguiente clase — Psicología UACJ", { body });
+              new Notification("🎓 Siguiente clase — Psicología UACJ", { body });
             }
-            showToast("🔔 " + body);
+            showToast("🎓 " + body);
           }
         });
       });
@@ -3903,21 +3866,141 @@ function checkScheduledReminders() {
   }
 }
 
-function updateTaskBadges() {
-  const count = state.tasks.filter(t => !t.done).length;
-  ["drawerPendingBadge", "dnavTaskCount", "navTaskCount"].forEach(elId => {
-    const el = document.getElementById(elId);
-    if (!el) return;
-    el.textContent = count;
-    el.style.display = count > 0 ? "inline-flex" : "none";
-  });
+function buildCompactTransferCode() {
+  const idToIdx = {};
+  BASE_COURSES.forEach((c, i) => { idToIdx[c.id] = i; });
+  const mapId = (id) => (id in idToIdx) ? idToIdx[id] : id;
+  const gObj = {};
+  Object.entries(state.grades || {}).forEach(([k, v]) => { gObj[mapId(k)] = v; });
 
-  const appC = getApprovedCredits();
-  const pct = Math.min(100, Math.round((appC / TOTAL_CREDITS_PLAN) * 100));
-  const hdrEl = document.getElementById("hdrProgressSummary");
-  if (hdrEl) hdrEl.textContent = `${appC}/${TOTAL_CREDITS_PLAN} · ${pct}%`;
-  const drawerPct = document.getElementById("drawerMenuProgressPct");
-  if (drawerPct) drawerPct.textContent = `${pct}%`;
+  const compact = {
+    v: 1,
+    a: state.approvedIds.map(mapId),
+    c: state.currentIds.map(mapId),
+    p: state.plannedIds.map(mapId),
+    f: state.failedIds.map(mapId),
+    g: gObj,
+    h: [
+      state.hours?.practicasDone || 0,
+      state.hours?.practicasGoal || 240,
+      state.hours?.servicioDone || 0,
+      state.hours?.servicioGoal || 480
+    ],
+    t: (state.tasks || []).slice(0, 25).map(tk => [
+      tk.title,
+      tk.courseId ? mapId(tk.courseId) : "",
+      tk.due || "",
+      tk.done ? 1 : 0,
+      tk.priority || "media"
+    ])
+  };
+  const jsonStr = JSON.stringify(compact);
+  const b64 = btoa(unescape(encodeURIComponent(jsonStr)))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+  return "U1:" + b64;
+}
+
+function copyTextValue(text, okMsg) {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => fallbackCopyText(text, okMsg));
+  } else {
+    fallbackCopyText(text, okMsg);
+  }
+}
+
+function fallbackCopyText(text, okMsg) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.left = "-9999px";
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+    showToast(okMsg);
+  } catch (e) {
+    showToast("No se pudo copiar automáticamente");
+  }
+  document.body.removeChild(ta);
+}
+
+function copyTransferCode() {
+  copyTextValue(buildCompactTransferCode(), "Código de respaldo copiado");
+}
+
+function exportJsonBackup() {
+  const dataStr = JSON.stringify(state, null, 2);
+  const blob = new Blob([dataStr], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `psicologia-uacj-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast("Respaldo .JSON descargado");
+}
+
+function applyImportedState(incoming, mode = "replace") {
+  if (!incoming) {
+    showToast("No se reconoció el formato del respaldo");
+    return false;
+  }
+  captureUndoSnapshot();
+  if (mode === "merge") {
+    const mergeUnique = (a, b) => Array.from(new Set([...(a || []), ...(b || [])]));
+    state.approvedIds = mergeUnique(state.approvedIds, incoming.approvedIds);
+    state.currentIds = mergeUnique(state.currentIds, incoming.currentIds).filter(id => !state.approvedIds.includes(id));
+    state.plannedIds = mergeUnique(state.plannedIds, incoming.plannedIds).filter(id => !state.approvedIds.includes(id));
+    state.grades = { ...(state.grades || {}), ...(incoming.grades || {}) };
+    state.hours = {
+      practicasDone: Math.max(state.hours?.practicasDone || 0, incoming.hours?.practicasDone || 0),
+      practicasGoal: incoming.hours?.practicasGoal || state.hours?.practicasGoal || 240,
+      servicioDone: Math.max(state.hours?.servicioDone || 0, incoming.hours?.servicioDone || 0),
+      servicioGoal: incoming.hours?.servicioGoal || state.hours?.servicioGoal || 480
+    };
+    const existingTitles = new Set((state.tasks || []).map(t => t.title + "|" + (t.due || "")));
+    (incoming.tasks || []).forEach(t => {
+      if (!existingTitles.has(t.title + "|" + (t.due || ""))) {
+        state.tasks.push({ ...t, id: "t-mrg-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6) });
+      }
+    });
+  } else {
+    state = incoming;
+  }
+  rebuildCoursesCatalog();
+  saveState();
+  applyAppearance();
+  render();
+  showToast(mode === "merge" ? "Avances combinados correctamente" : "Respaldo restaurado correctamente", true);
+  return true;
+}
+
+function importFromPastedText(mode = "replace") {
+  const inputEl = document.getElementById("pasteTransferCodeInput");
+  if (!inputEl || !inputEl.value.trim()) {
+    showToast("Pega primero un código o JSON");
+    return;
+  }
+  const decoded = decodeSyncPayload(inputEl.value);
+  if (applyImportedState(decoded, mode)) {
+    inputEl.value = "";
+  }
+}
+
+function importJsonBackupFile(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const decoded = decodeSyncPayload(reader.result);
+    applyImportedState(decoded, "replace");
+  };
+  reader.readAsText(file);
+  event.target.value = "";
 }
 
 function openDrawer() {
@@ -3930,162 +4013,80 @@ function closeDrawer() {
   document.getElementById("drawerPanel")?.classList.remove("open");
 }
 
-function copyTextValue(text, msg = "Copiado al portapapeles") {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopyText(text, msg));
-  } else {
-    fallbackCopyText(text, msg);
-  }
-}
-
-function fallbackCopyText(text, msg) {
-  const ta = document.createElement("textarea");
-  ta.value = text;
-  ta.style.position = "fixed";
-  ta.style.opacity = "0";
-  document.body.appendChild(ta);
-  ta.select();
-  try { document.execCommand("copy"); showToast(msg); } catch (e) {}
-  document.body.removeChild(ta);
-}
-
-function encodeStateTransferCode() {
-  const idIndexMap = new Map(BASE_COURSES.map((c, idx) => [c.id, idx]));
-  const mapId = (id) => idIndexMap.has(id) ? idIndexMap.get(id) : id;
-
-  const compactGrades = {};
-  Object.entries(state.grades || {}).forEach(([cid, val]) => {
-    compactGrades[mapId(cid)] = val;
-  });
-
-  const compactTasks = (state.tasks || []).slice(0, 20).map(t => [
-    t.title,
-    t.courseId ? mapId(t.courseId) : "",
-    t.due || "",
-    t.done ? 1 : 0,
-    t.priority || "media"
-  ]);
-
-  const compact = {
-    v: 1,
-    a: (state.approvedIds || []).map(mapId),
-    c: (state.currentIds || []).map(mapId),
-    p: (state.plannedIds || []).map(mapId),
-    f: (state.failedIds || []).map(mapId),
-    g: compactGrades,
-    h: [
-      state.hours?.practicasDone || 0,
-      state.hours?.practicasGoal || 240,
-      state.hours?.servicioDone || 0,
-      state.hours?.servicioGoal || 480
-    ],
-    t: compactTasks
+function setupPwaManifestAndSw() {
+  const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6b21a8"/><stop offset="100%" stop-color="#9333ea"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-weight="900" font-size="270">Ψ</text></svg>`;
+  const iconDataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
+  const manifest = {
+    name: "Psicología UACJ — Mapa Curricular",
+    short_name: "Psicología UACJ",
+    start_url: "./",
+    display: "standalone",
+    background_color: "#f4effa",
+    theme_color: "#6b21a8",
+    icons: [
+      { src: iconDataUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any" },
+      { src: iconDataUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any" }
+    ]
   };
-
-  const json = JSON.stringify(compact);
-  const b64 = btoa(unescape(encodeURIComponent(json)))
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
-  return "U1:" + b64;
+  const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+  const link = document.createElement("link");
+  link.rel = "manifest";
+  link.href = URL.createObjectURL(manifestBlob);
+  document.head.appendChild(link);
 }
 
-function copyTransferCode() {
-  copyTextValue(encodeStateTransferCode(), "Código de progreso copiado");
-}
-
-function exportJsonBackup() {
-  const dataStr = JSON.stringify(state, null, 2);
-  const blob = new Blob([dataStr], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `respaldo-psicologia-uacj-${new Date().toISOString().slice(0, 10)}.json`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-  showToast("Respaldo .JSON descargado");
-}
-
-function importJsonBackupFile(event) {
-  const file = event.target.files?.[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const parsed = normalizeDecodedState(JSON.parse(reader.result));
-      if (!parsed || !Array.isArray(parsed.approvedIds)) throw new Error("Inválido");
-      captureUndoSnapshot();
-      state = parsed;
-      rebuildCoursesCatalog();
-      applyAppearance();
-      saveState();
-      render();
-      showToast("Respaldo .JSON restaurado", true);
-    } catch (e) {
-      showToast("El archivo .JSON no es válido");
-    }
-  };
-  reader.readAsText(file);
-}
-
-function applyImportedStateData(incoming, mode = "merge") {
-  captureUndoSnapshot();
-  if (mode === "replace") {
-    state = { ...defaultState(), ...incoming };
-  } else {
-    const mergeUnique = (a, b) => Array.from(new Set([...(a || []), ...(b || [])]));
-    state.approvedIds = mergeUnique(state.approvedIds, incoming.approvedIds);
-    state.currentIds = mergeUnique(state.currentIds, incoming.currentIds).filter(id => !state.approvedIds.includes(id));
-    state.plannedIds = mergeUnique(state.plannedIds, incoming.plannedIds).filter(id => !state.approvedIds.includes(id));
-    state.grades = { ...(state.grades || {}), ...(incoming.grades || {}) };
-    if (incoming.hours) {
-      state.hours.practicasDone = Math.max(state.hours.practicasDone || 0, incoming.hours.practicasDone || 0);
-      state.hours.servicioDone = Math.max(state.hours.servicioDone || 0, incoming.hours.servicioDone || 0);
-    }
-    const existingTaskKeys = new Set((state.tasks || []).map(t => `${t.title}|${t.due || ""}`));
-    (incoming.tasks || []).forEach(t => {
-      const key = `${t.title}|${t.due || ""}`;
-      if (!existingTaskKeys.has(key)) {
-        state.tasks.push({ ...t, id: "t-imp-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6) });
-      }
-    });
-  }
-  rebuildCoursesCatalog();
-  saveState();
-  render();
-  showToast(mode === "merge" ? "Avances combinados correctamente" : "Progreso reemplazado", true);
-}
-
-function importFromPastedText(mode = "merge") {
-  const raw = document.getElementById("pasteTransferCodeInput")?.value || "";
-  if (!raw.trim()) {
-    showToast("Pega primero un código de respaldo en el cuadro");
-    return;
-  }
-  const parsed = decodeSyncPayload(raw);
-  if (!parsed || !Array.isArray(parsed.approvedIds)) {
-    showToast("Código incompleto o no válido. Verifica haberlo copiado entero.");
-    return;
-  }
-  applyImportedStateData(parsed, mode);
-}
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+});
 
 function triggerInstallApp() {
   if (deferredInstallPrompt) {
     deferredInstallPrompt.prompt();
     deferredInstallPrompt.userChoice.finally(() => { deferredInstallPrompt = null; });
   } else {
-    showToast("En tu navegador abre el menú (⋮ o Compartir) → 'Agregar a pantalla de inicio'");
+    showToast("En tu navegador abre Compartir / Menú ⋮ y toca «Agregar a pantalla de inicio»");
   }
 }
 
 function render(preserveScroll = false) {
-  const prevY = window.scrollY;
-  const hmapEl = document.getElementById("hmapOuter");
-  const prevHScroll = hmapEl ? hmapEl.scrollLeft : 0;
+  const prevScrollY = preserveScroll ? window.scrollY : 0;
+  const prevHmapEl = document.getElementById("hmapOuter");
+  const prevHmapScrollLeft = (preserveScroll && prevHmapEl) ? prevHmapEl.scrollLeft : 0;
+
+  applyAppearance();
+  updateLiquidDockIndicator(currentTab);
+
+  const pendingCount = (state.tasks || []).filter(t => !t.done).length;
+  const badge = document.getElementById("navTaskCount");
+  if (badge) {
+    badge.style.display = pendingCount > 0 ? "inline-block" : "none";
+    badge.textContent = pendingCount;
+  }
+  const dBadge = document.getElementById("dnavTaskCount");
+  if (dBadge) {
+    dBadge.style.display = pendingCount > 0 ? "inline-flex" : "none";
+    dBadge.textContent = pendingCount;
+  }
+  const drawerBadge = document.getElementById("drawerPendingBadge");
+  if (drawerBadge) {
+    drawerBadge.style.display = pendingCount > 0 ? "flex" : "none";
+    drawerBadge.textContent = pendingCount;
+  }
+
+  const appCreds = getApprovedCredits();
+  const pct = Math.min(100, Math.round((appCreds / TOTAL_CREDITS_PLAN) * 100));
+  const hdrSummary = document.getElementById("hdrProgressSummary");
+  if (hdrSummary) {
+    hdrSummary.textContent = `${appCreds}/${TOTAL_CREDITS_PLAN} · ${pct}%`;
+  }
+  const drawerProgPct = document.getElementById("drawerMenuProgressPct");
+  if (drawerProgPct) {
+    drawerProgPct.textContent = `${pct}%`;
+  }
+
   const main = document.getElementById("appMain");
+  if (!main) return;
   if (currentTab === "today") main.innerHTML = renderTodayTab();
   else if (currentTab === "map") main.innerHTML = renderMapTab();
   else if (currentTab === "planner") main.innerHTML = renderPlannerTab();
@@ -4094,45 +4095,37 @@ function render(preserveScroll = false) {
   else if (currentTab === "progress") main.innerHTML = renderProgressTab();
   else if (currentTab === "settings") main.innerHTML = renderSettingsTab();
 
-  if (preserveScroll) {
-    const enterWrap = main.querySelector(".tab-view-enter");
-    if (enterWrap) enterWrap.style.animation = "none";
-    main.querySelectorAll(".course-card").forEach(el => { el.style.animation = "none"; });
-  }
-
-  updateTaskBadges();
-  updateLiquidDockIndicator(currentTab);
   if (currentTab === "map" && mapOrientation === "horizontal") {
     const newHmapEl = document.getElementById("hmapOuter");
-    if (newHmapEl && preserveScroll) newHmapEl.scrollLeft = prevHScroll;
+    if (newHmapEl && prevHmapScrollLeft > 0) newHmapEl.scrollLeft = prevHmapScrollLeft;
     requestAnimationFrame(drawHorizontalMapArrows);
   }
+
   if (preserveScroll) {
-    window.scrollTo(0, prevY);
+    window.scrollTo({ top: prevScrollY, behavior: "instant" });
   }
 }
 
-window.addEventListener("beforeinstallprompt", e => {
-  e.preventDefault();
-  deferredInstallPrompt = e;
-});
-
-window.addEventListener("resize", () => {
-  if (currentTab === "map" && mapOrientation === "horizontal") drawHorizontalMapArrows();
-});
-
 document.addEventListener("pointermove", (e) => {
-  const el = e.target.closest(".card, .ov-card, .task-item");
-  if (!el) return;
-  const r = el.getBoundingClientRect();
-  el.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%");
-  el.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%");
+  const card = e.target.closest && e.target.closest(".card, .ov-card, .task-item");
+  if (!card) return;
+  const r = card.getBoundingClientRect();
+  card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+  card.style.setProperty("--my", `${e.clientY - r.top}px`);
 }, { passive: true });
 
-applyAppearance();
-render();
-checkScheduledReminders();
-setInterval(checkScheduledReminders, 45000);
+window.addEventListener("resize", () => {
+  if (currentTab === "map" && mapOrientation === "horizontal") {
+    drawHorizontalMapArrows();
+  }
+});
+
+window.onload = function () {
+  setupPwaManifestAndSw();
+  render();
+  checkScheduledReminders();
+  setInterval(checkScheduledReminders, 60000);
+};
 </script>
 </body>
 </html>
