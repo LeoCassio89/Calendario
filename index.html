@@ -292,7 +292,6 @@
     border-color: transparent;
     box-shadow: 0 6px 16px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.35);
   }
-  .sem-pill small { opacity: 0.78; font-weight: 600; margin-left: 3px; }
 
   .search-input, .input-field, select, textarea {
     width: 100%;
@@ -1009,6 +1008,7 @@ function normalizeDecodedState(parsed) {
       due: String(row[2] || ""),
       done: !!row[3],
       priority: String(row[4] || "media"),
+      notes: String(row[5] || ""),
       remind: true,
       notified: false
     })) : [];
@@ -1216,7 +1216,7 @@ function applyAppearance() {
   if (s.darkMode) document.body.classList.add("dark-mode");
   if (s.theme && s.theme !== "default") document.body.classList.add("theme-" + s.theme);
   const meta = document.getElementById("metaThemeColor");
-  if (meta) meta.setAttribute("content", s.darkMode ? "#0c0714" : "#6b21a8");
+  if (meta) meta.setAttribute("content", s.darkMode ? "#05030a" : "#6b21a8");
 }
 
 function getCourse(id) {
@@ -1589,6 +1589,7 @@ function renderTodayTab() {
                   <div style="min-width:0;">
                     <div style="font-size:13px;font-weight:800;">${escapeHtml(t.title)}</div>
                     <div style="font-size:11px;color:var(--text-muted);">${c ? escapeHtml(c.name) : "General"}${t.due ? " · " + formatDateTime(t.due) : ""}</div>
+                    ${t.notes ? `<div style="font-size:11px;color:var(--primary);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📝 ${escapeHtml(t.notes)}</div>` : ""}
                   </div>
                   <span style="font-size:12px;font-weight:800;color:var(--text-muted);flex-shrink:0;">Ver ›</span>
                 </div>
@@ -2275,6 +2276,13 @@ function updatePerDaySlotTime(dayName, key, val) {
   plannerGroupDraft.perDaySlots[dayName][key] = val;
 }
 
+function formatCandidateOptionLabel(g, idx) {
+  const mod = getModalityMeta(g.modality);
+  const teacher = (g.teacher || "").trim();
+  const base = teacher ? teacher : `Opción ${idx + 1}`;
+  return `${base} · ${mod.short}`;
+}
+
 function startEditCandidateGroup(cid, gid) {
   const groups = state.candidateGroups[cid] || [];
   const g = groups.find(x => x.id === gid);
@@ -2339,6 +2347,7 @@ function addCandidateGroup() {
   if (!state.candidateGroups[plannerCourseId]) state.candidateGroups[plannerCourseId] = [];
   const list = state.candidateGroups[plannerCourseId];
   const teacherClean = (plannerGroupDraft.teacher || "").trim();
+  const roomClean = modality === "presencial" ? (plannerGroupDraft.room || "").trim() : "";
 
   if (plannerGroupDraft.editingGroupId) {
     const idx = list.findIndex(x => x.id === plannerGroupDraft.editingGroupId);
@@ -2348,7 +2357,7 @@ function addCandidateGroup() {
         modality,
         groupName: teacherClean || `Opción ${idx + 1}`,
         teacher: teacherClean,
-        room: modality === "presencial" ? (plannerGroupDraft.room || "").trim() : "",
+        room: roomClean,
         slots
       };
       showToast("Opción de horario actualizada");
@@ -2361,7 +2370,7 @@ function addCandidateGroup() {
       modality,
       groupName: teacherClean || `Opción ${list.length + 1}`,
       teacher: teacherClean,
-      room: modality === "presencial" ? (plannerGroupDraft.room || "").trim() : "",
+      room: roomClean,
       slots
     });
     const activeOpt = getActiveScheduleOption();
@@ -2552,7 +2561,7 @@ function buildScheduleTextSummary(activeOpt) {
     } else {
       const mod = getModalityMeta(g.modality);
       const sch = (g.slots || []).map(s => `${s.day.slice(0,3)} ${format12h(s.start)}-${format12h(s.end)}`).join(", ");
-      lines.push(`• ${c.name}: ${mod.icon} ${mod.short} | ${sch}${g.teacher ? " | Prof. " + g.teacher : ""}${g.room ? " | " + g.room : ""}`);
+      lines.push(`• ${c.name}: ${mod.icon} ${mod.short} | ${sch}${g.teacher ? " | Prof. " + g.teacher : ""}${g.room ? " | Salón " + g.room : ""}`);
     }
   });
   return lines.join("\n");
@@ -2668,7 +2677,7 @@ function renderPlannerTab() {
             <div class="card">
               <div class="section-title">
                 <span>1. Opciones de Horario por Materia</span>
-                <span class="badge b-avail">${currentCandidates.length} opc.</span>
+                <span class="badge b-avail">${currentCandidates.length} opción(es)</span>
               </div>
               <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Materia a configurar</label>
               <select onchange="plannerCourseId=this.value; plannerGroupDraft.editingGroupId=null; render(true);">
@@ -2678,7 +2687,7 @@ function renderPlannerTab() {
               <div style="padding:12px;border-radius:15px;background:var(--surface-2);border:1.5px solid ${isEditing ? 'var(--amber)' : 'var(--border)'};margin-bottom:10px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                   <div style="font-size:12.5px;font-weight:800;color:${isEditing ? 'var(--amber)' : 'var(--primary)'};">
-                    ${isEditing ? '✎ Editando opción' : '+ Agregar opción de horario'}
+                    ${isEditing ? '✎ Editando opción de horario' : '+ Agregar opción de horario'}
                   </div>
                   ${isEditing ? `<button type="button" class="btn btn-outline btn-sm" style="padding:3px 9px;font-size:11px;" onclick="cancelEditCandidateGroup()">Cancelar edición</button>` : ""}
                 </div>
@@ -2690,10 +2699,10 @@ function renderPlannerTab() {
                   <button type="button" class="day-pill-btn ${draftMod === 'virtual' ? 'active' : ''}" onclick="setGroupDraftField('modality','virtual')">🌐 Campus Virtual</button>
                 </div>
 
-                <div style="display:grid;grid-template-columns:${draftMod === 'presencial' ? '1fr 1fr' : '1fr'};gap:8px;">
+                <div style="display:grid;grid-template-columns:${draftMod === 'presencial' ? '1.3fr 1fr' : '1fr'};gap:8px;">
                   <input type="text" class="input-field" style="margin-bottom:8px;" placeholder="Docente (opcional)" value="${escapeHtml(plannerGroupDraft.teacher)}" oninput="plannerGroupDraft.teacher=this.value">
                   ${draftMod === "presencial" ? `
-                    <input type="text" class="input-field" style="margin-bottom:8px;" placeholder="Aula / Salón (ej. V-204)" value="${escapeHtml(plannerGroupDraft.room)}" oninput="plannerGroupDraft.room=this.value">
+                    <input type="text" class="input-field" style="margin-bottom:8px;" placeholder="Salón (ej. V-204)" value="${escapeHtml(plannerGroupDraft.room)}" oninput="plannerGroupDraft.room=this.value">
                   ` : ""}
                 </div>
 
@@ -2741,28 +2750,28 @@ function renderPlannerTab() {
                 `}
 
                 <button type="button" class="btn ${isEditing ? 'btn-amber' : 'btn-primary'} btn-sm" style="width:100%;" onclick="addCandidateGroup()">
-                  ${isEditing ? '✓ Guardar cambios' : '+ Guardar opción'}
+                  ${isEditing ? '✓ Guardar cambios' : '+ Guardar opción de horario'}
                 </button>
               </div>
 
               <div style="font-size:12px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">
                 Opciones guardadas para ${escapeHtml(getCourse(plannerCourseId)?.name || "")} (${currentCandidates.length})
               </div>
-              ${currentCandidates.length ? currentCandidates.map((g, idx) => {
+              ${currentCandidates.length ? currentCandidates.map((g, gIdx) => {
                 const isSelected = activeOpt.selections[plannerCourseId] === g.id;
                 const mod = getModalityMeta(g.modality);
                 const schTxt = mod.isAsync
                   ? "🌐 Campus Virtual (En línea)"
                   : (g.slots || []).map(s => `${s.day.slice(0,3)} ${format12h(s.start)}-${format12h(s.end)}`).join(", ");
-                const labelTitle = g.teacher ? `👤 ${g.teacher}` : `Opción ${idx + 1}`;
+                const titleTxt = formatCandidateOptionLabel(g, gIdx);
                 return `
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;border-radius:13px;background:${isSelected ? 'var(--primary-soft)' : 'var(--surface-solid)'};border:1.5px solid ${isSelected ? 'var(--primary)' : 'var(--border)'};margin-bottom:7px;">
                     <div style="min-width:0;cursor:pointer;flex:1;" onclick="selectGroupForOption('${plannerCourseId}','${g.id}')">
                       <div style="font-size:13px;font-weight:800;">
-                        ${isSelected ? '✓ ' : ''}${escapeHtml(labelTitle)} · ${mod.icon} ${mod.short}
+                        ${isSelected ? '✓ ' : ''}${mod.icon} ${escapeHtml(titleTxt)}
                       </div>
                       <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">
-                        ${escapeHtml(schTxt)}${g.room ? " · 📍 " + escapeHtml(g.room) : ""}
+                        ${escapeHtml(schTxt)}${g.room ? " · 📍 Salón " + escapeHtml(g.room) : ""}
                       </div>
                     </div>
                     <div class="row-flex" style="gap:5px;flex-shrink:0;">
@@ -2771,7 +2780,7 @@ function renderPlannerTab() {
                     </div>
                   </div>
                 `;
-              }).join("") : `<p style="font-size:12.5px;color:var(--text-muted);margin:0;">Aún no has agregado opciones para esta materia.</p>`}
+              }).join("") : `<p style="font-size:12.5px;color:var(--text-muted);margin:0;">Aún no has agregado opciones de horario para esta materia.</p>`}
             </div>
           </div>
 
@@ -2801,12 +2810,12 @@ function renderPlannerTab() {
                     <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:8px;align-items:center;">
                       <span style="font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(c.name)}</span>
                       <select style="margin-bottom:0;padding:6px 8px;font-size:12px;" onchange="selectGroupForOption('${c.id}', this.value)">
-                        <option value="">-- Elegir opción --</option>
-                        ${groups.map((g, idx) => {
+                        <option value="">-- Elegir horario --</option>
+                        ${groups.map((g, gIdx) => {
                           const mod = getModalityMeta(g.modality);
                           const info = mod.isAsync ? "Virtual" : (g.slots || []).map(s => `${s.day.slice(0,2)} ${s.start}`).join("/");
-                          const optLabel = g.teacher ? `${g.teacher} (${info})` : `Opción ${idx + 1} (${info})`;
-                          return `<option value="${g.id}" ${curSel === g.id ? 'selected' : ''}>${escapeHtml(optLabel)}</option>`;
+                          const lbl = g.teacher ? `${g.teacher} (${info})` : `Opción ${gIdx + 1} (${info})`;
+                          return `<option value="${g.id}" ${curSel === g.id ? 'selected' : ''}>${escapeHtml(lbl)}</option>`;
                         }).join("")}
                       </select>
                     </div>
@@ -2825,7 +2834,7 @@ function renderPlannerTab() {
               ${virtualSelected.length ? `
                 <div style="margin-top:10px;padding:8px 11px;border-radius:12px;background:var(--green-bg);font-size:12px;">
                   <strong style="color:var(--green);">🌐 En Campus Virtual (sin ocupar bloque):</strong>
-                  <div style="margin-top:2px;">${virtualSelected.map(v => escapeHtml(v.course.name)).join(" · ")}</div>
+                  <div style="margin-top:2px;">${virtualSelected.map(v => `${escapeHtml(v.course.name)}${v.group.teacher ? " (" + escapeHtml(v.group.teacher) + ")" : ""}`).join(" · ")}</div>
                 </div>
               ` : ""}
 
@@ -3107,14 +3116,14 @@ function renderCurrentScheduleModalBody() {
       <button type="button" class="day-pill-btn ${modKey === 'virtual' ? 'active' : ''}" onclick="currentScheduleDraft.modality='virtual'; renderCurrentScheduleModalBody();">🌐 Campus Virtual</button>
     </div>
 
-    <div style="display:grid;grid-template-columns:${modKey === 'presencial' ? '1fr 1fr' : '1fr'};gap:8px;">
+    <div style="display:grid;grid-template-columns:${modKey === 'presencial' ? '1.2fr 1fr' : '1fr'};gap:8px;">
       <div>
-        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Docente (opcional)</label>
+        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Docente</label>
         <input type="text" class="input-field" placeholder="Ej. Dra. Gómez" value="${escapeHtml(currentScheduleDraft.teacher)}" oninput="currentScheduleDraft.teacher=this.value">
       </div>
       ${modKey === "presencial" ? `
         <div>
-          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Aula / Salón</label>
+          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Salón / Edificio</label>
           <input type="text" class="input-field" placeholder="Ej. Edif. V-204" value="${escapeHtml(currentScheduleDraft.room)}" oninput="currentScheduleDraft.room=this.value">
         </div>
       ` : ""}
@@ -3234,12 +3243,14 @@ function openTaskDetailModal(tid) {
     <div style="padding:11px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);display:flex;flex-direction:column;gap:7px;font-size:12.5px;margin-bottom:14px;">
       <div><strong>Materia:</strong> ${c ? `${escapeHtml(c.name)} (${escapeHtml(c.code)})` : "General / Sin materia"}</div>
       <div><strong>Fecha límite:</strong> ${t.due ? formatDateTime(t.due) : "Sin fecha asignada"}</div>
+      ${t.notes ? `<div style="padding-top:6px;border-top:1px dashed var(--border);"><strong>Notas / Requisitos:</strong><div style="margin-top:3px;white-space:pre-wrap;color:var(--text);">${escapeHtml(t.notes)}</div></div>` : ""}
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr auto;gap:8px;">
+    <div style="display:grid;grid-template-columns:1fr auto auto;gap:8px;">
       <button type="button" class="btn ${t.done ? 'btn-outline' : 'btn-green'}" onclick="toggleTask('${t.id}'); closeModal('newTaskModal');">
-        ${t.done ? '↩ Marcar como pendiente' : '✓ Marcar como terminada'}
+        ${t.done ? '↩ Pendiente' : '✓ Terminar'}
       </button>
+      <button type="button" class="btn btn-outline" onclick="openTaskFormModal('${t.id}')">✎ Editar</button>
       <button type="button" class="btn btn-red" onclick="deleteTask('${t.id}'); closeModal('newTaskModal');">Eliminar</button>
     </div>
   `;
@@ -3254,76 +3265,109 @@ function deleteTask(tid) {
   render();
 }
 
-function openNewTaskModal() {
-  const currentCourses = (state.currentIds || []).map(id => getCourse(id)).filter(Boolean);
-  const availableCourses = currentCourses.length
-    ? currentCourses
+function openTaskFormModal(editTid = null) {
+  const existing = editTid ? state.tasks.find(x => x.id === editTid) : null;
+  const activeCourses = state.currentIds.map(id => getCourse(id)).filter(Boolean);
+  const selectableCourses = activeCourses.length
+    ? activeCourses
     : COURSES.filter(c => !state.approvedIds.includes(c.id));
+
+  const extraSelected = existing && existing.courseId && !selectableCourses.some(c => c.id === existing.courseId)
+    ? getCourse(existing.courseId)
+    : null;
 
   document.getElementById("newTaskModalBody").innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h2 style="margin:0;font-size:17px;color:var(--primary);">+ Nueva Tarea / Entrega</h2>
+      <h2 style="margin:0;font-size:17px;color:var(--primary);">${existing ? "✎ Editar Tarea / Entrega" : "+ Nueva Tarea / Entrega"}</h2>
       <button class="btn btn-outline btn-sm" onclick="closeModal('newTaskModal')">✕</button>
     </div>
 
     <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Título de la entrega</label>
-    <input type="text" id="ntTitle" class="input-field" placeholder="Escribe el título de tu tarea o entrega...">
+    <input type="text" id="ntTitle" class="input-field" placeholder="Ej. Reporte de observación..." value="${escapeHtml(existing?.title || "")}">
 
-    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Materia (${currentCourses.length ? 'Semestre actual' : 'Disponibles'})</label>
+    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Materia del semestre actual</label>
     <select id="ntCourse">
       <option value="">General / Sin materia</option>
-      ${availableCourses.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("")}
+      ${extraSelected ? `<option value="${extraSelected.id}" selected>${escapeHtml(extraSelected.name)}</option>` : ""}
+      ${selectableCourses.map(c => `<option value="${c.id}" ${(existing?.courseId || "") === c.id ? "selected" : ""}>${escapeHtml(c.name)}</option>`).join("")}
     </select>
 
     <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;">
       <div>
         <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Fecha y hora límite</label>
-        <input type="datetime-local" id="ntDue" class="input-field">
+        <input type="datetime-local" id="ntDue" class="input-field" value="${escapeHtml(existing?.due || "")}">
       </div>
       <div>
         <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Prioridad</label>
         <select id="ntPriority">
-          <option value="media">Media</option>
-          <option value="alta">Alta</option>
-          <option value="baja">Baja</option>
+          <option value="media" ${(existing?.priority || "media") === "media" ? "selected" : ""}>Media</option>
+          <option value="alta" ${existing?.priority === "alta" ? "selected" : ""}>Alta</option>
+          <option value="baja" ${existing?.priority === "baja" ? "selected" : ""}>Baja</option>
         </select>
       </div>
     </div>
 
+    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Notas y requisitos (opcional)</label>
+    <textarea id="ntNotes" class="input-field" rows="3" placeholder="Ej. Entregar impreso en físico, formato APA 7, en parejas, llevar rúbrica...">${escapeHtml(existing?.notes || "")}</textarea>
+
     <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;margin-bottom:12px;cursor:pointer;">
-      <input type="checkbox" id="ntRemind" checked>
+      <input type="checkbox" id="ntRemind" ${existing ? (existing.remind ? "checked" : "") : "checked"}>
       <span>Activar recordatorio previo</span>
     </label>
 
     <div style="display:flex;justify-content:flex-end;gap:8px;">
       <button type="button" class="btn btn-outline" onclick="closeModal('newTaskModal')">Cancelar</button>
-      <button type="button" class="btn btn-primary" onclick="saveNewTaskFromModal()">Guardar tarea</button>
+      <button type="button" class="btn btn-primary" onclick="saveTaskFromModal(${existing ? `'${existing.id}'` : "null"})">${existing ? "Guardar cambios" : "Guardar tarea"}</button>
     </div>
   `;
   openModal("newTaskModal");
 }
 
-function saveNewTaskFromModal() {
+function openNewTaskModal() {
+  openTaskFormModal(null);
+}
+
+function saveTaskFromModal(editTid = null) {
   const title = (document.getElementById("ntTitle")?.value || "").trim();
   if (!title) { showToast("Escribe un título para la tarea"); return; }
   const courseId = document.getElementById("ntCourse")?.value || "";
   const due = document.getElementById("ntDue")?.value || "";
   const priority = document.getElementById("ntPriority")?.value || "media";
+  const notes = (document.getElementById("ntNotes")?.value || "").trim();
   const remind = !!document.getElementById("ntRemind")?.checked;
 
-  state.tasks.push({
-    id: "task-" + Date.now(),
-    title,
-    courseId,
-    due,
-    priority,
-    remind,
-    notified: false,
-    done: false
-  });
+  if (editTid) {
+    const idx = state.tasks.findIndex(x => x.id === editTid);
+    if (idx >= 0) {
+      const dueChanged = state.tasks[idx].due !== due;
+      state.tasks[idx] = {
+        ...state.tasks[idx],
+        title,
+        courseId,
+        due,
+        priority,
+        notes,
+        remind,
+        notified: dueChanged ? false : state.tasks[idx].notified
+      };
+      showToast("Tarea actualizada");
+    }
+  } else {
+    state.tasks.push({
+      id: "task-" + Date.now(),
+      title,
+      courseId,
+      due,
+      priority,
+      notes,
+      remind,
+      notified: false,
+      done: false
+    });
+    showToast("Tarea agregada");
+  }
   saveState();
   closeModal("newTaskModal");
-  showToast("Tarea agregada");
   render();
 }
 
@@ -3399,15 +3443,19 @@ function renderTasksTab() {
           const overdue = isTaskOverdue(t);
           return `
             <div class="task-item ${t.done ? 'done' : ''} ${overdue ? 'overdue' : ''}">
-              <div style="display:flex;align-items:flex-start;gap:10px;min-width:0;flex:1;cursor:pointer;" onclick="toggleTask('${t.id}')">
-                <input type="checkbox" ${t.done ? 'checked' : ''} style="margin-top:3px;">
-                <div style="min-width:0;">
+              <div style="display:flex;align-items:flex-start;gap:10px;min-width:0;flex:1;">
+                <input type="checkbox" ${t.done ? 'checked' : ''} style="margin-top:3px;cursor:pointer;" onclick="toggleTask('${t.id}')">
+                <div style="min-width:0;flex:1;cursor:pointer;" onclick="openTaskDetailModal('${t.id}')">
                   <div style="font-size:13.5px;font-weight:800;">${escapeHtml(t.title)}</div>
                   <div style="font-size:11.5px;color:var(--primary);font-weight:700;">${c ? escapeHtml(c.name) : "General"}</div>
+                  ${t.notes ? `<div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;line-height:1.3;">📝 ${escapeHtml(t.notes)}</div>` : ""}
                   ${t.due ? `<div style="font-size:11px;color:${overdue ? 'var(--red)' : 'var(--text-muted)'};margin-top:2px;">${overdue ? '⚠ Vencida: ' : '⏰ '}${formatDateTime(t.due)}</div>` : ""}
                 </div>
               </div>
-              <button class="btn btn-outline btn-sm" style="color:var(--red);" onclick="deleteTask('${t.id}')">✕</button>
+              <div class="row-flex" style="gap:5px;flex-shrink:0;">
+                <button class="btn btn-outline btn-sm" style="padding:5px 8px;" title="Editar tarea" onclick="openTaskFormModal('${t.id}')">✎</button>
+                <button class="btn btn-outline btn-sm" style="padding:5px 8px;color:var(--red);" title="Eliminar tarea" onclick="deleteTask('${t.id}')">✕</button>
+              </div>
             </div>
           `;
         }).join("") : `<p style="font-size:13px;color:var(--text-muted);margin:0;">No hay tareas en esta vista.</p>`}
@@ -3708,8 +3756,8 @@ function renderSettingsTab() {
           <div class="section-title"><span>Apariencia y Tema</span></div>
           <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:12px;">
             <div>
-              <strong style="font-size:13.5px;">Modo Oscuro</strong>
-              <div style="font-size:12px;color:var(--text-muted);">Reduce el brillo en ambientes con poca luz</div>
+              <strong style="font-size:13.5px;">Modo Oscuro OLED</strong>
+              <div style="font-size:12px;color:var(--text-muted);">Alto contraste y fondo negro puro</div>
             </div>
             <button class="btn ${s.darkMode ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="toggleDarkMode()">
               ${s.darkMode ? 'Activado' : 'Desactivado'}
@@ -3780,63 +3828,66 @@ function updateNotifyLead(val) {
   if (!state.settings) state.settings = defaultState().settings;
   state.settings.notifyBeforeMin = parseInt(val, 10) || 60;
   saveState();
-  render();
+  showToast("Anticipación de aviso actualizada");
 }
 
-function toggleNextClassNotify(enabled) {
+function toggleNextClassNotify(checked) {
   if (!state.settings) state.settings = defaultState().settings;
-  state.settings.notifyNextClass = !!enabled;
+  state.settings.notifyNextClass = !!checked;
   saveState();
-  showToast(enabled ? "Avisos de siguiente clase activados" : "Avisos de siguiente clase desactivados");
+  showToast(checked ? "Avisos de siguiente clase activados" : "Avisos de clase desactivados");
 }
 
 function requestNotificationsPermission() {
-  if (!("Notification" in window)) { showToast("Tu navegador no soporta notificaciones"); return; }
-  Notification.requestPermission().then((perm) => {
+  if (!("Notification" in window)) {
+    showToast("Tu navegador no soporta notificaciones nativas");
+    return;
+  }
+  Notification.requestPermission().then(perm => {
     if (perm === "granted") {
-      showToast("Notificaciones activadas correctamente");
-      checkScheduledReminders();
+      showToast("Notificaciones activadas");
+      sendTestTaskNotification();
     } else {
-      showToast("Permiso de notificaciones denegado en el navegador");
+      showToast("Permiso de notificaciones denegado");
     }
     render();
   });
 }
 
 function sendTestTaskNotification() {
-  const msg = "Ejemplo: Psicología Clínica en 15 min · Salón V-204 (10:00 am)";
   if ("Notification" in window && Notification.permission === "granted") {
-    new Notification("Psicología UACJ — Siguiente clase", { body: msg });
+    new Notification("Psicología UACJ", {
+      body: "Las notificaciones de tareas y próximas clases están activas."
+    });
+  } else {
+    showToast("Aviso de prueba: Psicología UACJ");
   }
-  showToast(msg);
 }
 
 function checkScheduledReminders() {
   const now = new Date();
-  const nowMs = now.getTime();
-  const s = state.settings || defaultState().settings;
-  const leadMs = (s.notifyBeforeMin || 60) * 60 * 1000;
-  let changed = false;
+  const leadMs = ((state.settings?.notifyBeforeMin || 60)) * 60 * 1000;
+  let updated = false;
 
   (state.tasks || []).forEach(t => {
-    if (t.done || t.notified || !t.remind || !t.due) return;
+    if (t.done || !t.remind || !t.due || t.notified) return;
     const dueMs = new Date(t.due).getTime();
     if (isNaN(dueMs)) return;
-    const diff = dueMs - nowMs;
-    if (diff > -3600000 && diff <= leadMs) {
+    const diff = dueMs - now.getTime();
+    if (diff > 0 && diff <= leadMs) {
       t.notified = true;
-      changed = true;
-      const cName = getCourse(t.courseId)?.name || "General";
-      const body = `${t.title} (${cName}) — Vence ${formatDateTime(t.due)}`;
+      updated = true;
+      const cName = getCourse(t.courseId)?.name || "Psicología UACJ";
+      const body = `${t.title} (${cName}) — Entrega: ${formatDateTime(t.due)}`;
       if ("Notification" in window && Notification.permission === "granted") {
-        new Notification("⏰ Entrega próxima — Psicología UACJ", { body });
+        new Notification("⏰ Recordatorio de Entrega", { body });
+      } else {
+        showToast("⏰ " + body);
       }
-      showToast("⏰ " + body);
     }
   });
-  if (changed) saveState();
 
-  if (s.notifyNextClass !== false) {
+  if (state.settings?.notifyNextClass !== false) {
     const jsDay = now.getDay();
     const todayName = jsDay >= 1 && jsDay <= 6 ? DAYS[jsDay - 1] : null;
     if (todayName) {
@@ -3849,158 +3900,24 @@ function checkScheduledReminders() {
         (item.slots || []).forEach(sl => {
           if (sl.day !== todayName) return;
           const startMin = timeToMin(sl.start);
-          const minsUntil = startMin - nowMin;
-          const key = `${dateStamp}_${item.courseId}_${sl.start}`;
-          if (minsUntil > 0 && minsUntil <= 15 && !notifiedClassKeys.has(key)) {
+          const diffMin = startMin - nowMin;
+          const key = `${dateStamp}_${c.id}_${sl.start}`;
+          if (diffMin > 0 && diffMin <= 15 && !notifiedClassKeys.has(key)) {
             notifiedClassKeys.add(key);
-            const place = item.modality === "teams" ? "💻 Teams" : (item.room ? `📍 Salón ${item.room}` : "🏫 Presencial");
-            const body = `${c.name} inicia en ${minsUntil} min (${format12h(sl.start)}) · ${place}`;
+            const place = item.modality === "teams" ? "Microsoft Teams" : (item.room ? `Salón ${item.room}` : "Presencial");
+            const body = `En ${diffMin} min: ${c.name} (${format12h(sl.start)} · ${place})`;
             if ("Notification" in window && Notification.permission === "granted") {
-              new Notification("🎓 Siguiente clase — Psicología UACJ", { body });
+              new Notification("🎓 Siguiente Clase", { body });
+            } else {
+              showToast("🎓 " + body);
             }
-            showToast("🎓 " + body);
           }
         });
       });
     }
   }
-}
 
-function buildCompactTransferCode() {
-  const idToIdx = {};
-  BASE_COURSES.forEach((c, i) => { idToIdx[c.id] = i; });
-  const mapId = (id) => (id in idToIdx) ? idToIdx[id] : id;
-  const gObj = {};
-  Object.entries(state.grades || {}).forEach(([k, v]) => { gObj[mapId(k)] = v; });
-
-  const compact = {
-    v: 1,
-    a: state.approvedIds.map(mapId),
-    c: state.currentIds.map(mapId),
-    p: state.plannedIds.map(mapId),
-    f: state.failedIds.map(mapId),
-    g: gObj,
-    h: [
-      state.hours?.practicasDone || 0,
-      state.hours?.practicasGoal || 240,
-      state.hours?.servicioDone || 0,
-      state.hours?.servicioGoal || 480
-    ],
-    t: (state.tasks || []).slice(0, 25).map(tk => [
-      tk.title,
-      tk.courseId ? mapId(tk.courseId) : "",
-      tk.due || "",
-      tk.done ? 1 : 0,
-      tk.priority || "media"
-    ])
-  };
-  const jsonStr = JSON.stringify(compact);
-  const b64 = btoa(unescape(encodeURIComponent(jsonStr)))
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
-  return "U1:" + b64;
-}
-
-function copyTextValue(text, okMsg) {
-  if (navigator.clipboard && window.isSecureContext) {
-    navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => fallbackCopyText(text, okMsg));
-  } else {
-    fallbackCopyText(text, okMsg);
-  }
-}
-
-function fallbackCopyText(text, okMsg) {
-  const ta = document.createElement("textarea");
-  ta.value = text;
-  ta.style.position = "fixed";
-  ta.style.left = "-9999px";
-  document.body.appendChild(ta);
-  ta.select();
-  try {
-    document.execCommand("copy");
-    showToast(okMsg);
-  } catch (e) {
-    showToast("No se pudo copiar automáticamente");
-  }
-  document.body.removeChild(ta);
-}
-
-function copyTransferCode() {
-  copyTextValue(buildCompactTransferCode(), "Código de respaldo copiado");
-}
-
-function exportJsonBackup() {
-  const dataStr = JSON.stringify(state, null, 2);
-  const blob = new Blob([dataStr], { type: "application/json;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `psicologia-uacj-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-  showToast("Respaldo .JSON descargado");
-}
-
-function applyImportedState(incoming, mode = "replace") {
-  if (!incoming) {
-    showToast("No se reconoció el formato del respaldo");
-    return false;
-  }
-  captureUndoSnapshot();
-  if (mode === "merge") {
-    const mergeUnique = (a, b) => Array.from(new Set([...(a || []), ...(b || [])]));
-    state.approvedIds = mergeUnique(state.approvedIds, incoming.approvedIds);
-    state.currentIds = mergeUnique(state.currentIds, incoming.currentIds).filter(id => !state.approvedIds.includes(id));
-    state.plannedIds = mergeUnique(state.plannedIds, incoming.plannedIds).filter(id => !state.approvedIds.includes(id));
-    state.grades = { ...(state.grades || {}), ...(incoming.grades || {}) };
-    state.hours = {
-      practicasDone: Math.max(state.hours?.practicasDone || 0, incoming.hours?.practicasDone || 0),
-      practicasGoal: incoming.hours?.practicasGoal || state.hours?.practicasGoal || 240,
-      servicioDone: Math.max(state.hours?.servicioDone || 0, incoming.hours?.servicioDone || 0),
-      servicioGoal: incoming.hours?.servicioGoal || state.hours?.servicioGoal || 480
-    };
-    const existingTitles = new Set((state.tasks || []).map(t => t.title + "|" + (t.due || "")));
-    (incoming.tasks || []).forEach(t => {
-      if (!existingTitles.has(t.title + "|" + (t.due || ""))) {
-        state.tasks.push({ ...t, id: "t-mrg-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6) });
-      }
-    });
-  } else {
-    state = incoming;
-  }
-  rebuildCoursesCatalog();
-  saveState();
-  applyAppearance();
-  render();
-  showToast(mode === "merge" ? "Avances combinados correctamente" : "Respaldo restaurado correctamente", true);
-  return true;
-}
-
-function importFromPastedText(mode = "replace") {
-  const inputEl = document.getElementById("pasteTransferCodeInput");
-  if (!inputEl || !inputEl.value.trim()) {
-    showToast("Pega primero un código o JSON");
-    return;
-  }
-  const decoded = decodeSyncPayload(inputEl.value);
-  if (applyImportedState(decoded, mode)) {
-    inputEl.value = "";
-  }
-}
-
-function importJsonBackupFile(event) {
-  const file = event.target.files && event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    const decoded = decodeSyncPayload(reader.result);
-    applyImportedState(decoded, "replace");
-  };
-  reader.readAsText(file);
-  event.target.value = "";
+  if (updated) saveState();
 }
 
 function openDrawer() {
@@ -4013,80 +3930,194 @@ function closeDrawer() {
   document.getElementById("drawerPanel")?.classList.remove("open");
 }
 
-function setupPwaManifestAndSw() {
-  const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6b21a8"/><stop offset="100%" stop-color="#9333ea"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-weight="900" font-size="270">Ψ</text></svg>`;
-  const iconDataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
-  const manifest = {
-    name: "Psicología UACJ — Mapa Curricular",
-    short_name: "Psicología UACJ",
-    start_url: "./",
-    display: "standalone",
-    background_color: "#f4effa",
-    theme_color: "#6b21a8",
-    icons: [
-      { src: iconDataUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any" },
-      { src: iconDataUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any" }
-    ]
-  };
-  const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-  const link = document.createElement("link");
-  link.rel = "manifest";
-  link.href = URL.createObjectURL(manifestBlob);
-  document.head.appendChild(link);
+function updateTaskBadges() {
+  const pending = (state.tasks || []).filter(t => !t.done).length;
+  const appCreds = getApprovedCredits();
+  const pct = Math.min(100, Math.round((appCreds / TOTAL_CREDITS_PLAN) * 100));
+
+  const hdrSummary = document.getElementById("hdrProgressSummary");
+  if (hdrSummary) hdrSummary.textContent = `${appCreds}/${TOTAL_CREDITS_PLAN} · ${pct}%`;
+
+  const drawerPct = document.getElementById("drawerMenuProgressPct");
+  if (drawerPct) drawerPct.textContent = `${pct}%`;
+
+  const navCount = document.getElementById("navTaskCount");
+  if (navCount) {
+    navCount.textContent = pending;
+    navCount.style.display = pending > 0 ? "inline-block" : "none";
+  }
+
+  const dnavCount = document.getElementById("dnavTaskCount");
+  if (dnavCount) {
+    dnavCount.textContent = pending;
+    dnavCount.style.display = pending > 0 ? "inline-block" : "none";
+  }
+
+  const drawerBadge = document.getElementById("drawerPendingBadge");
+  if (drawerBadge) {
+    drawerBadge.textContent = pending;
+    drawerBadge.style.display = pending > 0 ? "flex" : "none";
+  }
 }
 
-window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();
-  deferredInstallPrompt = e;
-});
+function copyTextValue(text, successMsg = "Copiado al portapapeles") {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+  } else {
+    fallbackCopy(text, successMsg);
+  }
+}
+
+function fallbackCopy(text, successMsg) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+    showToast(successMsg);
+  } catch (e) {
+    showToast("No se pudo copiar automáticamente");
+  }
+  document.body.removeChild(ta);
+}
+
+function encodeStateTransferCode() {
+  const idIndexMap = new Map(BASE_COURSES.map((c, idx) => [c.id, idx]));
+  const mapId = (id) => idIndexMap.has(id) ? idIndexMap.get(id) : id;
+
+  const compactGrades = {};
+  Object.entries(state.grades || {}).forEach(([cid, val]) => {
+    compactGrades[mapId(cid)] = val;
+  });
+
+  const compact = {
+    v: 1,
+    a: (state.approvedIds || []).map(mapId),
+    c: (state.currentIds || []).map(mapId),
+    p: (state.plannedIds || []).map(mapId),
+    f: (state.failedIds || []).map(mapId),
+    g: compactGrades,
+    h: [
+      state.hours?.practicasDone || 0,
+      state.hours?.practicasGoal || 240,
+      state.hours?.servicioDone || 0,
+      state.hours?.servicioGoal || 480
+    ],
+    t: (state.tasks || []).slice(0, 25).map(tk => [
+      tk.title,
+      tk.courseId ? mapId(tk.courseId) : "",
+      tk.due || "",
+      tk.done ? 1 : 0,
+      tk.priority || "media",
+      tk.notes || ""
+    ])
+  };
+
+  const json = JSON.stringify(compact);
+  const b64 = btoa(unescape(encodeURIComponent(json)))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+  return "U1:" + b64;
+}
+
+function copyTransferCode() {
+  copyTextValue(encodeStateTransferCode(), "Código de progreso copiado");
+}
+
+function exportJsonBackup() {
+  const dataStr = JSON.stringify(state, null, 2);
+  const blob = new Blob([dataStr], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `respaldo-psicologia-uacj-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast("Respaldo .JSON descargado");
+}
+
+function importJsonBackupFile(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = normalizeDecodedState(JSON.parse(reader.result));
+      if (!parsed || !Array.isArray(parsed.approvedIds)) throw new Error("Inválido");
+      captureUndoSnapshot();
+      state = parsed;
+      rebuildCoursesCatalog();
+      applyAppearance();
+      saveState();
+      render();
+      showToast("Respaldo .JSON restaurado", true);
+    } catch (e) {
+      showToast("El archivo .JSON no es válido");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function applyImportedStateData(incoming, mode = "merge") {
+  captureUndoSnapshot();
+  if (mode === "replace") {
+    state = { ...defaultState(), ...incoming };
+  } else {
+    const mergeUnique = (a, b) => Array.from(new Set([...(a || []), ...(b || [])]));
+    state.approvedIds = mergeUnique(state.approvedIds, incoming.approvedIds);
+    state.currentIds = mergeUnique(state.currentIds, incoming.currentIds).filter(id => !state.approvedIds.includes(id));
+    state.plannedIds = mergeUnique(state.plannedIds, incoming.plannedIds).filter(id => !state.approvedIds.includes(id));
+    state.grades = { ...(state.grades || {}), ...(incoming.grades || {}) };
+    if (incoming.hours) {
+      state.hours.practicasDone = Math.max(state.hours.practicasDone || 0, incoming.hours.practicasDone || 0);
+      state.hours.servicioDone = Math.max(state.hours.servicioDone || 0, incoming.hours.servicioDone || 0);
+    }
+    const existingTaskKeys = new Set((state.tasks || []).map(t => `${t.title}|${t.due || ""}`));
+    (incoming.tasks || []).forEach(t => {
+      const key = `${t.title}|${t.due || ""}`;
+      if (!existingTaskKeys.has(key)) {
+        state.tasks.push({ ...t, id: "t-imp-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6) });
+      }
+    });
+  }
+  rebuildCoursesCatalog();
+  saveState();
+  render();
+  showToast(mode === "merge" ? "Avances combinados correctamente" : "Progreso reemplazado", true);
+}
+
+function importFromPastedText(mode = "merge") {
+  const raw = document.getElementById("pasteTransferCodeInput")?.value || "";
+  if (!raw.trim()) {
+    showToast("Pega primero un código de respaldo en el cuadro");
+    return;
+  }
+  const parsed = decodeSyncPayload(raw);
+  if (!parsed || !Array.isArray(parsed.approvedIds)) {
+    showToast("Código incompleto o no válido. Verifica haberlo copiado entero.");
+    return;
+  }
+  applyImportedStateData(parsed, mode);
+}
 
 function triggerInstallApp() {
   if (deferredInstallPrompt) {
     deferredInstallPrompt.prompt();
     deferredInstallPrompt.userChoice.finally(() => { deferredInstallPrompt = null; });
   } else {
-    showToast("En tu navegador abre Compartir / Menú ⋮ y toca «Agregar a pantalla de inicio»");
+    showToast("En tu navegador abre el menú (⋮ o Compartir) → 'Agregar a pantalla de inicio'");
   }
 }
 
 function render(preserveScroll = false) {
-  const prevScrollY = preserveScroll ? window.scrollY : 0;
-  const prevHmapEl = document.getElementById("hmapOuter");
-  const prevHmapScrollLeft = (preserveScroll && prevHmapEl) ? prevHmapEl.scrollLeft : 0;
-
-  applyAppearance();
-  updateLiquidDockIndicator(currentTab);
-
-  const pendingCount = (state.tasks || []).filter(t => !t.done).length;
-  const badge = document.getElementById("navTaskCount");
-  if (badge) {
-    badge.style.display = pendingCount > 0 ? "inline-block" : "none";
-    badge.textContent = pendingCount;
-  }
-  const dBadge = document.getElementById("dnavTaskCount");
-  if (dBadge) {
-    dBadge.style.display = pendingCount > 0 ? "inline-flex" : "none";
-    dBadge.textContent = pendingCount;
-  }
-  const drawerBadge = document.getElementById("drawerPendingBadge");
-  if (drawerBadge) {
-    drawerBadge.style.display = pendingCount > 0 ? "flex" : "none";
-    drawerBadge.textContent = pendingCount;
-  }
-
-  const appCreds = getApprovedCredits();
-  const pct = Math.min(100, Math.round((appCreds / TOTAL_CREDITS_PLAN) * 100));
-  const hdrSummary = document.getElementById("hdrProgressSummary");
-  if (hdrSummary) {
-    hdrSummary.textContent = `${appCreds}/${TOTAL_CREDITS_PLAN} · ${pct}%`;
-  }
-  const drawerProgPct = document.getElementById("drawerMenuProgressPct");
-  if (drawerProgPct) {
-    drawerProgPct.textContent = `${pct}%`;
-  }
-
+  const prevY = window.scrollY;
+  const hmapEl = document.getElementById("hmapOuter");
+  const prevHScroll = hmapEl ? hmapEl.scrollLeft : 0;
   const main = document.getElementById("appMain");
-  if (!main) return;
   if (currentTab === "today") main.innerHTML = renderTodayTab();
   else if (currentTab === "map") main.innerHTML = renderMapTab();
   else if (currentTab === "planner") main.innerHTML = renderPlannerTab();
@@ -4095,37 +4126,45 @@ function render(preserveScroll = false) {
   else if (currentTab === "progress") main.innerHTML = renderProgressTab();
   else if (currentTab === "settings") main.innerHTML = renderSettingsTab();
 
-  if (currentTab === "map" && mapOrientation === "horizontal") {
-    const newHmapEl = document.getElementById("hmapOuter");
-    if (newHmapEl && prevHmapScrollLeft > 0) newHmapEl.scrollLeft = prevHmapScrollLeft;
-    requestAnimationFrame(drawHorizontalMapArrows);
+  if (preserveScroll) {
+    const enterWrap = main.querySelector(".tab-view-enter");
+    if (enterWrap) enterWrap.style.animation = "none";
+    main.querySelectorAll(".course-card").forEach(el => { el.style.animation = "none"; });
   }
 
+  updateTaskBadges();
+  updateLiquidDockIndicator(currentTab);
+  if (currentTab === "map" && mapOrientation === "horizontal") {
+    const newHmapEl = document.getElementById("hmapOuter");
+    if (newHmapEl && preserveScroll) newHmapEl.scrollLeft = prevHScroll;
+    requestAnimationFrame(drawHorizontalMapArrows);
+  }
   if (preserveScroll) {
-    window.scrollTo({ top: prevScrollY, behavior: "instant" });
+    window.scrollTo(0, prevY);
   }
 }
 
-document.addEventListener("pointermove", (e) => {
-  const card = e.target.closest && e.target.closest(".card, .ov-card, .task-item");
-  if (!card) return;
-  const r = card.getBoundingClientRect();
-  card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-  card.style.setProperty("--my", `${e.clientY - r.top}px`);
-}, { passive: true });
-
-window.addEventListener("resize", () => {
-  if (currentTab === "map" && mapOrientation === "horizontal") {
-    drawHorizontalMapArrows();
-  }
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
 });
 
-window.onload = function () {
-  setupPwaManifestAndSw();
-  render();
-  checkScheduledReminders();
-  setInterval(checkScheduledReminders, 60000);
-};
+window.addEventListener("resize", () => {
+  if (currentTab === "map" && mapOrientation === "horizontal") drawHorizontalMapArrows();
+});
+
+document.addEventListener("pointermove", (e) => {
+  const el = e.target.closest(".card, .ov-card, .task-item");
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%");
+  el.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%");
+}, { passive: true });
+
+applyAppearance();
+render();
+checkScheduledReminders();
+setInterval(checkScheduledReminders, 45000);
 </script>
 </body>
 </html>
