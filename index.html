@@ -1569,13 +1569,13 @@ function renderTodayTab() {
             const c = getCourse(t.courseId);
             const overdue = isTaskOverdue(t);
             return `
-              <div class="task-item ${overdue ? 'overdue' : ''}" style="cursor:pointer;" onclick="toggleTask('${t.id}')">
-                <div style="display:flex;align-items:center;gap:9px;min-width:0;">
-                  <input type="checkbox" ${t.done ? 'checked' : ''}>
+              <div class="task-item ${overdue ? 'overdue' : ''}" style="cursor:pointer;" onclick="openTaskDetailModal('${t.id}')">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:9px;width:100%;min-width:0;">
                   <div style="min-width:0;">
                     <div style="font-size:13px;font-weight:800;">${escapeHtml(t.title)}</div>
                     <div style="font-size:11px;color:var(--text-muted);">${c ? escapeHtml(c.name) : "General"}${t.due ? " · " + formatDateTime(t.due) : ""}</div>
                   </div>
+                  <span style="font-size:12px;font-weight:800;color:var(--text-muted);flex-shrink:0;">Ver ›</span>
                 </div>
               </div>
             `;
@@ -3105,6 +3105,46 @@ function toggleTask(tid) {
   t.done = !t.done;
   saveState();
   render();
+}
+
+function openTaskDetailModal(tid) {
+  const t = state.tasks.find(x => x.id === tid);
+  if (!t) return;
+  const c = getCourse(t.courseId);
+  const overdue = isTaskOverdue(t);
+  const prioLabels = { alta: "Alta", media: "Media", baja: "Baja" };
+  const prioBadge = t.priority === "alta" ? "b-fail" : (t.priority === "baja" ? "b-lock" : "b-curr");
+
+  document.getElementById("newTaskModalBody").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;">
+      <div>
+        <div style="font-size:11.5px;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.4px;">Detalle de Entrega</div>
+        <h2 style="margin:3px 0 0;font-size:18px;color:var(--text);line-height:1.25;">${escapeHtml(t.title)}</h2>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('newTaskModal')">✕</button>
+    </div>
+
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+      <span class="badge ${t.done ? 'b-app' : (overdue ? 'b-fail' : 'b-avail')}">
+        ${t.done ? '✓ Completada' : (overdue ? '⚠ Vencida' : 'Pendiente')}
+      </span>
+      <span class="badge ${prioBadge}">Prioridad ${prioLabels[t.priority] || "Media"}</span>
+      ${t.remind ? `<span class="badge b-plan">🔔 Con aviso</span>` : ""}
+    </div>
+
+    <div style="padding:11px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);display:flex;flex-direction:column;gap:7px;font-size:12.5px;margin-bottom:14px;">
+      <div><strong>Materia:</strong> ${c ? `${escapeHtml(c.name)} (${escapeHtml(c.code)})` : "General / Sin materia"}</div>
+      <div><strong>Fecha límite:</strong> ${t.due ? formatDateTime(t.due) : "Sin fecha asignada"}</div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr auto;gap:8px;">
+      <button type="button" class="btn ${t.done ? 'btn-outline' : 'btn-green'}" onclick="toggleTask('${t.id}'); closeModal('newTaskModal');">
+        ${t.done ? '↩ Marcar como pendiente' : '✓ Marcar como terminada'}
+      </button>
+      <button type="button" class="btn btn-red" onclick="deleteTask('${t.id}'); closeModal('newTaskModal');">Eliminar</button>
+    </div>
+  `;
+  openModal("newTaskModal");
 }
 
 function deleteTask(tid) {
