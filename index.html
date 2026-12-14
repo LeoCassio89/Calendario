@@ -1007,17 +1007,64 @@ function normalizeDecodedState(parsed) {
       due: String(row[2] || ""),
       done: !!row[3],
       priority: String(row[4] || "media"),
-      notes: "",
-      remind: true,
+      notes: String(row[5] || ""),
+      remind: row[6] !== undefined ? !!row[6] : true,
       notified: false
     })) : [];
+    const currentSchedule = Array.isArray(parsed.cs) ? parsed.cs.map(item => ({
+      courseId: resolveId(item[0]),
+      modality: String(item[1] || "presencial"),
+      teacher: String(item[2] || ""),
+      room: String(item[3] || ""),
+      slots: Array.isArray(item[4]) ? item[4].map(sl => ({
+        day: typeof sl[0] === "number" ? (DAYS[sl[0]] || "Lunes") : String(sl[0] || "Lunes"),
+        start: String(sl[1] || "08:00"),
+        end: String(sl[2] || "10:00")
+      })) : []
+    })) : [];
+    const courseOverrides = {};
+    if (parsed.ov && typeof parsed.ov === "object") {
+      Object.entries(parsed.ov).forEach(([k, v]) => {
+        const cid = resolveId(Number.isNaN(Number(k)) ? k : Number(k));
+        if (v && typeof v === "object") courseOverrides[cid] = { ...v };
+      });
+    }
+    const customCourses = Array.isArray(parsed.cc) ? parsed.cc.map(c => ({ ...c })) : [];
+    const candidateGroups = {};
+    if (parsed.cg && typeof parsed.cg === "object") {
+      Object.entries(parsed.cg).forEach(([k, list]) => {
+        const cid = resolveId(Number.isNaN(Number(k)) ? k : Number(k));
+        if (Array.isArray(list)) {
+          candidateGroups[cid] = list.map(g => ({
+            id: String(g[0] || ("grp-" + Math.random())),
+            modality: String(g[1] || "presencial"),
+            teacher: String(g[2] || ""),
+            room: String(g[3] || ""),
+            slots: Array.isArray(g[4]) ? g[4].map(sl => ({
+              day: typeof sl[0] === "number" ? (DAYS[sl[0]] || "Lunes") : String(sl[0] || "Lunes"),
+              start: String(sl[1] || "08:00"),
+              end: String(sl[2] || "10:00")
+            })) : []
+          }));
+        }
+      });
+    }
+    const semesterPeriod = Array.isArray(parsed.sp)
+      ? { label: String(parsed.sp[0] || ""), startDate: String(parsed.sp[1] || ""), endDate: String(parsed.sp[2] || "") }
+      : defaultState().semesterPeriod;
+
     return {
       ...defaultState(),
+      semesterPeriod,
       approvedIds: parsed.a.map(resolveId),
       currentIds: Array.isArray(parsed.c) ? parsed.c.map(resolveId) : [],
       plannedIds: Array.isArray(parsed.p) ? parsed.p.map(resolveId) : [],
       failedIds: Array.isArray(parsed.f) ? parsed.f.map(resolveId) : [],
       grades,
+      courseOverrides,
+      customCourses,
+      candidateGroups,
+      currentSchedule,
       hours: {
         practicasDone: Number(hArr[0]) || 0,
         practicasGoal: Number(hArr[1]) || 240,
@@ -3897,10 +3944,31 @@ function encodeStateTransferCode() {
     const idToIdx = {};
     BASE_COURSES.forEach((c, i) => { idToIdx[c.id] = i; });
     const packId = (id) => (idToIdx[id] !== undefined ? idToIdx[id] : id);
+    const packDay = (d) => {
+      const idx = DAYS.indexOf(d);
+      return idx >= 0 ? idx : d;
+    };
     const grades = {};
     Object.entries(state.grades || {}).forEach(([k, v]) => {
       if (v !== null && v !== undefined && v !== "") grades[packId(k)] = v;
     });
+    const ov = {};
+    Object.entries(state.courseOverrides || {}).forEach(([k, v]) => {
+      if (v && typeof v === "object") ov[packId(k)] = v;
+    });
+    const cg = {};
+    Object.entries(state.candidateGroups || {}).forEach(([k, list]) => {
+      if (Array.isArray(list) && list.length) {
+        cg[packId(k)] = list.map(g => [
+          g.id,
+          g.modality || "presencial",
+          g.teacher || "",
+          g.room || "",
+          (g.slots || []).map(sl => [packDay(sl.day), sl.start, sl.end])
+        ]);
+      }
+    });
+    const sp = state.semesterPeriod || {};
     const compact = {
       v: 1,
       a: (state.approvedIds || []).map(packId),
@@ -3908,6 +3976,26 @@ function encodeStateTransferCode() {
       p: (state.plannedIds || []).map(packId),
       f: (state.failedIds || []).map(packId),
       g: grades,
+      ov,
+      cc: Array.isArray(state.customCourses) ? state.customCourses : [],
+      cg,
+      sp: [sp.label || "", sp.startDate || "", sp.endDate || ""],
+      cs: (state.currentSchedule || []).map(item => [
+        packId(item.courseId),
+        item.modality || "presencial",
+        item.teacher || "",
+        item.room || "",
+        (item.slots || []).map(sl => [packDay(sl.day), sl.start, sl.end])
+      ]),
+      t: (state.tasks || []).map(t => [
+        t.title || "",
+        t.courseId ? packId(t.courseId) : "",
+        t.due || "",
+        t.done ? 1 : 0,
+        t.priority || "media",
+        t.notes || "",
+        t.remind !== false ? 1 : 0
+      ]),
       h: [
         state.hours?.practicasDone || 0,
         state.hours?.practicasGoal || 240,
