@@ -101,8 +101,8 @@
   @media (min-width: 880px) { body { padding-bottom: 42px; } }
 
   @keyframes tabSlideFade {
-    from { opacity: 0; transform: translateY(10px) scale(0.992); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
   }
   @keyframes cardPopIn {
     from { opacity: 0; transform: translateY(10px) scale(0.98); }
@@ -112,7 +112,7 @@
     from { opacity: 0; transform: translateY(18px) scale(0.96); }
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
-  .tab-view-enter { animation: tabSlideFade 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .tab-view-enter { animation: tabSlideFade 0.16s ease-out both; }
 
   header {
     background: rgba(255, 255, 255, 0.74);
@@ -371,7 +371,6 @@
     min-width: 0;
     box-shadow: 0 6px 20px rgba(24, 16, 40, 0.06), var(--glass-highlight);
     transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
-    animation: cardPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   .course-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover), var(--glass-highlight); }
   .course-card:active { transform: scale(0.985); }
@@ -732,6 +731,160 @@
     body::before, body::after { display: none !important; }
     .card { background: #fff !important; border: 1px solid #ccc !important; box-shadow: none !important; backdrop-filter: none !important; }
   }
+
+  /* ===== Pulido móvil + glass pro (v2) ===== */
+  :root { --radius-card: 20px; }
+  body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body::before, body::after { filter: blur(52px); opacity: 0.42; will-change: transform; }
+  body.dark-mode::before, body.dark-mode::after { opacity: 0.28; }
+  body.dark-mode { --text-muted: #e2d6f5; }
+
+  .card, .ov-card {
+    border-radius: var(--radius-card);
+    border: 1px solid color-mix(in srgb, var(--primary) 16%, rgba(255,255,255,0.65));
+  }
+  body.dark-mode .card, body.dark-mode .ov-card {
+    border-color: rgba(255,255,255,0.14);
+  }
+
+  /* Controles cómodos en celular */
+  .btn, .chip, .drawer-menu-item, .swatch-btn { min-height: 42px; }
+  .btn-sm { min-height: 36px; }
+  .input-field, .search-input, select, textarea { font-size: 16px; min-height: 44px; border-radius: 13px; }
+  .bottom-nav { padding: 4px; border-radius: 23px; }
+  .liquid-pill-indicator { top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 5); border-radius: 18px; }
+  .nav-btn { min-height: 0; padding: 5px 2px; font-size: 10.5px; gap: 2px; }
+  .nav-btn svg { width: 17px; height: 17px; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+    outline: 3px solid var(--primary-border); outline-offset: 2px;
+  }
+
+  /* Barras de progreso pro */
+  .ov-bar-track {
+    height: 10px; border-radius: 999px; overflow: hidden; position: relative;
+    background: color-mix(in srgb, var(--text) 10%, transparent);
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.18), inset 0 -1px 0 rgba(255,255,255,0.35);
+  }
+  .ov-bar-fill {
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.38), rgba(255,255,255,0) 48%), linear-gradient(90deg, var(--primary), var(--primary-2));
+    box-shadow: 0 2px 10px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.55);
+  }
+  .seg-meter-track { gap: 3px; margin-top: 10px; }
+  .seg-meter-bar {
+    height: 12px; border-radius: 5px;
+    background: color-mix(in srgb, var(--text) 11%, transparent);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.14);
+  }
+  .seg-meter-bar.filled, .seg-meter-bar.filled-green {
+    background: linear-gradient(180deg, rgba(255,255,255,0.42), rgba(255,255,255,0) 52%), linear-gradient(90deg, var(--primary), var(--primary-2));
+    box-shadow: 0 3px 9px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.55);
+  }
+  .seg-meter-bar.filled-green {
+    background: linear-gradient(180deg, rgba(255,255,255,0.42), rgba(255,255,255,0) 52%), linear-gradient(90deg, #059669, #34d399);
+    box-shadow: 0 3px 9px rgba(16,185,129,0.32), inset 0 1px 0 rgba(255,255,255,0.55);
+  }
+
+  /* Gráfica principal de avance */
+  .pro-progress-wrap { position: relative; margin: 4px 0 22px; }
+  .pro-progress {
+    height: 16px; border-radius: 999px; overflow: hidden; display: flex; position: relative;
+    background: color-mix(in srgb, var(--text) 10%, transparent);
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.2), inset 0 -1px 0 rgba(255,255,255,0.4);
+  }
+  .pro-progress > div { height: 100%; position: relative; transition: width 0.9s cubic-bezier(0.22,1,0.36,1); }
+  .pro-progress > div::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,0.45), rgba(255,255,255,0) 52%);
+  }
+  .pro-seg-approved { background: linear-gradient(90deg, #047857, #10b981); }
+  .pro-seg-current { background: linear-gradient(90deg, #d97706, #fbbf24); }
+  .pro-seg-planned { background: linear-gradient(90deg, #2563eb, #38bdf8); }
+  .pro-tick { position: absolute; top: -3px; width: 2px; height: 22px; background: var(--text); opacity: 0.55; border-radius: 2px; transform: translateX(-1px); }
+  .pro-tick-label {
+    position: absolute; top: 21px; transform: translateX(-50%);
+    font-size: 10px; font-weight: 800; letter-spacing: 0.02em; color: var(--text-muted); white-space: nowrap;
+  }
+  .progress-ring { flex-shrink: 0; filter: drop-shadow(0 6px 14px var(--accent-glow)); }
+  .progress-ring .ring-track { stroke: color-mix(in srgb, var(--text) 12%, transparent); }
+  .progress-ring .ring-value { transition: stroke-dashoffset 0.9s cubic-bezier(0.22,1,0.36,1); }
+
+  /* Bottom sheet más natural en móvil */
+  @media (max-width: 639px) {
+    .modal-backdrop { padding: 0; }
+    .modal-card { border-radius: 24px 24px 0 0; max-height: 92dvh; padding: 14px 16px calc(18px + env(safe-area-inset-bottom)); }
+    .modal-card::before {
+      content: ""; display: block; width: 42px; height: 5px; border-radius: 999px;
+      background: color-mix(in srgb, var(--text) 24%, transparent); margin: 0 auto 12px;
+    }
+    .header-title { font-size: 15.5px; }
+  }
+
+
+  /* Actualizaciones en el mismo lugar: sin animación de entrada (nada de sensación de recarga) */
+  #appMain.no-enter-animations .tab-view-enter,
+  #appMain.no-enter-animations .course-card { animation: none !important; }
+  #appMain.no-enter-animations .ov-bar-fill,
+  #appMain.no-enter-animations .pro-progress > div,
+  #appMain.no-enter-animations .progress-ring .ring-value { transition: none !important; }
+  #appMain.no-enter-animations .ov-bar-fill::after { animation: none !important; }
+
+
+  /* Horas: simple y directo */
+  .hours-row { padding: 14px 2px; }
+  .hours-row + .hours-row { border-top: 1px solid var(--border); }
+  .hours-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .hours-title { font-size: 14px; font-weight: 800; }
+  .hours-numbers { font-size: 13px; color: var(--text-muted); font-weight: 700; white-space: nowrap; }
+  .hours-numbers strong { font-size: 20px; color: var(--text); font-weight: 900; }
+  .hours-bar { height: 9px; border-radius: 999px; overflow: hidden; margin: 9px 0 7px;
+    background: color-mix(in srgb, var(--text) 10%, transparent);
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.18); }
+  .hours-bar > div { height: 100%; border-radius: 999px; position: relative;
+    background: linear-gradient(180deg, rgba(255,255,255,0.42), rgba(255,255,255,0) 52%), linear-gradient(90deg, var(--primary), var(--primary-2));
+    box-shadow: 0 2px 9px var(--accent-glow); }
+  .hours-bar.green > div { background: linear-gradient(180deg, rgba(255,255,255,0.42), rgba(255,255,255,0) 52%), linear-gradient(90deg, #059669, #34d399);
+    box-shadow: 0 2px 9px rgba(16,185,129,0.32); }
+  .hours-meta { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
+  .hours-controls { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin-top: 11px; align-items: stretch; }
+  .hours-chip { min-width: 46px; min-height: 40px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-size: 13px; font-weight: 800; cursor: pointer; }
+  .hours-chip:active { transform: scale(0.96); }
+  .hours-input { min-width: 0; min-height: 40px; text-align: center; margin-bottom: 0 !important; padding: 0 8px; }
+  .hours-add { min-height: 40px; padding: 0 16px; border: none; border-radius: 12px; cursor: pointer;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; font-size: 13px; font-weight: 800;
+    box-shadow: 0 4px 14px var(--accent-glow); }
+  .hours-edit { margin-top: 8px; padding: 2px 0; border: none; background: none; color: var(--text-muted);
+    font-size: 11.5px; font-weight: 700; cursor: pointer; }
+
+
+  body.theme-menta { --primary: #059669; --primary-2: #14b8a6; --accent-glow: rgba(16,185,129,0.3); --primary-soft: rgba(16,185,129,0.14); --primary-border: rgba(52,211,153,0.42); }
+  body.dark-mode.theme-menta { --primary: #34d399; --primary-2: #2dd4bf; }
+  body.theme-coral { --primary: #e11d48; --primary-2: #fb7185; --accent-glow: rgba(244,63,94,0.3); --primary-soft: rgba(244,63,94,0.14); --primary-border: rgba(251,113,133,0.42); }
+  body.dark-mode.theme-coral { --primary: #fb7185; --primary-2: #fda4af; }
+  body.theme-lavanda { --primary: #7c3aed; --primary-2: #a78bfa; --accent-glow: rgba(139,92,246,0.3); --primary-soft: rgba(139,92,246,0.14); --primary-border: rgba(167,139,250,0.42); }
+  body.dark-mode.theme-lavanda { --primary: #a78bfa; --primary-2: #c4b5fd; }
+  body.theme-cielo { --primary: #0284c7; --primary-2: #38bdf8; --accent-glow: rgba(14,165,233,0.3); --primary-soft: rgba(14,165,233,0.14); --primary-border: rgba(56,189,248,0.42); }
+  body.dark-mode.theme-cielo { --primary: #38bdf8; --primary-2: #7dd3fc; }
+  body.theme-durazno { --primary: #ea580c; --primary-2: #fbbf24; --accent-glow: rgba(249,115,22,0.3); --primary-soft: rgba(249,115,22,0.14); --primary-border: rgba(251,191,36,0.42); }
+  body.dark-mode.theme-durazno { --primary: #fb923c; --primary-2: #fcd34d; }
+  body.theme-lima { --primary: #65a30d; --primary-2: #84cc16; --accent-glow: rgba(132,204,22,0.3); --primary-soft: rgba(132,204,22,0.14); --primary-border: rgba(163,230,53,0.42); }
+  body.dark-mode.theme-lima { --primary: #a3e635; --primary-2: #bef264; }
+  body.theme-fucsia { --primary: #c026d3; --primary-2: #e879f9; --accent-glow: rgba(217,70,239,0.3); --primary-soft: rgba(217,70,239,0.14); --primary-border: rgba(232,121,249,0.42); }
+  body.dark-mode.theme-fucsia { --primary: #e879f9; --primary-2: #f0abfc; }
+  body.theme-indigo { --primary: #4f46e5; --primary-2: #818cf8; --accent-glow: rgba(99,102,241,0.3); --primary-soft: rgba(99,102,241,0.14); --primary-border: rgba(129,140,248,0.42); }
+  body.dark-mode.theme-indigo { --primary: #818cf8; --primary-2: #a5b4fc; }
+
+  .hue-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; border-radius: 999px; outline: none; cursor: pointer;
+    background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+    border: 2px solid var(--surface-solid); box-shadow: 0 3px 12px rgba(0,0,0,0.18); }
+  .hue-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--primary); border: 3px solid #fff; box-shadow: 0 3px 10px rgba(0,0,0,0.3); cursor: pointer; }
+  .hue-slider::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--primary);
+    border: 3px solid #fff; box-shadow: 0 3px 10px rgba(0,0,0,0.3); cursor: pointer; }
+  .color-preview { height: 44px; border-radius: 14px; background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    box-shadow: 0 6px 18px var(--accent-glow); }
+
 </style>
 </head>
 <body>
@@ -911,7 +1064,7 @@ const BASE_COURSES = [
   { id: "practicas-profesionales-1", code: "PSI-A701", name: "Prácticas I", credits: 6, type: "Obligatoria", level: "Avanzado", col: 1, prereqs: ["psicologia-clinica", "psicologia-educativa", "psicologia-organizacional"] },
   { id: "topicos-psicologia-2", code: "PSI-A702", name: "Tópicos en Psicología II", credits: 8, type: "Obligatoria", level: "Avanzado", col: 1, prereqs: ["topicos-psicologia-1"] },
   { id: "psicoterapia", code: "PSI-A703", name: "Psicoterapia", credits: 8, type: "Obligatoria", level: "Avanzado", col: 1, prereqs: ["psicologia-clinica", "psicologia-experimental", "entrevista-psicologica", "psicologia-educativa", "psicologia-organizacional"] },
-  { id: "competencias-ciudadania", code: "HUM-701", name: "Competencias para el Ejercicio de la Ciudadanía", credits: 8, type: "Obligatoria", level: "Avanzado", col: 1, prereqs: ["competencias-desarrollo"] },
+  { id: "competencias-ciudadania", code: "HUM-701", name: "Competencias para el Ejercicio de la Ciudadanía", credits: 10, type: "Obligatoria", level: "Avanzado", col: 1, prereqs: ["competencias-desarrollo"] },
 
   { id: "practicas-profesionales-2", code: "PSI-A801", name: "Prácticas II", credits: 6, type: "Obligatoria", level: "Avanzado", col: 2, prereqs: ["practicas-profesionales-1"] },
   { id: "modificacion-conducta", code: "PSI-A802", name: "Modificación de Conducta", credits: 8, type: "Obligatoria", level: "Avanzado", col: 2, prereqs: ["psicologia-clinica"] },
@@ -987,6 +1140,96 @@ function defaultState() {
   };
 }
 
+
+function makeSafeId(raw, fallbackPrefix, used) {
+  let id = String(raw ?? "").trim().replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
+  if (!id) id = fallbackPrefix;
+  let candidate = id;
+  let n = 2;
+  while (used.has(candidate)) candidate = id + "-" + (n++);
+  used.add(candidate);
+  return candidate;
+}
+
+function sanitizeImportedState(s) {
+  if (!s || typeof s !== "object") return s;
+  const used = new Set(BASE_COURSES.map(c => c.id));
+  const courseIdMap = new Map(BASE_COURSES.map(c => [c.id, c.id]));
+
+  s.customCourses = (Array.isArray(s.customCourses) ? s.customCourses : []).map((c, i) => {
+    const oldId = String(c?.id ?? "");
+    const newId = makeSafeId(oldId, "custom-" + (i + 1), used);
+    if (oldId) courseIdMap.set(oldId, newId);
+    return {
+      ...c,
+      id: newId,
+      name: String(c?.name || "Materia personalizada"),
+      code: String(c?.code || "OPT-EXT"),
+      credits: Math.min(30, Math.max(1, parseInt(c?.credits, 10) || 8)),
+      type: c?.type === "Obligatoria" ? "Obligatoria" : "Optativa",
+      level: ["Principiante", "Intermedio", "Avanzado"].includes(c?.level) ? c.level : "Avanzado",
+      col: Math.min(3, Math.max(1, parseInt(c?.col, 10) || 3)),
+      prereqs: Array.isArray(c?.prereqs) ? c.prereqs.map(x => String(x)) : []
+    };
+  });
+  const mapCourseId = (id) => courseIdMap.get(String(id)) || makeSafeId(id, "course", new Set());
+  s.customCourses.forEach(c => { c.prereqs = c.prereqs.map(mapCourseId); });
+
+  ["approvedIds", "currentIds", "plannedIds", "failedIds"].forEach(k => {
+    s[k] = [...new Set((Array.isArray(s[k]) ? s[k] : []).map(mapCourseId))];
+  });
+  const remapKeys = (obj) => {
+    const out = {};
+    if (obj && typeof obj === "object") Object.entries(obj).forEach(([k, v]) => { out[mapCourseId(k)] = v; });
+    return out;
+  };
+  s.grades = remapKeys(s.grades);
+  s.courseOverrides = remapKeys(s.courseOverrides);
+
+  const groupUsed = new Set();
+  const groupIdMap = new Map();
+  const cleanGroups = {};
+  if (s.candidateGroups && typeof s.candidateGroups === "object") {
+    Object.entries(s.candidateGroups).forEach(([cid, list]) => {
+      cleanGroups[mapCourseId(cid)] = (Array.isArray(list) ? list : []).map((g, i) => {
+        const oldId = String(g?.id ?? "");
+        const newId = makeSafeId(oldId, "grp-" + (i + 1), groupUsed);
+        if (oldId) groupIdMap.set(oldId, newId);
+        return { ...g, id: newId };
+      });
+    });
+  }
+  s.candidateGroups = cleanGroups;
+
+  s.currentSchedule = (Array.isArray(s.currentSchedule) ? s.currentSchedule : []).map(item => ({
+    ...item, courseId: mapCourseId(item?.courseId)
+  }));
+
+  const taskUsed = new Set();
+  s.tasks = (Array.isArray(s.tasks) ? s.tasks : []).map((t, i) => ({
+    ...t,
+    id: makeSafeId(t?.id, "task-" + (i + 1), taskUsed),
+    courseId: t?.courseId ? mapCourseId(t.courseId) : ""
+  }));
+
+  const optUsed = new Set();
+  const optIdMap = new Map();
+  s.scheduleOptions = (Array.isArray(s.scheduleOptions) ? s.scheduleOptions : []).map((o, i) => {
+    const oldId = String(o?.id ?? "");
+    const newId = makeSafeId(oldId, "opt-" + (i + 1), optUsed);
+    if (oldId) optIdMap.set(oldId, newId);
+    const selections = {};
+    if (o?.selections && typeof o.selections === "object") {
+      Object.entries(o.selections).forEach(([cid, gid]) => {
+        selections[mapCourseId(cid)] = groupIdMap.get(String(gid)) || makeSafeId(gid, "grp", new Set());
+      });
+    }
+    return { ...o, id: newId, selections };
+  });
+  if (s.activeOptionId) s.activeOptionId = optIdMap.get(String(s.activeOptionId)) || s.activeOptionId;
+  return s;
+}
+
 function normalizeDecodedState(parsed) {
   if (!parsed || typeof parsed !== "object") return null;
   if (parsed.v === 1 && Array.isArray(parsed.a)) {
@@ -1053,8 +1296,23 @@ function normalizeDecodedState(parsed) {
       ? { label: String(parsed.sp[0] || ""), startDate: String(parsed.sp[1] || ""), endDate: String(parsed.sp[2] || "") }
       : defaultState().semesterPeriod;
 
-    return {
+    const scheduleOptions = Array.isArray(parsed.so) && parsed.so.length
+      ? parsed.so.map((row, i) => {
+          const selections = {};
+          if (row[2] && typeof row[2] === "object") {
+            Object.entries(row[2]).forEach(([cid, gid]) => {
+              selections[resolveId(Number.isNaN(Number(cid)) ? cid : Number(cid))] = String(gid);
+            });
+          }
+          return { id: String(row[0] || ("opt-" + (i + 1))), name: String(row[1] || ("Opción " + (i + 1))), selections };
+        })
+      : defaultState().scheduleOptions;
+    return sanitizeImportedState({
       ...defaultState(),
+      studentInfo: { ...defaultState().studentInfo, ...(parsed.si && typeof parsed.si === "object" ? parsed.si : {}) },
+      settings: { ...defaultState().settings, ...(parsed.st && typeof parsed.st === "object" ? parsed.st : {}) },
+      scheduleOptions,
+      activeOptionId: String(parsed.ao || scheduleOptions[0].id),
       semesterPeriod,
       approvedIds: parsed.a.map(resolveId),
       currentIds: Array.isArray(parsed.c) ? parsed.c.map(resolveId) : [],
@@ -1072,7 +1330,7 @@ function normalizeDecodedState(parsed) {
         servicioGoal: Number(hArr[3]) || 480
       },
       tasks
-    };
+    });
   }
   if (Array.isArray(parsed.approvedIds)) {
     const base = { ...defaultState(), ...parsed };
@@ -1084,7 +1342,7 @@ function normalizeDecodedState(parsed) {
       base.scheduleOptions = [{ id: "opt-1", name: "Opción A", selections: {} }];
     }
     if (!base.activeOptionId) base.activeOptionId = base.scheduleOptions[0].id;
-    return base;
+    return sanitizeImportedState(base);
   }
   return null;
 }
@@ -1116,10 +1374,20 @@ function loadInitialState() {
   try {
     if (window.location.hash && window.location.hash.startsWith("#data=")) {
       const fromUrl = decodeSyncPayload(window.location.hash);
+      history.replaceState(null, "", window.location.pathname + window.location.search);
       if (fromUrl) {
-        history.replaceState(null, "", window.location.pathname + window.location.search);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(fromUrl));
-        return fromUrl;
+        const existingRaw = localStorage.getItem(STORAGE_KEY);
+        const accepted = window.confirm("Este enlace trae un progreso para importar. ¿Quieres reemplazar tu progreso actual? Se guardará una copia de respaldo de lo que tienes ahora.");
+        if (accepted) {
+          if (existingRaw) localStorage.setItem(STORAGE_KEY + "_backup_before_import", existingRaw);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(fromUrl));
+          return fromUrl;
+        }
+        if (existingRaw) {
+          const existing = normalizeDecodedState(JSON.parse(existingRaw));
+          if (existing) return existing;
+        }
+        return defaultState();
       }
     }
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -1150,6 +1418,7 @@ let mapOrientation = "horizontal";
 let selectedMatrixCourseId = null;
 let searchQuery = "";
 let plannerCourseId = "";
+let plannerFormOpen = false;
 let plannerGroupDraft = {
   editingGroupId: null,
   modality: "presencial",
@@ -1191,6 +1460,36 @@ function saveToIndexedDB(data) {
   } catch (e) {}
 }
 
+function restoreFromIndexedDBIfNeeded() {
+  try {
+    if (localStorage.getItem(STORAGE_KEY)) return;
+    if (!("indexedDB" in window)) return;
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE);
+    };
+    req.onsuccess = () => {
+      try {
+        const tx = req.result.transaction(IDB_STORE, "readonly");
+        const getReq = tx.objectStore(IDB_STORE).get("latest");
+        getReq.onsuccess = () => {
+          try {
+            if (!getReq.result || localStorage.getItem(STORAGE_KEY)) return;
+            const restored = normalizeDecodedState(JSON.parse(String(getReq.result)));
+            if (!restored) return;
+            state = restored;
+            rebuildCoursesCatalog();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            applyAppearance();
+            render();
+            showToast("Progreso restaurado desde el respaldo local");
+          } catch (e) {}
+        };
+      } catch (e) {}
+    };
+  } catch (e) {}
+}
+
 function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1226,6 +1525,17 @@ function undoLastAction() {
   } catch (e) {}
 }
 
+function handleSearchInput(el) {
+  searchQuery = el.value;
+  const pos = el.selectionStart;
+  render(true);
+  const next = document.querySelector(".search-input");
+  if (next) {
+    next.focus();
+    try { next.setSelectionRange(pos, pos); } catch (e) {}
+  }
+}
+
 function switchTab(tab) {
   currentTab = tab;
   document.querySelectorAll(".d-nav-btn").forEach(b => b.classList.toggle("active", b.id === "dnav-" + tab));
@@ -1256,13 +1566,42 @@ function closeModal(id) {
   if (el) el.classList.remove("open");
 }
 
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  document.querySelectorAll(".modal-backdrop.open").forEach(el => el.classList.remove("open"));
+  if (typeof closeDrawer === "function") closeDrawer();
+});
+
 function applyAppearance() {
   const s = state.settings || defaultState().settings;
   document.body.className = "";
   if (s.darkMode) document.body.classList.add("dark-mode");
-  if (s.theme && s.theme !== "default") document.body.classList.add("theme-" + s.theme);
+  const vars = ["--primary", "--primary-2", "--accent-glow", "--primary-soft", "--primary-border"];
+  vars.forEach(v => document.body.style.removeProperty(v));
+  if (s.theme === "custom") {
+    const hue = ((Number(s.customHue) || 270) % 360 + 360) % 360;
+    const l1 = s.darkMode ? 70 : 46;
+    const l2 = s.darkMode ? 76 : 56;
+    document.body.style.setProperty("--primary", `hsl(${hue}, 78%, ${l1}%)`);
+    document.body.style.setProperty("--primary-2", `hsl(${(hue + 38) % 360}, 85%, ${l2}%)`);
+    document.body.style.setProperty("--accent-glow", `hsla(${hue}, 85%, 55%, 0.32)`);
+    document.body.style.setProperty("--primary-soft", `hsla(${hue}, 85%, 55%, 0.15)`);
+    document.body.style.setProperty("--primary-border", `hsla(${hue}, 85%, 60%, 0.45)`);
+  } else if (s.theme && s.theme !== "default") {
+    document.body.classList.add("theme-" + s.theme);
+  }
   const meta = document.getElementById("metaThemeColor");
   if (meta) meta.setAttribute("content", s.darkMode ? "#05030a" : "#6b21a8");
+}
+
+function setCustomHue(hue) {
+  if (!state.settings) state.settings = defaultState().settings;
+  state.settings.theme = "custom";
+  state.settings.customHue = Number(hue) || 0;
+  applyAppearance();
+  saveState();
+  const label = document.getElementById("customHueLabel");
+  if (label) label.textContent = "Tu color · " + Math.round(state.settings.customHue) + "°";
 }
 
 function getCourse(id) {
@@ -1788,7 +2127,7 @@ function renderMapTab() {
         </div>
 
         <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:8px;margin-bottom:8px;">
-          <input type="search" class="search-input" style="margin-bottom:0;" placeholder="Buscar materia o clave..." value="${escapeHtml(searchQuery)}" oninput="searchQuery=this.value; render(true);">
+          <input type="search" class="search-input" style="margin-bottom:0;" placeholder="Buscar materia o clave..." value="${escapeHtml(searchQuery)}" oninput="handleSearchInput(this);">
           <select style="margin-bottom:0;font-weight:700;" onchange="mapStatusFilter=this.value; render();">
             <option value="all" ${mapStatusFilter === 'all' ? 'selected' : ''}>Estado: Todas (${COURSES.length})</option>
             <option value="available" ${mapStatusFilter === 'available' ? 'selected' : ''}>Disponibles</option>
@@ -1818,7 +2157,7 @@ function renderMapTab() {
       </div>
 
       ${mapOrientation === "horizontal" ? `
-        <div class="hmap-legend-bar">
+        <div class="hmap-legend-bar" id="hmapLegendBar">
           <span>
             ${selectedMatrixCourseId
               ? `Seriación de <strong>${escapeHtml(getCourse(selectedMatrixCourseId)?.name || "")}</strong> · <span style="color:#d97706;font-weight:800;">--- Prerrequisitos</span> · <span style="color:#0891b2;font-weight:800;">--- Desbloquea</span>`
@@ -1827,12 +2166,12 @@ function renderMapTab() {
           ${selectedMatrixCourseId ? `
             <div class="row-flex" style="gap:6px;">
               <button class="btn btn-primary btn-sm" onclick="openCourseDetail('${selectedMatrixCourseId}')">Abrir detalle</button>
-              <button class="btn btn-outline btn-sm" onclick="selectedMatrixCourseId=null; render(true);">✕ Deseleccionar</button>
+              <button class="btn btn-outline btn-sm" onclick="clearMatrixSelection();">✕ Deseleccionar</button>
             </div>
           ` : ""}
         </div>
 
-        <div class="hmap-outer" id="hmapOuter" onclick="if(event.target===this || event.target.id==='hmapCanvasWrap' || event.target.classList.contains('hmap-levels-row')){ selectedMatrixCourseId=null; render(true); }">
+        <div class="hmap-outer" id="hmapOuter" onclick="if(event.target===this || event.target.id==='hmapCanvasWrap' || event.target.classList.contains('hmap-levels-row')){ clearMatrixSelection(); }">
           <div class="hmap-canvas-wrap" id="hmapCanvasWrap">
             <svg class="hmap-svg-layer" id="hmapSvgLayer"></svg>
             <div class="hmap-levels-row">
@@ -1876,7 +2215,7 @@ function renderMapTab() {
                                     <span>${isApp ? '✓' : (isCurr ? 'Cursando' : (isPlan ? 'Plan' : (!unlocked ? '🔒' : 'Disp.')))}</span>
                                   </div>
                                   ${selectedMatrixCourseId === c.id ? `
-                                    <button type="button" class="mini-card-btn is-route" style="width:100%;justify-content:center;margin-top:5px;padding:2px 5px;font-size:9.5px;" onclick="event.stopPropagation(); openCourseDetail('${c.id}')">Ver detalle ›</button>
+                                    <button type="button" class="mini-card-btn is-route hmap-detail-btn" style="width:100%;justify-content:center;margin-top:5px;padding:2px 5px;font-size:9.5px;" onclick="event.stopPropagation(); openCourseDetail('${c.id}')">Ver detalle ›</button>
                                   ` : ""}
                                 </div>
                               `;
@@ -1911,13 +2250,59 @@ function renderMapTab() {
   `;
 }
 
-function handleMatrixNodeClick(cid) {
-  if (selectedMatrixCourseId === cid) {
-    selectedMatrixCourseId = null;
-  } else {
-    selectedMatrixCourseId = cid;
+function updateMatrixSelectionUI() {
+  const wrap = document.getElementById("hmapCanvasWrap");
+  if (!wrap) { render(true); return; }
+  const relSets = selectedMatrixCourseId
+    ? getRelatedTreeSets(selectedMatrixCourseId)
+    : { prereqSet: new Set(), unlockSet: new Set() };
+
+  wrap.querySelectorAll(".hmap-node").forEach(node => {
+    const id = node.getAttribute("data-node-id");
+    node.classList.remove("is-selected", "is-prereq-rel", "is-unlock-rel", "dimmed");
+    const oldBtn = node.querySelector(".hmap-detail-btn");
+    if (oldBtn) oldBtn.remove();
+    if (!selectedMatrixCourseId) return;
+    if (id === selectedMatrixCourseId) {
+      node.classList.add("is-selected");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mini-card-btn is-route hmap-detail-btn";
+      btn.style.cssText = "width:100%;justify-content:center;margin-top:5px;padding:2px 5px;font-size:9.5px;";
+      btn.textContent = "Ver detalle ›";
+      btn.addEventListener("click", (e) => { e.stopPropagation(); openCourseDetail(id); });
+      node.appendChild(btn);
+    } else if (relSets.prereqSet.has(id)) node.classList.add("is-prereq-rel");
+    else if (relSets.unlockSet.has(id)) node.classList.add("is-unlock-rel");
+    else node.classList.add("dimmed");
+  });
+
+  const legend = document.getElementById("hmapLegendBar");
+  if (legend) {
+    if (selectedMatrixCourseId) {
+      const name = escapeHtml(getCourse(selectedMatrixCourseId)?.name || "");
+      legend.innerHTML = `
+        <span>Seriación de <strong>${name}</strong> · <span style="color:#d97706;font-weight:800;">--- Prerrequisitos</span> · <span style="color:#0891b2;font-weight:800;">--- Desbloquea</span></span>
+        <div class="row-flex" style="gap:6px;">
+          <button class="btn btn-primary btn-sm" onclick="openCourseDetail('${selectedMatrixCourseId}')">Abrir detalle</button>
+          <button class="btn btn-outline btn-sm" onclick="clearMatrixSelection();">✕ Deseleccionar</button>
+        </div>`;
+    } else {
+      legend.innerHTML = `<span>Toca cualquier materia para ver sus flechas curvas de seriación.</span>`;
+    }
   }
-  render(true);
+  requestAnimationFrame(drawHorizontalMapArrows);
+}
+
+function handleMatrixNodeClick(cid) {
+  selectedMatrixCourseId = (selectedMatrixCourseId === cid) ? null : cid;
+  updateMatrixSelectionUI();
+}
+
+function clearMatrixSelection() {
+  if (!selectedMatrixCourseId) return;
+  selectedMatrixCourseId = null;
+  updateMatrixSelectionUI();
 }
 
 function drawHorizontalMapArrows() {
@@ -1987,7 +2372,8 @@ function openCourseDetail(cid, focusTree = false, readOnly = false) {
 
   if (focusTree && currentTab === "map" && mapOrientation === "horizontal") {
     selectedMatrixCourseId = cid;
-    render(true);
+    if (document.getElementById("hmapCanvasWrap")) updateMatrixSelectionUI();
+    else render(true);
   }
 
   const isApp = state.approvedIds.includes(c.id);
@@ -2380,6 +2766,7 @@ function startEditCandidateGroup(cid, gid) {
   const g = groups.find(x => x.id === gid);
   if (!g) return;
   plannerCourseId = cid;
+  plannerFormOpen = true;
   const days = (g.slots && g.slots.length) ? Array.from(new Set(g.slots.map(s => s.day))) : ["Lunes", "Miércoles"];
   const perDaySlots = {};
   (g.slots || []).forEach(s => { perDaySlots[s.day] = { start: s.start, end: s.end }; });
@@ -2400,7 +2787,18 @@ function startEditCandidateGroup(cid, gid) {
   render(true);
 }
 
+function openAddGroupForm(cid) {
+  plannerCourseId = cid;
+  plannerFormOpen = true;
+  plannerGroupDraft.editingGroupId = null;
+  plannerGroupDraft.modality = "presencial";
+  plannerGroupDraft.teacher = "";
+  plannerGroupDraft.room = "";
+  render(true);
+}
+
 function cancelEditCandidateGroup() {
+  plannerFormOpen = false;
   plannerGroupDraft.editingGroupId = null;
   plannerGroupDraft.modality = "presencial";
   plannerGroupDraft.teacher = "";
@@ -2470,6 +2868,7 @@ function addCandidateGroup() {
 
   plannerGroupDraft.teacher = "";
   plannerGroupDraft.room = "";
+  plannerFormOpen = false;
   saveState();
   render(true);
 }
@@ -2697,6 +3096,77 @@ function renderPlannerTab() {
   const currentCandidates = plannerCourseId ? (state.candidateGroups[plannerCourseId] || []) : [];
   const isEditing = !!plannerGroupDraft.editingGroupId;
   const draftMod = plannerGroupDraft.modality || "presencial";
+  const groupFormHtml = `
+              <div style="padding:12px;border-radius:15px;background:var(--surface-2);border:1.5px solid ${isEditing ? 'var(--amber)' : 'var(--border)'};margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <div style="font-size:12.5px;font-weight:800;color:${isEditing ? 'var(--amber)' : 'var(--primary)'};">
+                    ${isEditing ? '✎ Editando opción de horario' : '+ Agregar opción de horario'}
+                  </div>
+                  <button type="button" class="btn btn-outline btn-sm" style="padding:3px 9px;font-size:11px;" onclick="cancelEditCandidateGroup()">Cancelar</button>
+                </div>
+
+                <label style="font-size:11.5px;font-weight:800;color:var(--text-muted);display:block;margin-bottom:4px;">MODALIDAD DE CLASE</label>
+                <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:6px;margin-bottom:10px;">
+                  <button type="button" class="day-pill-btn ${draftMod === 'presencial' ? 'active' : ''}" onclick="setGroupDraftField('modality','presencial')">🏫 Presencial</button>
+                  <button type="button" class="day-pill-btn ${draftMod === 'teams' ? 'active' : ''}" onclick="setGroupDraftField('modality','teams')">💻 Teams</button>
+                  <button type="button" class="day-pill-btn ${draftMod === 'virtual' ? 'active' : ''}" onclick="setGroupDraftField('modality','virtual')">🌐 Campus Virtual</button>
+                </div>
+
+                <div style="display:grid;grid-template-columns:${draftMod === 'presencial' ? '1fr 1fr' : '1fr'};gap:8px;">
+                  <input type="text" class="input-field" style="margin-bottom:8px;" placeholder="Docente (opcional)" value="${escapeHtml(plannerGroupDraft.teacher)}" oninput="plannerGroupDraft.teacher=this.value">
+                  ${draftMod === "presencial" ? `
+                    <input type="text" class="input-field" style="margin-bottom:8px;" placeholder="Salón / Edificio (ej. V-204)" value="${escapeHtml(plannerGroupDraft.room)}" oninput="plannerGroupDraft.room=this.value">
+                  ` : ""}
+                </div>
+
+                ${draftMod === "virtual" ? `
+                  <div style="padding:9px 11px;border-radius:11px;background:var(--green-bg);border:1px solid rgba(16,185,129,0.35);color:var(--green);font-size:12px;font-weight:700;margin-bottom:10px;">
+                    🌐 Campus Virtual (en línea): no requiere horario fijo y no marca empalmes en el calendario.
+                  </div>
+                ` : `
+                  <div class="days-pill-grid">
+                    ${DAYS.map((d, idx) => `
+                      <button type="button" class="day-pill-btn ${plannerGroupDraft.days.includes(d) ? 'active' : ''}" onclick="toggleGroupDraftDay('${d}')">${DAYS_SHORT[idx]}</button>
+                    `).join("")}
+                  </div>
+
+                  <div class="mode-switch-wrap">
+                    <button type="button" class="mode-switch-btn ${plannerGroupDraft.scheduleMode === 'same' ? 'active' : ''}" onclick="setGroupDraftField('scheduleMode','same')">Misma hora</button>
+                    <button type="button" class="mode-switch-btn ${plannerGroupDraft.scheduleMode === 'custom' ? 'active' : ''}" onclick="setGroupDraftField('scheduleMode','custom')">Hora distinta por día</button>
+                  </div>
+
+                  ${plannerGroupDraft.scheduleMode === "same" ? `
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+                      <div>
+                        <label style="font-size:11px;font-weight:700;">Entrada</label>
+                        <input type="time" class="input-field" style="margin-bottom:0;" value="${plannerGroupDraft.start}" onchange="plannerGroupDraft.start=this.value">
+                      </div>
+                      <div>
+                        <label style="font-size:11px;font-weight:700;">Salida</label>
+                        <input type="time" class="input-field" style="margin-bottom:0;" value="${plannerGroupDraft.end}" onchange="plannerGroupDraft.end=this.value">
+                      </div>
+                    </div>
+                  ` : `
+                    <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;">
+                      ${plannerGroupDraft.days.map(d => {
+                        const cur = plannerGroupDraft.perDaySlots[d] || { start: plannerGroupDraft.start, end: plannerGroupDraft.end };
+                        return `
+                          <div style="display:grid;grid-template-columns:72px 1fr 1fr;gap:6px;align-items:center;">
+                            <span style="font-size:12px;font-weight:800;">${d.slice(0,3)}</span>
+                            <input type="time" style="margin-bottom:0;padding:6px 8px;" value="${cur.start}" onchange="updatePerDaySlotTime('${d}','start',this.value)">
+                            <input type="time" style="margin-bottom:0;padding:6px 8px;" value="${cur.end}" onchange="updatePerDaySlotTime('${d}','end',this.value)">
+                          </div>
+                        `;
+                      }).join("")}
+                    </div>
+                  `}
+                `}
+
+                <button type="button" class="btn ${isEditing ? 'btn-amber' : 'btn-primary'} btn-sm" style="width:100%;" onclick="addCandidateGroup()">
+                  ${isEditing ? '✓ Guardar cambios' : '+ Guardar opción de horario'}
+                </button>
+              </div>
+  `;
   const recommended = getBestRecommendedCourse();
   const recUnlocks = recommended ? getRelatedTreeSets(recommended.id).unlockSet.size : 0;
 
@@ -2764,110 +3234,45 @@ function renderPlannerTab() {
           <div>
             <div class="card">
               <div class="section-title">
-                <span>1. Opciones de Horario por Materia</span>
-                <span class="badge b-avail">${currentCandidates.length} opción(es)</span>
+                <span>1. Grupos de tus materias</span>
+                <span class="badge b-avail">${plannedCourses.length} materia(s)</span>
               </div>
-              <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Materia a configurar</label>
-              <select onchange="plannerCourseId=this.value; plannerGroupDraft.editingGroupId=null; render(true);">
-                ${plannedCourses.map(c => `<option value="${c.id}" ${plannerCourseId === c.id ? 'selected' : ''}>${escapeHtml(c.name)} (${(state.candidateGroups[c.id] || []).length} opc.)</option>`).join("")}
-              </select>
-
-              <div style="padding:12px;border-radius:15px;background:var(--surface-2);border:1.5px solid ${isEditing ? 'var(--amber)' : 'var(--border)'};margin-bottom:10px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                  <div style="font-size:12.5px;font-weight:800;color:${isEditing ? 'var(--amber)' : 'var(--primary)'};">
-                    ${isEditing ? '✎ Editando opción de horario' : '+ Agregar opción de horario'}
-                  </div>
-                  ${isEditing ? `<button type="button" class="btn btn-outline btn-sm" style="padding:3px 9px;font-size:11px;" onclick="cancelEditCandidateGroup()">Cancelar</button>` : ""}
-                </div>
-
-                <label style="font-size:11.5px;font-weight:800;color:var(--text-muted);display:block;margin-bottom:4px;">MODALIDAD DE CLASE</label>
-                <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:6px;margin-bottom:10px;">
-                  <button type="button" class="day-pill-btn ${draftMod === 'presencial' ? 'active' : ''}" onclick="setGroupDraftField('modality','presencial')">🏫 Presencial</button>
-                  <button type="button" class="day-pill-btn ${draftMod === 'teams' ? 'active' : ''}" onclick="setGroupDraftField('modality','teams')">💻 Teams</button>
-                  <button type="button" class="day-pill-btn ${draftMod === 'virtual' ? 'active' : ''}" onclick="setGroupDraftField('modality','virtual')">🌐 Campus Virtual</button>
-                </div>
-
-                <div style="display:grid;grid-template-columns:${draftMod === 'presencial' ? '1fr 1fr' : '1fr'};gap:8px;">
-                  <input type="text" class="input-field" style="margin-bottom:8px;" placeholder="Docente (opcional)" value="${escapeHtml(plannerGroupDraft.teacher)}" oninput="plannerGroupDraft.teacher=this.value">
-                  ${draftMod === "presencial" ? `
-                    <input type="text" class="input-field" style="margin-bottom:8px;" placeholder="Salón / Edificio (ej. V-204)" value="${escapeHtml(plannerGroupDraft.room)}" oninput="plannerGroupDraft.room=this.value">
-                  ` : ""}
-                </div>
-
-                ${draftMod === "virtual" ? `
-                  <div style="padding:9px 11px;border-radius:11px;background:var(--green-bg);border:1px solid rgba(16,185,129,0.35);color:var(--green);font-size:12px;font-weight:700;margin-bottom:10px;">
-                    🌐 Campus Virtual (en línea): no requiere horario fijo y no marca empalmes en el calendario.
-                  </div>
-                ` : `
-                  <div class="days-pill-grid">
-                    ${DAYS.map((d, idx) => `
-                      <button type="button" class="day-pill-btn ${plannerGroupDraft.days.includes(d) ? 'active' : ''}" onclick="toggleGroupDraftDay('${d}')">${DAYS_SHORT[idx]}</button>
-                    `).join("")}
-                  </div>
-
-                  <div class="mode-switch-wrap">
-                    <button type="button" class="mode-switch-btn ${plannerGroupDraft.scheduleMode === 'same' ? 'active' : ''}" onclick="setGroupDraftField('scheduleMode','same')">Misma hora</button>
-                    <button type="button" class="mode-switch-btn ${plannerGroupDraft.scheduleMode === 'custom' ? 'active' : ''}" onclick="setGroupDraftField('scheduleMode','custom')">Hora distinta por día</button>
-                  </div>
-
-                  ${plannerGroupDraft.scheduleMode === "same" ? `
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-                      <div>
-                        <label style="font-size:11px;font-weight:700;">Entrada</label>
-                        <input type="time" class="input-field" style="margin-bottom:0;" value="${plannerGroupDraft.start}" onchange="plannerGroupDraft.start=this.value">
-                      </div>
-                      <div>
-                        <label style="font-size:11px;font-weight:700;">Salida</label>
-                        <input type="time" class="input-field" style="margin-bottom:0;" value="${plannerGroupDraft.end}" onchange="plannerGroupDraft.end=this.value">
-                      </div>
-                    </div>
-                  ` : `
-                    <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;">
-                      ${plannerGroupDraft.days.map(d => {
-                        const cur = plannerGroupDraft.perDaySlots[d] || { start: plannerGroupDraft.start, end: plannerGroupDraft.end };
-                        return `
-                          <div style="display:grid;grid-template-columns:72px 1fr 1fr;gap:6px;align-items:center;">
-                            <span style="font-size:12px;font-weight:800;">${d.slice(0,3)}</span>
-                            <input type="time" style="margin-bottom:0;padding:6px 8px;" value="${cur.start}" onchange="updatePerDaySlotTime('${d}','start',this.value)">
-                            <input type="time" style="margin-bottom:0;padding:6px 8px;" value="${cur.end}" onchange="updatePerDaySlotTime('${d}','end',this.value)">
-                          </div>
-                        `;
-                      }).join("")}
-                    </div>
-                  `}
-                `}
-
-                <button type="button" class="btn ${isEditing ? 'btn-amber' : 'btn-primary'} btn-sm" style="width:100%;" onclick="addCandidateGroup()">
-                  ${isEditing ? '✓ Guardar cambios' : '+ Guardar opción de horario'}
-                </button>
-              </div>
-
-              <div style="font-size:12px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">
-                Opciones guardadas para ${escapeHtml(getCourse(plannerCourseId)?.name || "")} (${currentCandidates.length})
-              </div>
-              ${currentCandidates.length ? currentCandidates.map((g, idx) => {
-                const isSelected = activeOpt.selections[plannerCourseId] === g.id;
-                const mod = getModalityMeta(g.modality);
-                const schTxt = mod.isAsync
-                  ? "🌐 Campus Virtual (En línea)"
-                  : (g.slots || []).map(s => `${s.day.slice(0,3)} ${format12h(s.start)}-${format12h(s.end)}`).join(", ");
+              <p style="font-size:12px;color:var(--text-muted);margin:0 0 6px;">Todo junto: en cada materia agregas o editas sus grupos ahí mismo, sin subir a cambiar de materia. Toca un grupo para elegirlo.</p>
+              ${plannedCourses.map(c => {
+                const groups = state.candidateGroups[c.id] || [];
                 return `
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;border-radius:13px;background:${isSelected ? 'var(--primary-soft)' : 'var(--surface-solid)'};border:1.5px solid ${isSelected ? 'var(--primary)' : 'var(--border)'};margin-bottom:7px;">
-                    <div style="min-width:0;cursor:pointer;flex:1;" onclick="selectGroupForOption('${plannerCourseId}','${g.id}')">
-                      <div style="font-size:13px;font-weight:800;">
-                        ${isSelected ? '✓ ' : ''}${mod.icon} ${mod.short}${g.teacher ? " · 👤 " + escapeHtml(g.teacher) : ` · Opción ${idx + 1}`}
-                      </div>
-                      <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">
-                        ${escapeHtml(schTxt)}${g.room ? " · 📍 Salón " + escapeHtml(g.room) : ""}
-                      </div>
-                    </div>
-                    <div class="row-flex" style="gap:5px;flex-shrink:0;">
-                      <button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px;" onclick="startEditCandidateGroup('${plannerCourseId}','${g.id}')">✎</button>
-                      <button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px;color:var(--red);" onclick="deleteCandidateGroup('${plannerCourseId}','${g.id}')">✕</button>
-                    </div>
+                <div style="padding:12px 2px;border-top:1px solid var(--border);">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+                    <strong style="font-size:13.5px;">${escapeHtml(c.name)}</strong>
+                    <span class="badge b-plan">${groups.length} grupo(s)</span>
                   </div>
-                `;
-              }).join("") : `<p style="font-size:12.5px;color:var(--text-muted);margin:0;">Aún no has agregado opciones de horario para esta materia.</p>`}
+                  ${groups.length ? groups.map((g, idx) => {
+                    const isSelected = activeOpt.selections[c.id] === g.id;
+                    const mod = getModalityMeta(g.modality);
+                    const schTxt = mod.isAsync
+                      ? "🌐 Campus Virtual (En línea)"
+                      : (g.slots || []).map(sl => `${sl.day.slice(0,3)} ${format12h(sl.start)}-${format12h(sl.end)}`).join(", ");
+                    return `
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;border-radius:13px;background:${isSelected ? 'var(--primary-soft)' : 'var(--surface-solid)'};border:1.5px solid ${isSelected ? 'var(--primary)' : 'var(--border)'};margin-bottom:7px;">
+                        <div style="min-width:0;cursor:pointer;flex:1;" onclick="selectGroupForOption('${c.id}','${g.id}')">
+                          <div style="font-size:13px;font-weight:800;">
+                            ${isSelected ? '✓ ' : ''}${mod.icon} ${mod.short}${g.teacher ? " · 👤 " + escapeHtml(g.teacher) : ` · Grupo ${idx + 1}`}
+                          </div>
+                          <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">
+                            ${escapeHtml(schTxt)}${g.room ? " · 📍 Salón " + escapeHtml(g.room) : ""}
+                          </div>
+                        </div>
+                        <div class="row-flex" style="gap:5px;flex-shrink:0;">
+                          <button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px;" onclick="startEditCandidateGroup('${c.id}','${g.id}')">✎</button>
+                          <button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px;color:var(--red);" onclick="deleteCandidateGroup('${c.id}','${g.id}')">✕</button>
+                        </div>
+                      </div>`;
+                  }).join("") : `<p style="font-size:12.5px;color:var(--text-muted);margin:0 0 8px;">Sin grupos todavía.</p>`}
+                  ${plannerFormOpen && plannerCourseId === c.id ? groupFormHtml : `
+                    <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="openAddGroupForm('${c.id}')">+ Agregar grupo a ${escapeHtml(c.name)}</button>
+                  `}
+                </div>`;
+              }).join("")}
             </div>
           </div>
 
@@ -3001,6 +3406,137 @@ function renderCurrentAgendaView() {
   `;
 }
 
+
+async function shareScheduleImage() {
+  const byDay = DAYS.map(day => ({
+    day,
+    items: []
+  }));
+  state.currentSchedule.forEach(item => {
+    const c = getCourse(item.courseId);
+    if (!c || item.modality === "virtual") return;
+    (item.slots || []).forEach(sl => {
+      const bucket = byDay.find(b => b.day === sl.day);
+      if (bucket) bucket.items.push({ course: c, item, slot: sl });
+    });
+  });
+  byDay.forEach(b => b.items.sort((a, z) => timeToMin(a.slot.start) - timeToMin(z.slot.start)));
+  const activeDays = byDay.filter(b => b.items.length);
+  const virtual = state.currentSchedule.filter(x => x.modality === "virtual" && getCourse(x.courseId));
+  if (!activeDays.length && !virtual.length) {
+    showToast("Primero confirma tu horario en Semestre Actual");
+    return;
+  }
+
+  const W = 1080, pad = 64;
+  const rowH = 118, dayHeadH = 64;
+  let H = 300 + activeDays.reduce((a, b) => a + dayHeadH + b.items.length * rowH + 26, 0);
+  if (virtual.length) H += dayHeadH + virtual.length * 64 + 26;
+  H += 90;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const cs = getComputedStyle(document.body);
+  const primary = cs.getPropertyValue("--primary").trim() || "#6b21a8";
+  const primary2 = cs.getPropertyValue("--primary-2").trim() || "#9333ea";
+
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, primary); bg.addColorStop(1, primary2);
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "rgba(255,255,255,0.14)";
+  ctx.beginPath(); ctx.arc(W - 90, 60, 260, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(40, H - 40, 220, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 58px system-ui, sans-serif";
+  ctx.fillText("Mi horario", pad, 118);
+  ctx.font = "600 32px system-ui, sans-serif";
+  ctx.fillStyle = "rgba(255,255,255,0.85)";
+  const period = state.semesterPeriod?.label || "Psicología UACJ";
+  ctx.fillText(period, pad, 172);
+  ctx.font = "600 27px system-ui, sans-serif";
+  ctx.fillText(`${state.currentIds.length} materias · ${getCurrentCredits()} créditos`, pad, 220);
+
+  let y = 268;
+  const card = (x, yy, w, h) => {
+    ctx.fillStyle = "rgba(255,255,255,0.94)";
+    ctx.beginPath(); ctx.roundRect(x, yy, w, h, 28); ctx.fill();
+  };
+  const fit = (text, maxW) => {
+    let t = text;
+    while (ctx.measureText(t).width > maxW && t.length > 4) t = t.slice(0, -2);
+    return t === text ? t : t.trim() + "…";
+  };
+
+  activeDays.forEach(b => {
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 36px system-ui, sans-serif";
+    ctx.fillText(b.day, pad, y + 42);
+    y += dayHeadH;
+    b.items.forEach(({ course, item, slot }) => {
+      card(pad, y, W - pad * 2, rowH - 14);
+      ctx.fillStyle = primary;
+      ctx.beginPath(); ctx.roundRect(pad, y, 14, rowH - 14, 7); ctx.fill();
+      ctx.fillStyle = "#171321";
+      ctx.font = "800 33px system-ui, sans-serif";
+      ctx.fillText(fit(course.name, W - pad * 2 - 330), pad + 38, y + 46);
+      ctx.fillStyle = "#5b556e";
+      ctx.font = "600 27px system-ui, sans-serif";
+      const detail = [item.teacher, item.room ? "Salón " + item.room : "", item.modality === "teams" ? "Teams" : ""].filter(Boolean).join(" · ");
+      if (detail) ctx.fillText(fit(detail, W - pad * 2 - 330), pad + 38, y + 84);
+      ctx.fillStyle = primary;
+      ctx.font = "800 30px system-ui, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(format12h(slot.start), W - pad - 30, y + 46);
+      ctx.fillStyle = "#5b556e";
+      ctx.font = "600 26px system-ui, sans-serif";
+      ctx.fillText("a " + format12h(slot.end), W - pad - 30, y + 84);
+      ctx.textAlign = "left";
+      y += rowH;
+    });
+    y += 26;
+  });
+
+  if (virtual.length) {
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 36px system-ui, sans-serif";
+    ctx.fillText("Campus Virtual", pad, y + 42);
+    y += dayHeadH;
+    virtual.forEach(v => {
+      const c = getCourse(v.courseId);
+      card(pad, y, W - pad * 2, 54);
+      ctx.fillStyle = "#171321";
+      ctx.font = "700 29px system-ui, sans-serif";
+      ctx.fillText(fit(c.name + (v.teacher ? " · " + v.teacher : ""), W - pad * 2 - 70), pad + 34, y + 37);
+      y += 64;
+    });
+    y += 26;
+  }
+
+  ctx.fillStyle = "rgba(255,255,255,0.75)";
+  ctx.font = "600 25px system-ui, sans-serif";
+  ctx.fillText("Psicología UACJ", pad, H - 44);
+
+  const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
+  if (!blob) { showToast("No se pudo generar la imagen"); return; }
+  const file = new File([blob], "mi-horario-uacj.png", { type: "image/png" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: "Mi horario — Psicología UACJ" });
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "mi-horario-uacj.png";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  showToast("Imagen de tu horario descargada");
+}
+
 function renderCurrentTab() {
   const entries = [];
   state.currentSchedule.forEach(item => {
@@ -3032,6 +3568,8 @@ function renderCurrentTab() {
             <button type="button" class="btn btn-outline btn-sm" style="padding:4px 9px;font-size:11px;" onclick="switchTab('progress')">Cambiar fechas</button>
           </div>
         ` : ""}
+
+        <button type="button" class="btn btn-primary btn-sm" style="width:100%;margin-bottom:10px;" onclick="shareScheduleImage()">Compartir mi horario como imagen</button>
 
         <div class="mode-switch-wrap" style="grid-template-columns:repeat(3, 1fr);margin-bottom:12px;">
           <button type="button" class="mode-switch-btn ${currentCalMode === 'agenda' ? 'active' : ''}" onclick="currentCalMode='agenda'; render(true);">📋 Por Día</button>
@@ -3461,16 +3999,34 @@ function saveEditedTask(tid) {
 function exportTasksICS() {
   const dated = state.tasks.filter(t => !t.done && t.due);
   if (!dated.length) { showToast("No tienes tareas pendientes con fecha"); return; }
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Psicologia UACJ//ES"];
+  const esc = (txt) => String(txt || "")
+    .replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,")
+    .replace(/\r?\n/g, "\\n");
+  const fmt = (d) => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+  const nowStamp = fmt(new Date());
+  const remindMin = Math.max(0, parseInt(state.settings?.notifyBeforeMin, 10) || 60);
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Psicologia UACJ//ES", "CALSCALE:GREGORIAN"];
   dated.forEach(t => {
     const dt = new Date(t.due);
     if (isNaN(dt.getTime())) return;
-    const stamp = dt.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+    const end = new Date(dt.getTime() + 60 * 60 * 1000);
     const cName = getCourse(t.courseId)?.name || "Psicología UACJ";
-    lines.push("BEGIN:VEVENT", `UID:${t.id}@uacj`, `DTSTAMP:${stamp}`, `DTSTART:${stamp}`, `DTEND:${stamp}`, `SUMMARY:${t.title} (${cName})`, "END:VEVENT");
+    lines.push(
+      "BEGIN:VEVENT",
+      `UID:${String(t.id).replace(/[^A-Za-z0-9_-]/g, "-")}@psicologia-uacj`,
+      `DTSTAMP:${nowStamp}`,
+      `DTSTART:${fmt(dt)}`,
+      `DTEND:${fmt(end)}`,
+      `SUMMARY:${esc(t.title)} (${esc(cName)})`
+    );
+    if (t.notes) lines.push(`DESCRIPTION:${esc(t.notes)}`);
+    if (t.remind !== false) {
+      lines.push("BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${esc(t.title)}`, `TRIGGER:-PT${remindMin}M`, "END:VALARM");
+    }
+    lines.push("END:VEVENT");
   });
   lines.push("END:VCALENDAR");
-  const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+  const blob = new Blob([lines.join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -3590,13 +4146,15 @@ function saveHoursModal(kind) {
 }
 
 function addQuickHours(kind, delta) {
+  captureUndoSnapshot();
+  const clean = Math.round(delta * 10) / 10;
   if (kind === "practicas") {
-    state.hours.practicasDone = Math.max(0, (state.hours.practicasDone || 0) + delta);
+    state.hours.practicasDone = Math.max(0, Math.round(((state.hours.practicasDone || 0) + clean) * 10) / 10);
   } else {
-    state.hours.servicioDone = Math.max(0, (state.hours.servicioDone || 0) + delta);
+    state.hours.servicioDone = Math.max(0, Math.round(((state.hours.servicioDone || 0) + clean) * 10) / 10);
   }
   saveState();
-  showToast(`+${delta} hrs registradas`);
+  showToast(`+${clean} h registradas`, true);
   render(true);
 }
 
@@ -3607,6 +4165,50 @@ function renderSegmentedMeter(pct, greenTone = false) {
     bars += `<div class="seg-meter-bar ${i < filledCount ? (greenTone ? 'filled-green' : 'filled') : ''}"></div>`;
   }
   return `<div class="seg-meter-track">${bars}</div>`;
+}
+
+
+function renderHoursRow(kind, title, done, goal, pct, greenTone) {
+  const remaining = Math.max(0, goal - done);
+  return `
+    <div class="hours-row">
+      <div class="hours-head">
+        <span class="hours-title">${title}</span>
+        <span class="hours-numbers"><strong>${done}</strong> / ${goal} h</span>
+      </div>
+      <div class="hours-bar ${greenTone ? "green" : ""}" role="img" aria-label="${title}: ${done} de ${goal} horas, ${pct} por ciento">
+        <div style="width:${pct}%;"></div>
+      </div>
+      <div class="hours-meta">
+        <span>${pct}% completado</span>
+        <span>${remaining > 0 ? `Te faltan ${remaining} h` : "Meta cumplida"}</span>
+      </div>
+      <div class="hours-controls">
+        <input type="number" inputmode="decimal" min="0" step="0.5" class="input-field hours-input" id="hoursInput-${kind}" placeholder="Horas que te firmaron" aria-label="Horas que te firmaron en ${title}">
+        <button type="button" class="hours-add" onclick="addSignedHoursFromInput('${kind}')">Sumar</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <span style="font-size:11px;color:var(--text-muted);">Se suma sola a tu acumulado</span>
+        <button type="button" class="hours-edit" onclick="openHoursEditModal('${kind}')">Editar meta</button>
+      </div>
+    </div>`;
+}
+
+function addSignedHoursFromInput(kind) {
+  const input = document.getElementById("hoursInput-" + kind);
+  const value = parseFloat(input?.value);
+  if (!value || value <= 0) { showToast("Escribe las horas que te firmaron"); input?.focus(); return; }
+  captureUndoSnapshot();
+  const clean = Math.round(value * 10) / 10;
+  if (kind === "practicas") {
+    state.hours.practicasDone = Math.round(((state.hours.practicasDone || 0) + clean) * 10) / 10;
+  } else {
+    state.hours.servicioDone = Math.round(((state.hours.servicioDone || 0) + clean) * 10) / 10;
+  }
+  saveState();
+  const total = kind === "practicas" ? state.hours.practicasDone : state.hours.servicioDone;
+  showToast(`+${clean} h · Acumulado: ${total} h`, true);
+  render(true);
 }
 
 function renderProgressTab() {
@@ -3652,20 +4254,38 @@ function renderProgressTab() {
           <span class="badge b-app">Nivel ${levelName}</span>
         </div>
 
-        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-          <div>
-            <span style="font-size:26px;font-weight:900;color:var(--text);">${pct}%</span>
-            ${(currCreds > 0 || planCreds > 0) ? `<span style="font-size:14px;font-weight:800;color:var(--primary);margin-left:6px;">→ ${projectedPct}% proyectado</span>` : ""}
-          </div>
-          <div style="font-size:12.5px;font-weight:700;color:var(--text-muted);">
-            <strong>${appCreds}</strong> / ${TOTAL_CREDITS_PLAN} créd. aprobados
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px;">
+          <svg class="progress-ring" width="76" height="76" viewBox="0 0 76 76" role="img" aria-label="Avance ${pct} por ciento">
+            <defs>
+              <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#059669"></stop>
+                <stop offset="100%" stop-color="#34d399"></stop>
+              </linearGradient>
+            </defs>
+            <circle class="ring-track" cx="38" cy="38" r="32" fill="none" stroke-width="9"></circle>
+            <circle class="ring-value" cx="38" cy="38" r="32" fill="none" stroke="url(#ringGrad)" stroke-width="9" stroke-linecap="round"
+              stroke-dasharray="201.06" stroke-dashoffset="${(201.06 * (1 - pct / 100)).toFixed(2)}" transform="rotate(-90 38 38)"></circle>
+            <text x="38" y="43" text-anchor="middle" font-size="17" font-weight="900" fill="var(--text)">${pct}%</text>
+          </svg>
+          <div style="min-width:0;">
+            ${(currCreds > 0 || planCreds > 0) ? `<div style="font-size:15px;font-weight:800;color:var(--primary);">→ ${projectedPct}% proyectado</div>` : ""}
+            <div style="font-size:13px;font-weight:700;color:var(--text-muted);margin-top:2px;">
+              <strong style="color:var(--text);">${appCreds}</strong> / ${TOTAL_CREDITS_PLAN} créditos aprobados
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Te faltan ${Math.max(0, TOTAL_CREDITS_PLAN - appCreds)} créditos</div>
           </div>
         </div>
 
-        <div style="height:14px;border-radius:999px;background:var(--border);overflow:hidden;display:flex;margin-bottom:10px;box-shadow:inset 0 1px 3px rgba(0,0,0,0.12);">
-          <div style="width:${pct}%;background:linear-gradient(90deg, #059669, #10b981);height:100%;" title="Aprobados: ${appCreds} cr."></div>
-          ${currCreds > 0 ? `<div style="width:${currWidthPct}%;background:linear-gradient(90deg, #d97706, #f59e0b);height:100%;" title="Cursando: +${currCreds} cr."></div>` : ""}
-          ${planCreds > 0 ? `<div style="width:${planWidthPct}%;background:linear-gradient(90deg, #2563eb, #38bdf8);height:100%;" title="Planeados: +${planCreds} cr."></div>` : ""}
+        <div class="pro-progress-wrap" role="img" aria-label="Aprobados ${appCreds}, cursando ${currCreds}, planeados ${planCreds} de ${TOTAL_CREDITS_PLAN} créditos">
+          <div class="pro-progress">
+            <div class="pro-seg-approved" style="width:${pct}%;" title="Aprobados: ${appCreds} cr."></div>
+            ${currCreds > 0 ? `<div class="pro-seg-current" style="width:${currWidthPct}%;" title="Cursando: +${currCreds} cr."></div>` : ""}
+            ${planCreds > 0 ? `<div class="pro-seg-planned" style="width:${planWidthPct}%;" title="Planeados: +${planCreds} cr."></div>` : ""}
+          </div>
+          <span class="pro-tick" style="left:35.4%;"></span>
+          <span class="pro-tick-label" style="left:35.4%;">Intermedio · 135</span>
+          <span class="pro-tick" style="left:71.7%;"></span>
+          <span class="pro-tick-label" style="left:71.7%;">Avanzado · 273</span>
         </div>
 
         <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;font-weight:700;color:var(--text-muted);margin-bottom:12px;">
@@ -3723,37 +4343,9 @@ function renderProgressTab() {
       </div>
 
       <div class="card">
-        <div class="section-title"><span>Servicio Social y Prácticas Profesionales</span></div>
-
-        <div style="padding:11px 12px;border-radius:15px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:10px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <div>
-              <strong style="font-size:13.5px;">Servicio Social</strong>
-              <div style="font-size:12px;color:var(--text-muted);margin-top:1px;"><strong>${servDone}</strong> de ${servGoal} hrs (${servPct}%)</div>
-            </div>
-            <div class="row-flex" style="gap:5px;">
-              <button class="btn btn-outline btn-sm" style="padding:5px 9px;" onclick="addQuickHours('servicio', 10)">+10h</button>
-              <button class="btn btn-outline btn-sm" style="padding:5px 9px;" onclick="addQuickHours('servicio', 20)">+20h</button>
-              <button class="btn btn-primary btn-sm" style="padding:5px 10px;" onclick="openHoursEditModal('servicio')">Editar</button>
-            </div>
-          </div>
-          ${renderSegmentedMeter(servPct, true)}
-        </div>
-
-        <div style="padding:11px 12px;border-radius:15px;background:var(--surface-2);border:1px solid var(--border);">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <div>
-              <strong style="font-size:13.5px;">Prácticas Profesionales</strong>
-              <div style="font-size:12px;color:var(--text-muted);margin-top:1px;"><strong>${pracDone}</strong> de ${pracGoal} hrs (${pracPct}%)</div>
-            </div>
-            <div class="row-flex" style="gap:5px;">
-              <button class="btn btn-outline btn-sm" style="padding:5px 9px;" onclick="addQuickHours('practicas', 10)">+10h</button>
-              <button class="btn btn-outline btn-sm" style="padding:5px 9px;" onclick="addQuickHours('practicas', 20)">+20h</button>
-              <button class="btn btn-primary btn-sm" style="padding:5px 10px;" onclick="openHoursEditModal('practicas')">Editar</button>
-            </div>
-          </div>
-          ${renderSegmentedMeter(pracPct, false)}
-        </div>
+        <div class="section-title"><span>Horas</span></div>
+        ${renderHoursRow("servicio", "Servicio Social", servDone, servGoal, servPct, true)}
+        ${renderHoursRow("practicas", "Prácticas Profesionales", pracDone, pracGoal, pracPct, false)}
       </div>
 
       <div class="card">
@@ -3857,7 +4449,15 @@ function renderSettingsTab() {
     { id: "ocean", name: "Azul Océano", color: "#1d4ed8" },
     { id: "rose", name: "Carmesí", color: "#be123c" },
     { id: "pink", name: "Rosa", color: "#db2777" },
-    { id: "orange", name: "Naranja", color: "#ea580c" }
+    { id: "orange", name: "Naranja", color: "#ea580c" },
+    { id: "menta", name: "Menta", color: "#059669" },
+    { id: "coral", name: "Coral", color: "#fb7185" },
+    { id: "lavanda", name: "Lavanda", color: "#7c3aed" },
+    { id: "cielo", name: "Cielo", color: "#0284c7" },
+    { id: "durazno", name: "Durazno", color: "#f59e0b" },
+    { id: "lima", name: "Lima", color: "#65a30d" },
+    { id: "fucsia", name: "Fucsia", color: "#c026d3" },
+    { id: "indigo", name: "Índigo", color: "#4f46e5" }
   ];
 
   return `
@@ -3891,6 +4491,15 @@ function renderSettingsTab() {
                 <span>${th.name}</span>
               </button>
             `).join("")}
+          </div>
+
+          <div style="margin-top:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-size:12.5px;font-weight:800;">O ajusta tu propio color</span>
+              <span id="customHueLabel" style="font-size:11.5px;font-weight:700;color:var(--text-muted);">${s.theme === 'custom' ? 'Tu color · ' + Math.round(s.customHue || 270) + '°' : 'Desliza y se aplica al momento'}</span>
+            </div>
+            <input type="range" min="0" max="360" step="1" class="hue-slider" value="${s.customHue ?? 270}" oninput="setCustomHue(this.value)" aria-label="Ajustar color principal">
+            <div class="color-preview" style="margin-top:10px;"></div>
           </div>
 
           <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
@@ -4001,7 +4610,15 @@ function encodeStateTransferCode() {
         state.hours?.practicasGoal || 240,
         state.hours?.servicioDone || 0,
         state.hours?.servicioGoal || 480
-      ]
+      ],
+      si: state.studentInfo || {},
+      st: state.settings || {},
+      so: (state.scheduleOptions || []).map(o => {
+        const sel = {};
+        Object.entries(o.selections || {}).forEach(([cid, gid]) => { sel[packId(cid)] = gid; });
+        return [o.id, o.name || "", sel];
+      }),
+      ao: state.activeOptionId || ""
     };
     const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(compact))))
       .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -4215,8 +4832,11 @@ function updateHeaderAndNavBadges() {
 
 function render(preserveScroll = false) {
   const prevScroll = preserveScroll ? window.scrollY : 0;
+  const prevMapOuter = document.getElementById("hmapOuter");
+  const prevMapScroll = prevMapOuter ? { left: prevMapOuter.scrollLeft, top: prevMapOuter.scrollTop } : null;
   const mainEl = document.getElementById("appMain");
   if (!mainEl) return;
+  mainEl.classList.toggle("no-enter-animations", !!preserveScroll);
 
   if (currentTab === "today") mainEl.innerHTML = renderTodayTab();
   else if (currentTab === "map") mainEl.innerHTML = renderMapTab();
@@ -4227,6 +4847,12 @@ function render(preserveScroll = false) {
   else if (currentTab === "settings") mainEl.innerHTML = renderSettingsTab();
   else mainEl.innerHTML = renderMapTab();
 
+  if (preserveScroll) {
+    const entered = mainEl.querySelector(".tab-view-enter");
+    if (entered) entered.classList.remove("tab-view-enter");
+    const mapOuter = document.getElementById("hmapOuter");
+    if (mapOuter && prevMapScroll) { mapOuter.scrollLeft = prevMapScroll.left; mapOuter.scrollTop = prevMapScroll.top; }
+  }
   updateHeaderAndNavBadges();
   updateLiquidDockIndicator(currentTab);
 
@@ -4254,6 +4880,7 @@ document.addEventListener("pointermove", e => {
 
 applyAppearance();
 setupStaticPWA();
+restoreFromIndexedDBIfNeeded();
 render();
 setTimeout(checkDueTasksAndClassesNotifications, 1500);
 setInterval(checkDueTasksAndClassesNotifications, 30000);
