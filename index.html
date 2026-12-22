@@ -1325,6 +1325,1323 @@ body.dark-mode .bottom-nav::before{
 body.dark-mode .modal-card{ border-color: rgba(255,255,255,.42); }
 @media print{ body::before, body::after{ display:none !important; } }
 </style>
+<style>
+/* ===== Corrección de superficies (22 dic 2026, aclaración de Leo) =====
+   Contenido = sólido y completamente legible. Vidrio transparente =
+   barra inferior, header y superficies flotantes. */
+:root{
+  --surface: rgba(255,255,255,.97);
+  --surface-2: rgba(243,235,252,.97);
+}
+body.dark-mode{
+  --surface: rgba(18,14,28,.98);
+  --surface-2: #1c162b;
+}
+/* Tarjetas de materias y demás contenido: sin transparencia que compita */
+.card, .ov-card, .task-item, .course-card, .hmap-node,
+.hmap-outer, .hmap-level-box, .hmap-legend-bar, .month-day-row{
+  background-color: var(--surface-solid);
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--text);
+}
+.card, .ov-card, .task-item{
+  background: linear-gradient(145deg, var(--surface-solid), color-mix(in srgb, var(--primary) 4%, var(--surface-solid)));
+}
+.course-card{
+  background: linear-gradient(145deg, var(--surface-solid), color-mix(in srgb, var(--primary) 4%, var(--surface-solid)));
+}
+.course-card.approved{ background: linear-gradient(145deg, var(--surface-solid), color-mix(in srgb, var(--green) 13%, var(--surface-solid))); }
+.course-card.planned{ background: linear-gradient(145deg, var(--surface-solid), color-mix(in srgb, var(--blue) 12%, var(--surface-solid))); }
+.course-card.current{ background: linear-gradient(145deg, var(--surface-solid), color-mix(in srgb, var(--amber) 13%, var(--surface-solid))); }
+.course-card.failed{ background: linear-gradient(145deg, var(--surface-solid), color-mix(in srgb, var(--red) 11%, var(--surface-solid))); }
+.course-card.locked, .hmap-node.locked{
+  background: linear-gradient(145deg, var(--surface-solid), color-mix(in srgb, #64748b 10%, var(--surface-solid)));
+  opacity: 1;
+  filter: none;
+}
+.hmap-node.approved{ background: linear-gradient(145deg, var(--surface-solid), color-mix(in srgb, var(--green) 14%, var(--surface-solid))); }
+.hmap-node.current{ background: linear-gradient(145deg, var(--surface-solid), color-mix(in srgb, var(--amber) 14%, var(--surface-solid))); }
+.hmap-node.planned{ background: linear-gradient(145deg, var(--surface-solid), color-mix(in srgb, var(--blue) 13%, var(--surface-solid))); }
+.task-item.overdue{ background: linear-gradient(145deg, var(--surface-solid), color-mix(in srgb, var(--red) 10%, var(--surface-solid))); }
+.course-name, .hmap-node, .task-item, .card, .ov-card{ text-shadow: none; }
+/* Estados atenuados: se distingue la jerarquía sin perder la información */
+.hmap-node.dimmed{ opacity: .72; filter: grayscale(.18); }
+.month-cal-cell.other-month{ opacity: .68; }
+.task-item.done{ opacity: .82; }
+
+/* Barra inferior: aquí sí, liquid glass transparente con blur del fondo */
+.bottom-nav{
+  background: linear-gradient(165deg, rgba(255,255,255,.20), rgba(255,255,255,.07) 55%, rgba(255,255,255,.13));
+  -webkit-backdrop-filter: blur(24px) saturate(220%) brightness(1.06);
+  backdrop-filter: blur(24px) saturate(220%) brightness(1.06);
+  border: 1px solid rgba(255,255,255,.95);
+  box-shadow: 0 20px 46px rgba(24,16,40,.18),
+    inset 0 1.5px 0 rgba(255,255,255,1),
+    inset 0 -1px 0 rgba(24,16,40,.07),
+    inset 1px 0 0 rgba(255,255,255,.60),
+    inset -1px 0 0 rgba(255,255,255,.35);
+}
+body.dark-mode .bottom-nav{
+  background: linear-gradient(165deg, rgba(88,64,132,.24), rgba(16,12,26,.11) 58%, rgba(64,46,98,.17));
+  border-color: rgba(255,255,255,.46);
+  box-shadow: 0 20px 48px rgba(0,0,0,.62),
+    inset 0 1.5px 0 rgba(255,255,255,.55),
+    inset 0 -1px 0 rgba(255,255,255,.08),
+    inset 1px 0 0 rgba(255,255,255,.22);
+}
+.bottom-nav::before{
+  background: linear-gradient(115deg, rgba(255,255,255,.58), rgba(255,255,255,0) 44%);
+}
+body.dark-mode .bottom-nav::before{
+  background: linear-gradient(115deg, rgba(255,255,255,.30), rgba(255,255,255,0) 44%);
+}
+.liquid-pill-indicator{
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--primary) 15%, rgba(255,255,255,.24)),
+    color-mix(in srgb, var(--primary-2) 10%, rgba(255,255,255,.11)));
+  -webkit-backdrop-filter: blur(14px) saturate(210%);
+  backdrop-filter: blur(14px) saturate(210%);
+  border-color: rgba(255,255,255,.95);
+}
+body.dark-mode .liquid-pill-indicator{
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--primary) 22%, rgba(255,255,255,.06)),
+    color-mix(in srgb, var(--primary-2) 15%, rgba(255,255,255,.03)));
+  border-color: rgba(255,255,255,.42);
+}
+
+/* Header, nav de escritorio y barra de acción horizontal: vidrio flotante */
+header{
+  background: rgba(255,255,255,.22);
+  -webkit-backdrop-filter: blur(24px) saturate(220%) brightness(1.05);
+  backdrop-filter: blur(24px) saturate(220%) brightness(1.05);
+}
+body.dark-mode header{ background: rgba(10,7,18,.26); }
+.desktop-nav, .hamburger-btn, .hdr-stat-pill{
+  background: rgba(255,255,255,.20);
+  -webkit-backdrop-filter: blur(20px) saturate(215%);
+  backdrop-filter: blur(20px) saturate(215%);
+}
+body.dark-mode .desktop-nav, body.dark-mode .hamburger-btn, body.dark-mode .hdr-stat-pill{
+  background: rgba(28,22,43,.30);
+}
+.hmap-action-bar{
+  background: linear-gradient(165deg, rgba(255,255,255,.24), rgba(255,255,255,.10) 58%, rgba(255,255,255,.16));
+  -webkit-backdrop-filter: blur(24px) saturate(220%) brightness(1.05);
+  backdrop-filter: blur(24px) saturate(220%) brightness(1.05);
+  border-color: rgba(255,255,255,.92);
+  box-shadow: 0 16px 38px rgba(24,16,40,.20),
+    inset 0 1.5px 0 rgba(255,255,255,.98),
+    inset 0 -1px 0 rgba(24,16,40,.06);
+}
+body.dark-mode .hmap-action-bar{
+  background: linear-gradient(165deg, rgba(88,64,132,.28), rgba(16,12,26,.15) 58%, rgba(64,46,98,.20));
+  border-color: rgba(255,255,255,.42);
+  box-shadow: 0 16px 40px rgba(0,0,0,.58),
+    inset 0 1.5px 0 rgba(255,255,255,.50);
+}
+.hmap-action-name{ text-shadow: 0 1px 9px rgba(255,255,255,.65); }
+body.dark-mode .hmap-action-name{ text-shadow: 0 1px 9px rgba(0,0,0,.55); }
+.toast{
+  background: rgba(24,15,38,.34);
+  -webkit-backdrop-filter: blur(24px) saturate(220%);
+  backdrop-filter: blur(24px) saturate(220%);
+}
+
+/* Tarjeta flotante/modal: fondo desenfocado, tarjeta casi sólida y legible */
+.modal-backdrop{
+  background: rgba(15,10,23,.42);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+}
+.modal-card{
+  background: color-mix(in srgb, var(--surface-solid) 96%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid rgba(255,255,255,.94);
+  box-shadow: 0 28px 64px rgba(24,16,40,.30), 0 6px 18px rgba(24,16,40,.14),
+    inset 0 1.5px 0 rgba(255,255,255,.98),
+    inset 0 -1px 0 rgba(255,255,255,.42);
+}
+body.dark-mode .modal-card{
+  background: color-mix(in srgb, var(--surface-solid) 97%, transparent);
+  border-color: rgba(255,255,255,.44);
+  box-shadow: 0 28px 64px rgba(0,0,0,.62),
+    inset 0 1.5px 0 rgba(255,255,255,.42),
+    inset 0 -1px 0 rgba(255,255,255,.08);
+}
+.modal-card > div:last-child:has(> .btn-primary),
+.modal-card > div:last-child:has(> div > .btn-primary){
+  background: color-mix(in srgb, var(--surface-solid) 97%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  backdrop-filter: blur(18px) saturate(190%);
+}
+.drawer-backdrop{
+  background: rgba(15,10,23,.42);
+  -webkit-backdrop-filter: blur(14px) saturate(175%);
+  backdrop-filter: blur(14px) saturate(175%);
+}
+.drawer-panel{
+  background: color-mix(in srgb, var(--surface-solid) 94%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  backdrop-filter: blur(24px) saturate(190%);
+}
+body.dark-mode .drawer-panel{
+  background: color-mix(in srgb, var(--surface-solid) 96%, transparent);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+  header, .desktop-nav, .hamburger-btn, .hdr-stat-pill, .hmap-action-bar,
+  .modal-card, .drawer-panel{ background: var(--surface-solid); }
+  .bottom-nav{ background: rgba(255,255,255,.96); }
+  body.dark-mode .bottom-nav{ background: rgba(16,12,26,.97); }
+  .toast{ background: rgba(24,15,38,.94); }
+}
+</style>
+
+<style>
+/* ===== Tarjetas con degradado sólido (22 dic 2026) =====
+   A las tarjetas no les queda la transparencia: degradado sutil entre
+   tonos de superficie, brillo superior leve y borde definido.
+   El vidrio transparente sigue solo en barritas y flotantes. */
+.card, .ov-card, .task-item, .course-card, .hmap-node,
+.hmap-level-box, .month-day-row{
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0) 42%),
+    linear-gradient(145deg,
+      color-mix(in srgb, var(--primary) 3%, var(--surface-solid)),
+      var(--surface-solid) 48%,
+      color-mix(in srgb, var(--primary) 8%, var(--surface-solid)));
+  border: 1px solid color-mix(in srgb, var(--primary) 16%, var(--border));
+  box-shadow: 0 8px 22px rgba(24,16,40,.08),
+    inset 0 1px 0 rgba(255,255,255,.85),
+    inset 0 -1px 0 rgba(24,16,40,.05);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body.dark-mode .card, body.dark-mode .ov-card, body.dark-mode .task-item,
+body.dark-mode .course-card, body.dark-mode .hmap-node,
+body.dark-mode .hmap-level-box, body.dark-mode .month-day-row{
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0) 42%),
+    linear-gradient(145deg,
+      color-mix(in srgb, var(--primary) 7%, var(--surface-solid)),
+      var(--surface-solid) 48%,
+      color-mix(in srgb, var(--primary-2) 10%, var(--surface-solid)));
+  border-color: color-mix(in srgb, var(--primary) 24%, var(--border));
+  box-shadow: 0 10px 24px rgba(0,0,0,.34),
+    inset 0 1px 0 rgba(255,255,255,.14),
+    inset 0 -1px 0 rgba(0,0,0,.35);
+}
+/* Estados: degradado sólido del mismo tono, info completamente legible */
+.course-card.approved, .hmap-node.approved{
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.50), rgba(255,255,255,0) 42%),
+    linear-gradient(145deg,
+      color-mix(in srgb, var(--green) 7%, var(--surface-solid)),
+      color-mix(in srgb, var(--green) 17%, var(--surface-solid)));
+  border-color: color-mix(in srgb, var(--green) 38%, var(--border));
+}
+.course-card.planned, .hmap-node.planned{
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.50), rgba(255,255,255,0) 42%),
+    linear-gradient(145deg,
+      color-mix(in srgb, var(--blue) 7%, var(--surface-solid)),
+      color-mix(in srgb, var(--blue) 16%, var(--surface-solid)));
+  border-color: color-mix(in srgb, var(--blue) 36%, var(--border));
+}
+.course-card.current, .hmap-node.current{
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.50), rgba(255,255,255,0) 42%),
+    linear-gradient(145deg,
+      color-mix(in srgb, var(--amber) 8%, var(--surface-solid)),
+      color-mix(in srgb, var(--amber) 17%, var(--surface-solid)));
+  border-color: color-mix(in srgb, var(--amber) 38%, var(--border));
+}
+.course-card.failed, .task-item.overdue{
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.50), rgba(255,255,255,0) 42%),
+    linear-gradient(145deg,
+      color-mix(in srgb, var(--red) 6%, var(--surface-solid)),
+      color-mix(in srgb, var(--red) 14%, var(--surface-solid)));
+  border-color: color-mix(in srgb, var(--red) 34%, var(--border));
+}
+.course-card.locked, .hmap-node.locked{
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.42), rgba(255,255,255,0) 42%),
+    linear-gradient(145deg,
+      color-mix(in srgb, #64748b 5%, var(--surface-solid)),
+      color-mix(in srgb, #64748b 12%, var(--surface-solid)));
+  border-color: color-mix(in srgb, #64748b 30%, var(--border));
+}
+body.dark-mode .course-card.approved, body.dark-mode .hmap-node.approved{
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0) 42%),
+    linear-gradient(145deg,
+      color-mix(in srgb, var(--green) 10%, var(--surface-solid)),
+      color-mix(in srgb, var(--green) 20%, var(--surface-solid)));
+}
+body.dark-mode .course-card.planned, body.dark-mode .hmap-node.planned{
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0) 42%),
+    linear-gradient(145deg,
+      color-mix(in srgb, var(--blue) 10%, var(--surface-solid)),
+      color-mix(in srgb, var(--blue) 19%, var(--surface-solid)));
+}
+body.dark-mode .course-card.current, body.dark-mode .hmap-node.current{
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0) 42%),
+    linear-gradient(145deg,
+      color-mix(in srgb, var(--amber) 11%, var(--surface-solid)),
+      color-mix(in srgb, var(--amber) 20%, var(--surface-solid)));
+}
+body.dark-mode .course-card.failed, body.dark-mode .task-item.overdue{
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0) 42%),
+    linear-gradient(145deg,
+      color-mix(in srgb, var(--red) 9%, var(--surface-solid)),
+      color-mix(in srgb, var(--red) 17%, var(--surface-solid)));
+}
+body.dark-mode .course-card.locked, body.dark-mode .hmap-node.locked{
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0) 42%),
+    linear-gradient(145deg,
+      color-mix(in srgb, #64748b 8%, var(--surface-solid)),
+      color-mix(in srgb, #64748b 15%, var(--surface-solid)));
+}
+/* Tarjeta flotante/modal: degradado sólido sutil + borde/brillo de vidrio */
+.modal-card, .drawer-panel{
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0) 30%),
+    linear-gradient(150deg,
+      color-mix(in srgb, var(--primary) 4%, var(--surface-solid)),
+      var(--surface-solid) 55%,
+      color-mix(in srgb, var(--primary) 7%, var(--surface-solid)));
+}
+body.dark-mode .modal-card, body.dark-mode .drawer-panel{
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0) 30%),
+    linear-gradient(150deg,
+      color-mix(in srgb, var(--primary) 8%, var(--surface-solid)),
+      var(--surface-solid) 55%,
+      color-mix(in srgb, var(--primary-2) 10%, var(--surface-solid)));
+}
+</style>
+
+<style>
+/* ===== Vidrio opaco con reflejo en tarjetas (22 dic 2026, ajuste Leo) =====
+   Las tarjetas ya no se ven blancas planas: material esmerilado SÓLIDO que
+   refleja la luz (pool superior, banda diagonal especular, brillo de borde
+   y sombra interna inferior), pero con fondo 100% opaco y sin
+   backdrop-filter: nada de lo de atrás se mete y el texto se lee pleno.
+   El liquid glass transparente sigue solo en barra inferior + gota,
+   header, toast y barra de acción flotante (sin tocar en esta capa). */
+
+/* Superficies internas (contenedores con estilo en línea): opacas y con
+   tinte del acento personalizable, ya no blanco plano ni casi-transparente */
+body{
+  --surface: color-mix(in srgb, var(--primary) 8%, #ffffff);
+  --surface-2: color-mix(in srgb, var(--primary) 13%, #ffffff);
+}
+body.dark-mode{
+  --surface: color-mix(in srgb, var(--primary) 14%, #120e1c);
+  --surface-2: color-mix(in srgb, var(--primary) 20%, #120e1c);
+  --text-muted: #e8def8;
+}
+
+/* Material principal: tarjetas, nodos, tareas y contenedores de contenido.
+   --og-tint / --og-tint-2 dan el tono (acento o estado) sin tocar la luz. */
+:is(.card, .ov-card, .task-item, .course-card, .hmap-node, .hmap-level-box,
+    .hmap-outer, .hmap-legend-bar, .month-day-row, .month-cal-cell,
+    .relation-card, .drawer-menu-item, .sem-pill, .chip, .mini-card-btn,
+    .btn-outline, .detail-big-btn, .detail-status-pill, .swatch-btn,
+    .month-nav-btn, .month-today-btn, .day-pill-btn, .mode-switch-wrap,
+    .cal-grid-wrap, .hours-chip, .month-reading, .conflict-box, .ok-box,
+    .search-input, .input-field, select, textarea){
+  --og-tint: var(--primary);
+  --og-tint-2: var(--primary-2);
+  background-color: color-mix(in srgb, var(--og-tint) 12%, var(--surface-solid));
+  background-image:
+    radial-gradient(130% 95% at 16% -12%, rgba(255,255,255,.88) 0, rgba(255,255,255,.40) 32%, rgba(255,255,255,0) 60%),
+    linear-gradient(112deg, rgba(255,255,255,0) 34%, rgba(255,255,255,.60) 46%, rgba(255,255,255,.14) 55%, rgba(255,255,255,0) 67%),
+    radial-gradient(95% 85% at 94% 114%, color-mix(in srgb, var(--og-tint-2) 36%, transparent) 0, transparent 62%),
+    linear-gradient(180deg, rgba(255,255,255,.42), rgba(255,255,255,0) 40%, color-mix(in srgb, var(--og-tint) 12%, transparent) 100%),
+    linear-gradient(148deg,
+      color-mix(in srgb, var(--og-tint) 17%, var(--surface-solid)) 0,
+      color-mix(in srgb, var(--og-tint) 7%, var(--surface-solid)) 38%,
+      color-mix(in srgb, var(--og-tint-2) 16%, var(--surface-solid)) 72%,
+      color-mix(in srgb, var(--og-tint) 21%, var(--surface-solid)) 100%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid color-mix(in srgb, var(--og-tint) 46%, var(--surface-solid));
+  box-shadow:
+    0 10px 26px color-mix(in srgb, var(--og-tint) 20%, transparent),
+    0 2px 6px rgba(24,16,40,.10),
+    inset 0 1.5px 0 rgba(255,255,255,.98),
+    inset 0 -16px 26px -16px color-mix(in srgb, var(--og-tint) 42%, transparent),
+    inset 0 -1px 0 rgba(24,16,40,.16),
+    inset 1px 0 0 rgba(255,255,255,.55),
+    inset -1px 0 0 rgba(255,255,255,.35);
+  color: var(--text);
+  text-shadow: none;
+}
+/* Oscuro: superficie levantada con reflejo, letras blancas sin apagar */
+body.dark-mode :is(.card, .ov-card, .task-item, .course-card, .hmap-node,
+    .hmap-level-box, .hmap-outer, .hmap-legend-bar, .month-day-row,
+    .month-cal-cell, .relation-card, .drawer-menu-item, .sem-pill, .chip,
+    .mini-card-btn, .btn-outline, .detail-big-btn, .detail-status-pill,
+    .swatch-btn, .month-nav-btn, .month-today-btn, .day-pill-btn,
+    .mode-switch-wrap, .cal-grid-wrap, .hours-chip, .month-reading,
+    .conflict-box, .ok-box, .search-input, .input-field, select, textarea){
+  background-color: color-mix(in srgb, var(--og-tint) 16%, var(--surface-solid));
+  background-image:
+    radial-gradient(130% 95% at 16% -12%, rgba(255,255,255,.30) 0, rgba(255,255,255,.11) 34%, rgba(255,255,255,0) 62%),
+    linear-gradient(112deg, rgba(255,255,255,0) 34%, rgba(255,255,255,.22) 46%, rgba(255,255,255,.05) 55%, rgba(255,255,255,0) 67%),
+    radial-gradient(95% 85% at 94% 114%, color-mix(in srgb, var(--og-tint-2) 42%, transparent) 0, transparent 62%),
+    linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0) 38%, rgba(0,0,0,.30) 100%),
+    linear-gradient(148deg,
+      color-mix(in srgb, var(--og-tint) 24%, var(--surface-solid)) 0,
+      color-mix(in srgb, var(--og-tint) 11%, var(--surface-solid)) 40%,
+      color-mix(in srgb, var(--og-tint-2) 25%, var(--surface-solid)) 74%,
+      color-mix(in srgb, var(--og-tint) 18%, var(--surface-solid)) 100%);
+  border: 1px solid color-mix(in srgb, var(--og-tint) 58%, #e9e2ff);
+  box-shadow:
+    0 12px 30px rgba(0,0,0,.55),
+    0 2px 8px rgba(0,0,0,.45),
+    inset 0 1.5px 0 rgba(255,255,255,.42),
+    inset 0 -16px 26px -16px rgba(0,0,0,.88),
+    inset 0 -1px 0 rgba(0,0,0,.65),
+    inset 1px 0 0 rgba(255,255,255,.16),
+    inset -1px 0 0 rgba(255,255,255,.09);
+}
+/* Grosores y sombras según tamaño de la pieza */
+.course-card, .hmap-node, .hmap-outer, .hmap-level-box, .relation-card,
+.detail-big-btn, .month-nav-btn, .chip{ border-width: 1.5px; }
+.swatch-btn{ border-width: 2px; }
+body.dark-mode :is(.course-card, .hmap-node, .hmap-outer, .hmap-level-box,
+    .relation-card, .detail-big-btn, .month-nav-btn, .chip){
+  border-width: 1.5px;
+}
+body.dark-mode .swatch-btn{ border-width: 2px; }
+:is(.task-item, .hmap-node, .month-day-row, .month-cal-cell, .drawer-menu-item,
+    .sem-pill, .chip, .mini-card-btn, .btn-outline, .detail-big-btn,
+    .swatch-btn, .month-nav-btn, .month-today-btn, .day-pill-btn,
+    .hours-chip, .mode-switch-wrap){
+  box-shadow:
+    0 5px 14px color-mix(in srgb, var(--og-tint) 18%, transparent),
+    inset 0 1.5px 0 rgba(255,255,255,.95),
+    inset 0 -10px 16px -10px color-mix(in srgb, var(--og-tint) 40%, transparent),
+    inset 0 -1px 0 rgba(24,16,40,.14);
+}
+body.dark-mode :is(.task-item, .hmap-node, .month-day-row, .month-cal-cell,
+    .drawer-menu-item, .sem-pill, .chip, .mini-card-btn, .btn-outline,
+    .detail-big-btn, .swatch-btn, .month-nav-btn, .month-today-btn,
+    .day-pill-btn, .hours-chip, .mode-switch-wrap){
+  box-shadow:
+    0 6px 16px rgba(0,0,0,.50),
+    inset 0 1.5px 0 rgba(255,255,255,.38),
+    inset 0 -10px 16px -10px rgba(0,0,0,.85),
+    inset 0 -1px 0 rgba(0,0,0,.60);
+}
+:is(.search-input, .input-field, select, textarea){
+  box-shadow: inset 0 2px 6px rgba(24,16,40,.10), inset 0 1px 0 rgba(255,255,255,.90);
+}
+body.dark-mode :is(.search-input, .input-field, select, textarea){
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.30);
+}
+
+/* Estados: mismo vidrio opaco en su tono, borde luminoso del color */
+.course-card.approved, .hmap-node.approved{ --og-tint: var(--green); --og-tint-2: #34d399; }
+.course-card.planned, .hmap-node.planned{ --og-tint: var(--blue); --og-tint-2: #38bdf8; }
+.course-card.current, .hmap-node.current{ --og-tint: var(--amber); --og-tint-2: #fbbf24; }
+.course-card.failed, .task-item.overdue{ --og-tint: var(--red); --og-tint-2: #fb7185; }
+.course-card.locked, .hmap-node.locked{
+  --og-tint: #64748b; --og-tint-2: #94a3b8;
+  border-style: dashed;
+  opacity: 1;
+  filter: none;
+}
+:is(.course-card.approved, .hmap-node.approved, .course-card.planned,
+    .hmap-node.planned, .course-card.current, .hmap-node.current,
+    .course-card.failed, .task-item.overdue, .course-card.locked,
+    .hmap-node.locked){
+  border-color: color-mix(in srgb, var(--og-tint) 58%, var(--surface-solid));
+}
+body.dark-mode :is(.course-card.locked, .hmap-node.locked){ border-style: dashed; }
+.hmap-node.dimmed{ opacity: .78; filter: grayscale(.15); }
+.task-item.done{ opacity: .92; }
+
+/* Carga del mes, relaciones y acciones suaves: tinte propio, fondo opaco */
+.month-cal-cell.load-calm{ --og-tint: var(--green); --og-tint-2: #34d399; }
+.month-cal-cell.load-busy{ --og-tint: var(--amber); --og-tint-2: #fbbf24; }
+.month-cal-cell.load-delivery{ --og-tint: var(--red); --og-tint-2: #fb7185; }
+.month-cal-cell.load-calm, .month-cal-cell.load-busy, .month-cal-cell.load-delivery{
+  background-image:
+    radial-gradient(130% 95% at 16% -12%, rgba(255,255,255,.88) 0, rgba(255,255,255,.40) 32%, rgba(255,255,255,0) 60%),
+    linear-gradient(112deg, rgba(255,255,255,0) 34%, rgba(255,255,255,.60) 46%, rgba(255,255,255,.14) 55%, rgba(255,255,255,0) 67%),
+    radial-gradient(95% 85% at 94% 114%, color-mix(in srgb, var(--og-tint-2) 36%, transparent) 0, transparent 62%),
+    linear-gradient(180deg, rgba(255,255,255,.42), rgba(255,255,255,0) 40%, color-mix(in srgb, var(--og-tint) 12%, transparent) 100%),
+    linear-gradient(148deg,
+      color-mix(in srgb, var(--og-tint) 17%, var(--surface-solid)) 0,
+      color-mix(in srgb, var(--og-tint) 7%, var(--surface-solid)) 38%,
+      color-mix(in srgb, var(--og-tint-2) 16%, var(--surface-solid)) 72%,
+      color-mix(in srgb, var(--og-tint) 21%, var(--surface-solid)) 100%);
+  border-color: color-mix(in srgb, var(--og-tint) 52%, var(--surface-solid));
+}
+.relation-card.req-card{ --og-tint: var(--amber); --og-tint-2: #fbbf24; }
+.relation-card.req-card.done{ --og-tint: var(--green); --og-tint-2: #34d399; }
+.relation-card.unlock-card{ --og-tint: #06b6d4; --og-tint-2: #22d3ee; }
+.detail-big-btn.btn-soft-green{ --og-tint: var(--green); --og-tint-2: #34d399; }
+.detail-big-btn.btn-soft-blue{ --og-tint: var(--blue); --og-tint-2: #38bdf8; }
+.detail-status-pill.is-app{ --og-tint: var(--green); --og-tint-2: #34d399; }
+.conflict-box{ --og-tint: var(--red); --og-tint-2: #fb7185; color: var(--red); }
+.ok-box{ --og-tint: var(--green); --og-tint-2: #34d399; color: var(--green); }
+.day-pill-btn, .detail-status-pill{ color: var(--text-muted); }
+:is(.relation-card.req-card, .relation-card.unlock-card,
+    .detail-big-btn.btn-soft-green, .detail-big-btn.btn-soft-blue,
+    .detail-status-pill.is-app, .detail-status-pill.is-avail,
+    .mini-card-btn.is-route, .conflict-box, .ok-box){
+  background-image:
+    linear-gradient(112deg, rgba(255,255,255,0) 34%, rgba(255,255,255,.55) 47%, rgba(255,255,255,0) 64%),
+    linear-gradient(180deg, rgba(255,255,255,.48), rgba(255,255,255,0) 44%),
+    linear-gradient(148deg,
+      color-mix(in srgb, var(--og-tint) 16%, var(--surface-solid)),
+      color-mix(in srgb, var(--og-tint-2) 22%, var(--surface-solid)));
+  border-color: color-mix(in srgb, var(--og-tint) 55%, var(--surface-solid));
+}
+body.dark-mode :is(.relation-card.req-card, .relation-card.unlock-card,
+    .detail-big-btn.btn-soft-green, .detail-big-btn.btn-soft-blue,
+    .detail-status-pill.is-app, .detail-status-pill.is-avail,
+    .mini-card-btn.is-route, .conflict-box, .ok-box){
+  background-image:
+    linear-gradient(112deg, rgba(255,255,255,0) 34%, rgba(255,255,255,.20) 47%, rgba(255,255,255,0) 64%),
+    linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0) 44%, rgba(0,0,0,.26) 100%),
+    linear-gradient(148deg,
+      color-mix(in srgb, var(--og-tint) 24%, var(--surface-solid)),
+      color-mix(in srgb, var(--og-tint-2) 28%, var(--surface-solid)));
+}
+
+/* Franja de créditos: hereda el tinte de su tarjeta, opaca y con luz */
+.course-card .course-cred-strip,
+.course-card.approved .course-cred-strip, .course-card.planned .course-cred-strip,
+.course-card.current .course-cred-strip, .course-card.failed .course-cred-strip,
+.course-card.locked .course-cred-strip{
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0) 46%, color-mix(in srgb, var(--og-tint) 16%, transparent) 100%),
+    linear-gradient(165deg,
+      color-mix(in srgb, var(--og-tint) 20%, var(--surface-solid)),
+      color-mix(in srgb, var(--og-tint-2) 30%, var(--surface-solid)));
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.90), inset -1px 0 0 rgba(255,255,255,.45);
+}
+body.dark-mode .course-card .course-cred-strip{
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 46%, rgba(0,0,0,.30) 100%),
+    linear-gradient(165deg,
+      color-mix(in srgb, var(--og-tint) 30%, var(--surface-solid)),
+      color-mix(in srgb, var(--og-tint-2) 36%, var(--surface-solid)));
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.35), inset -1px 0 0 rgba(255,255,255,.14);
+}
+
+/* Badges y etiquetas chicas: opacas, con el mismo brillo */
+.badge.b-app{ --og-tint: var(--green); --og-tint-2: #34d399; }
+.badge.b-plan{ --og-tint: var(--blue); --og-tint-2: #38bdf8; }
+.badge.b-curr{ --og-tint: var(--amber); --og-tint-2: #fbbf24; }
+.badge.b-fail{ --og-tint: var(--red); --og-tint-2: #fb7185; }
+.badge.b-avail{ --og-tint: var(--primary); --og-tint-2: var(--primary-2); }
+.badge.b-lock{ --og-tint: #64748b; --og-tint-2: #94a3b8; }
+:is(.badge.b-app, .badge.b-plan, .badge.b-curr, .badge.b-fail,
+    .badge.b-avail, .badge.b-lock, .due-chip, .hmap-col-label){
+  --og-tint: var(--primary);
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0) 48%),
+    linear-gradient(140deg,
+      color-mix(in srgb, var(--og-tint) 16%, var(--surface-solid)),
+      color-mix(in srgb, var(--og-tint-2, var(--primary-2)) 24%, var(--surface-solid)));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.90), inset 0 -1px 0 rgba(24,16,40,.10);
+}
+body.dark-mode :is(.badge.b-app, .badge.b-plan, .badge.b-curr, .badge.b-fail,
+    .badge.b-avail, .badge.b-lock, .due-chip, .hmap-col-label){
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,0) 48%, rgba(0,0,0,.24) 100%),
+    linear-gradient(140deg,
+      color-mix(in srgb, var(--og-tint) 28%, var(--surface-solid)),
+      color-mix(in srgb, var(--og-tint-2, var(--primary-2)) 34%, var(--surface-solid)));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(0,0,0,.45);
+}
+/* El tinte de cada badge manda sobre el default del grupo */
+.badge.b-app{ --og-tint: var(--green); }
+.badge.b-plan{ --og-tint: var(--blue); }
+.badge.b-curr, .due-chip.soon{ --og-tint: var(--amber); --og-tint-2: #fbbf24; }
+.badge.b-fail, .due-chip.over{ --og-tint: var(--red); --og-tint-2: #fb7185; }
+.badge.b-lock{ --og-tint: #64748b; }
+
+/* Rejilla semanal y banner: mismo material, sin perder contraste */
+.cal-grid{
+  background-image:
+    linear-gradient(112deg, rgba(255,255,255,0) 34%, rgba(255,255,255,.45) 47%, rgba(255,255,255,0) 64%),
+    linear-gradient(148deg,
+      color-mix(in srgb, var(--primary) 10%, var(--surface-solid)),
+      color-mix(in srgb, var(--primary-2) 13%, var(--surface-solid)));
+}
+.cal-time-col{ background: color-mix(in srgb, var(--primary) 14%, var(--surface-solid)); }
+body.dark-mode .cal-time-col{ background: color-mix(in srgb, var(--primary) 22%, var(--surface-solid)); }
+.hero-banner{
+  background-image:
+    radial-gradient(110% 120% at 14% -20%, rgba(255,255,255,.30) 0, rgba(255,255,255,0) 55%),
+    linear-gradient(112deg, rgba(255,255,255,0) 36%, rgba(255,255,255,.22) 48%, rgba(255,255,255,0) 64%),
+    linear-gradient(135deg, var(--primary), var(--primary-2));
+  box-shadow: 0 12px 30px var(--accent-glow),
+    inset 0 1.5px 0 rgba(255,255,255,.55),
+    inset 0 -14px 24px -14px rgba(0,0,0,.45);
+}
+
+/* Hover/selección: el reflejo se queda, solo sube la sombra y el anillo */
+.course-card:hover, .hmap-node:hover{
+  box-shadow:
+    0 16px 36px color-mix(in srgb, var(--og-tint) 26%, transparent),
+    inset 0 1.5px 0 rgba(255,255,255,.98),
+    inset 0 -16px 26px -16px color-mix(in srgb, var(--og-tint) 42%, transparent),
+    inset 0 -1px 0 rgba(24,16,40,.16);
+}
+body.dark-mode :is(.course-card:hover, .hmap-node:hover){
+  box-shadow:
+    0 18px 40px rgba(0,0,0,.68),
+    inset 0 1.5px 0 rgba(255,255,255,.46),
+    inset 0 -16px 26px -16px rgba(0,0,0,.88),
+    inset 0 -1px 0 rgba(0,0,0,.65);
+}
+body.dark-mode .hmap-node.is-selected{
+  border: 2px solid var(--primary);
+  box-shadow: 0 0 0 4px var(--primary-soft), 0 10px 24px var(--accent-glow),
+    inset 0 1.5px 0 rgba(255,255,255,.42);
+}
+body.dark-mode .hmap-node.is-prereq-rel{
+  border: 2px dashed #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245,158,11,.22), inset 0 1.5px 0 rgba(255,255,255,.38);
+}
+body.dark-mode .hmap-node.is-unlock-rel{
+  border: 2px dashed #06b6d4;
+  box-shadow: 0 0 0 3px rgba(6,182,212,.22), inset 0 1.5px 0 rgba(255,255,255,.38);
+}
+body.dark-mode .month-cal-cell.is-today{ border: 2px solid var(--primary); }
+body.dark-mode .month-cal-cell.is-selected{
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-border), 0 6px 16px var(--accent-glow),
+    inset 0 1.5px 0 rgba(255,255,255,.38);
+}
+/* Activos en oscuro: el degradado del acento/estado sigue mandando */
+body.dark-mode :is(.sem-pill.active, .chip.active, .day-pill-btn.active){
+  background-image: linear-gradient(150deg,
+    color-mix(in srgb, var(--primary-2) 78%, #ffffff),
+    var(--primary-2) 42%, var(--primary));
+  color: #fff;
+  border-color: transparent;
+}
+body.dark-mode .mini-card-btn.is-plan{
+  background-image: linear-gradient(150deg, #60a5fa, var(--blue));
+  color: #fff; border-color: var(--blue);
+}
+body.dark-mode .mini-card-btn.is-app{
+  background-image: linear-gradient(150deg, #34d399, var(--green));
+  color: #fff; border-color: var(--green);
+}
+body.dark-mode .detail-big-btn.btn-soft-green.active{
+  background-image: linear-gradient(150deg, #34d399, var(--green));
+  color: #fff; border-color: var(--green);
+}
+body.dark-mode .detail-big-btn.btn-soft-blue.active{
+  background-image: linear-gradient(150deg, #60a5fa, var(--blue));
+  color: #fff; border-color: var(--blue);
+}
+body.dark-mode .swatch-btn.active{ border-color: var(--primary); }
+
+/* Relleno verde al aprobar: barre sobre el vidrio opaco neutro */
+.course-card.fx-just-approved, .hmap-node.fx-just-approved,
+.course-card.fx-just-unapproved, .hmap-node.fx-just-unapproved{
+  --og-tint: #64748b; --og-tint-2: #94a3b8;
+  background-color: color-mix(in srgb, var(--og-tint) 12%, var(--surface-solid)) !important;
+  background-image:
+    radial-gradient(130% 95% at 16% -12%, rgba(255,255,255,.88) 0, rgba(255,255,255,.40) 32%, rgba(255,255,255,0) 60%),
+    linear-gradient(112deg, rgba(255,255,255,0) 34%, rgba(255,255,255,.60) 46%, rgba(255,255,255,.14) 55%, rgba(255,255,255,0) 67%),
+    linear-gradient(148deg,
+      color-mix(in srgb, var(--og-tint) 17%, var(--surface-solid)) 0,
+      color-mix(in srgb, var(--og-tint) 7%, var(--surface-solid)) 38%,
+      color-mix(in srgb, var(--og-tint-2) 16%, var(--surface-solid)) 100%) !important;
+}
+body.dark-mode :is(.course-card.fx-just-approved, .hmap-node.fx-just-approved,
+    .course-card.fx-just-unapproved, .hmap-node.fx-just-unapproved){
+  background-color: color-mix(in srgb, var(--og-tint) 16%, var(--surface-solid)) !important;
+  background-image:
+    radial-gradient(130% 95% at 16% -12%, rgba(255,255,255,.30) 0, rgba(255,255,255,.11) 34%, rgba(255,255,255,0) 62%),
+    linear-gradient(112deg, rgba(255,255,255,0) 34%, rgba(255,255,255,.22) 46%, rgba(255,255,255,.05) 55%, rgba(255,255,255,0) 67%),
+    linear-gradient(148deg,
+      color-mix(in srgb, var(--og-tint) 24%, var(--surface-solid)) 0,
+      color-mix(in srgb, var(--og-tint) 11%, var(--surface-solid)) 40%,
+      color-mix(in srgb, var(--og-tint-2) 25%, var(--surface-solid)) 100%) !important;
+}
+
+/* Tarjeta flotante/modal y drawer: vidrio opaco con reflejo; el desenfoque
+   va en el backdrop, nunca en la tarjeta */
+.modal-backdrop{
+  background: rgba(15,10,23,.42);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+}
+.drawer-backdrop{
+  background: rgba(15,10,23,.42);
+  -webkit-backdrop-filter: blur(14px) saturate(175%);
+  backdrop-filter: blur(14px) saturate(175%);
+}
+.modal-card, .drawer-panel{
+  --og-tint: var(--primary);
+  --og-tint-2: var(--primary-2);
+  background-color: color-mix(in srgb, var(--og-tint) 11%, var(--surface-solid));
+  background-image:
+    radial-gradient(120% 80% at 16% -10%, rgba(255,255,255,.90) 0, rgba(255,255,255,.42) 32%, rgba(255,255,255,0) 60%),
+    linear-gradient(112deg, rgba(255,255,255,0) 34%, rgba(255,255,255,.58) 46%, rgba(255,255,255,.13) 55%, rgba(255,255,255,0) 67%),
+    radial-gradient(95% 80% at 96% 112%, color-mix(in srgb, var(--og-tint-2) 34%, transparent) 0, transparent 62%),
+    linear-gradient(180deg, rgba(255,255,255,.40), rgba(255,255,255,0) 36%, color-mix(in srgb, var(--og-tint) 11%, transparent) 100%),
+    linear-gradient(150deg,
+      color-mix(in srgb, var(--og-tint) 15%, var(--surface-solid)) 0,
+      color-mix(in srgb, var(--og-tint) 6%, var(--surface-solid)) 42%,
+      color-mix(in srgb, var(--og-tint-2) 15%, var(--surface-solid)) 100%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid color-mix(in srgb, var(--og-tint) 44%, var(--surface-solid));
+  box-shadow:
+    0 28px 64px rgba(24,16,40,.30), 0 6px 18px rgba(24,16,40,.14),
+    inset 0 1.5px 0 rgba(255,255,255,.98),
+    inset 0 -18px 30px -18px color-mix(in srgb, var(--og-tint) 40%, transparent),
+    inset 0 -1px 0 rgba(24,16,40,.14),
+    inset 1px 0 0 rgba(255,255,255,.55),
+    inset -1px 0 0 rgba(255,255,255,.35);
+  color: var(--text);
+}
+.drawer-panel{
+  border: none;
+  border-left: 1.5px solid color-mix(in srgb, var(--og-tint) 44%, var(--surface-solid));
+  box-shadow:
+    -18px 0 48px rgba(24,16,40,.24),
+    inset 1.5px 0 0 rgba(255,255,255,.80),
+    inset 0 1.5px 0 rgba(255,255,255,.90);
+}
+body.dark-mode .modal-card, body.dark-mode .drawer-panel{
+  background-color: color-mix(in srgb, var(--og-tint) 15%, var(--surface-solid));
+  background-image:
+    radial-gradient(120% 80% at 16% -10%, rgba(255,255,255,.30) 0, rgba(255,255,255,.11) 34%, rgba(255,255,255,0) 62%),
+    linear-gradient(112deg, rgba(255,255,255,0) 34%, rgba(255,255,255,.21) 46%, rgba(255,255,255,.05) 55%, rgba(255,255,255,0) 67%),
+    radial-gradient(95% 80% at 96% 112%, color-mix(in srgb, var(--og-tint-2) 40%, transparent) 0, transparent 62%),
+    linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0) 36%, rgba(0,0,0,.30) 100%),
+    linear-gradient(150deg,
+      color-mix(in srgb, var(--og-tint) 22%, var(--surface-solid)) 0,
+      color-mix(in srgb, var(--og-tint) 10%, var(--surface-solid)) 42%,
+      color-mix(in srgb, var(--og-tint-2) 23%, var(--surface-solid)) 100%);
+  border-color: color-mix(in srgb, var(--og-tint) 56%, #e9e2ff);
+  box-shadow:
+    0 28px 64px rgba(0,0,0,.62), 0 6px 18px rgba(0,0,0,.40),
+    inset 0 1.5px 0 rgba(255,255,255,.44),
+    inset 0 -18px 30px -18px rgba(0,0,0,.88),
+    inset 0 -1px 0 rgba(0,0,0,.65),
+    inset 1px 0 0 rgba(255,255,255,.16),
+    inset -1px 0 0 rgba(255,255,255,.09);
+}
+body.dark-mode .drawer-panel{
+  border-left-color: color-mix(in srgb, var(--og-tint) 56%, #e9e2ff);
+  box-shadow:
+    -18px 0 48px rgba(0,0,0,.58),
+    inset 1.5px 0 0 rgba(255,255,255,.30),
+    inset 0 1.5px 0 rgba(255,255,255,.36);
+}
+/* Fila pegajosa de acciones del modal: opaca, sin blur propio */
+.modal-card > div:last-child:has(> .btn-primary),
+.modal-card > div:last-child:has(> div > .btn-primary){
+  background-color: color-mix(in srgb, var(--primary) 10%, var(--surface-solid));
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.50), rgba(255,255,255,0) 55%),
+    linear-gradient(150deg,
+      color-mix(in srgb, var(--primary) 13%, var(--surface-solid)),
+      color-mix(in srgb, var(--primary-2) 16%, var(--surface-solid)));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.92);
+}
+body.dark-mode .modal-card > div:last-child:has(> .btn-primary),
+body.dark-mode .modal-card > div:last-child:has(> div > .btn-primary){
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,0) 55%, rgba(0,0,0,.24) 100%),
+    linear-gradient(150deg,
+      color-mix(in srgb, var(--primary) 20%, var(--surface-solid)),
+      color-mix(in srgb, var(--primary-2) 24%, var(--surface-solid)));
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.36);
+}
+
+@media print{
+  :is(.card, .ov-card, .task-item, .course-card, .hmap-node, .modal-card,
+      .drawer-panel){
+    background: #fff !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+</style>
+
+<style>
+/* ===== Tarjetas planas modernas, sin efecto botón XP (22 dic 2026) =====
+   Se quitan biseles, bandas especulares, bordes luminosos gruesos y
+   sombras internas de relieve. Queda superficie sólida con degradado
+   muy sutil, un brillo superior apenas perceptible, borde fino suave
+   y sombra externa difusa. La vida la ponen las animaciones.
+   NO se toca el liquid glass transparente: barra inferior + gota,
+   header, toast y barra de acción flotante quedan como estaban. */
+body{
+  --surface: color-mix(in srgb, var(--primary) 4%, #ffffff);
+  --surface-2: color-mix(in srgb, var(--primary) 7%, #ffffff);
+}
+body.dark-mode{
+  --surface: color-mix(in srgb, var(--primary) 9%, #120e1c);
+  --surface-2: color-mix(in srgb, var(--primary) 13%, #120e1c);
+}
+
+/* Material principal plano: tarjetas, nodos, tareas y contenedores.
+   --og-tint / --og-tint-2 siguen dando el tono (acento o estado). */
+:is(.card, .ov-card, .task-item, .course-card, .hmap-node, .hmap-level-box,
+    .hmap-outer, .hmap-legend-bar, .month-day-row, .month-cal-cell,
+    .relation-card, .drawer-menu-item, .sem-pill, .chip, .mini-card-btn,
+    .btn-outline, .detail-big-btn, .detail-status-pill, .swatch-btn,
+    .month-nav-btn, .month-today-btn, .day-pill-btn, .mode-switch-wrap,
+    .cal-grid-wrap, .hours-chip, .month-reading, .conflict-box, .ok-box,
+    .search-input, .input-field, select, textarea){
+  background-color: color-mix(in srgb, var(--og-tint, var(--primary)) 4%, var(--surface-solid));
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.32), rgba(255,255,255,0) 36%),
+    linear-gradient(160deg,
+      color-mix(in srgb, var(--og-tint, var(--primary)) 6%, var(--surface-solid)) 0,
+      color-mix(in srgb, var(--og-tint, var(--primary)) 2%, var(--surface-solid)) 52%,
+      color-mix(in srgb, var(--og-tint-2, var(--primary-2)) 7%, var(--surface-solid)) 100%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid color-mix(in srgb, var(--og-tint, var(--primary)) 16%, var(--border));
+  box-shadow: 0 6px 18px rgba(24,16,40,.06), 0 1px 3px rgba(24,16,40,.04);
+  color: var(--text);
+  text-shadow: none;
+}
+body.dark-mode :is(.card, .ov-card, .task-item, .course-card, .hmap-node,
+    .hmap-level-box, .hmap-outer, .hmap-legend-bar, .month-day-row,
+    .month-cal-cell, .relation-card, .drawer-menu-item, .sem-pill, .chip,
+    .mini-card-btn, .btn-outline, .detail-big-btn, .detail-status-pill,
+    .swatch-btn, .month-nav-btn, .month-today-btn, .day-pill-btn,
+    .mode-switch-wrap, .cal-grid-wrap, .hours-chip, .month-reading,
+    .conflict-box, .ok-box, .search-input, .input-field, select, textarea){
+  background-color: color-mix(in srgb, var(--og-tint, var(--primary)) 8%, var(--surface-solid));
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,0) 36%),
+    linear-gradient(160deg,
+      color-mix(in srgb, var(--og-tint, var(--primary)) 11%, var(--surface-solid)) 0,
+      color-mix(in srgb, var(--og-tint, var(--primary)) 6%, var(--surface-solid)) 52%,
+      color-mix(in srgb, var(--og-tint-2, var(--primary-2)) 12%, var(--surface-solid)) 100%);
+  border: 1px solid color-mix(in srgb, var(--og-tint, var(--primary)) 24%, var(--border));
+  box-shadow: 0 8px 22px rgba(0,0,0,.30), 0 1px 3px rgba(0,0,0,.22);
+}
+/* Borde fino parejo: nada de grosores de botón */
+.course-card, .hmap-node, .hmap-outer, .hmap-level-box, .relation-card,
+.detail-big-btn, .month-nav-btn, .chip, .swatch-btn{ border-width: 1px; }
+body.dark-mode :is(.course-card, .hmap-node, .hmap-outer, .hmap-level-box,
+    .relation-card, .detail-big-btn, .month-nav-btn, .chip, .swatch-btn){
+  border-width: 1px;
+}
+/* Piezas chicas: sombra externa mínima, sin relieve interno */
+:is(.task-item, .hmap-node, .month-day-row, .month-cal-cell, .drawer-menu-item,
+    .sem-pill, .chip, .mini-card-btn, .btn-outline, .detail-big-btn,
+    .swatch-btn, .month-nav-btn, .month-today-btn, .day-pill-btn,
+    .hours-chip, .mode-switch-wrap){
+  box-shadow: 0 2px 8px rgba(24,16,40,.05);
+}
+body.dark-mode :is(.task-item, .hmap-node, .month-day-row, .month-cal-cell,
+    .drawer-menu-item, .sem-pill, .chip, .mini-card-btn, .btn-outline,
+    .detail-big-btn, .swatch-btn, .month-nav-btn, .month-today-btn,
+    .day-pill-btn, .hours-chip, .mode-switch-wrap){
+  box-shadow: 0 2px 8px rgba(0,0,0,.24);
+}
+/* Inputs planos, sin hueco biselado; el foco sigue visible */
+:is(.search-input, .input-field, select, textarea){ box-shadow: none; }
+body.dark-mode :is(.search-input, .input-field, select, textarea){ box-shadow: none; }
+.search-input:focus, .input-field:focus, select:focus, textarea:focus{
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+/* Estados: tinte sólido suave de su color, borde fino, sin relieve */
+:is(.course-card.approved, .hmap-node.approved, .course-card.planned,
+    .hmap-node.planned, .course-card.current, .hmap-node.current,
+    .course-card.failed, .task-item.overdue, .course-card.locked,
+    .hmap-node.locked){
+  border-color: color-mix(in srgb, var(--og-tint) 30%, var(--border));
+}
+body.dark-mode :is(.course-card.approved, .hmap-node.approved,
+    .course-card.planned, .hmap-node.planned, .course-card.current,
+    .hmap-node.current, .course-card.failed, .task-item.overdue,
+    .course-card.locked, .hmap-node.locked){
+  border-color: color-mix(in srgb, var(--og-tint) 38%, var(--border));
+}
+
+/* Carga del mes, relaciones y acciones suaves: mismo plano con su tinte */
+.month-cal-cell.load-calm, .month-cal-cell.load-busy, .month-cal-cell.load-delivery,
+:is(.relation-card.req-card, .relation-card.unlock-card,
+    .detail-big-btn.btn-soft-green, .detail-big-btn.btn-soft-blue,
+    .detail-status-pill.is-app, .detail-status-pill.is-avail,
+    .mini-card-btn.is-route, .conflict-box, .ok-box){
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.30), rgba(255,255,255,0) 36%),
+    linear-gradient(160deg,
+      color-mix(in srgb, var(--og-tint) 8%, var(--surface-solid)),
+      color-mix(in srgb, var(--og-tint-2, var(--primary-2)) 10%, var(--surface-solid)));
+  border-color: color-mix(in srgb, var(--og-tint) 28%, var(--border));
+  box-shadow: 0 2px 8px rgba(24,16,40,.05);
+}
+body.dark-mode :is(.month-cal-cell.load-calm, .month-cal-cell.load-busy,
+    .month-cal-cell.load-delivery, .relation-card.req-card,
+    .relation-card.unlock-card, .detail-big-btn.btn-soft-green,
+    .detail-big-btn.btn-soft-blue, .detail-status-pill.is-app,
+    .detail-status-pill.is-avail, .mini-card-btn.is-route,
+    .conflict-box, .ok-box){
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,0) 36%),
+    linear-gradient(160deg,
+      color-mix(in srgb, var(--og-tint) 13%, var(--surface-solid)),
+      color-mix(in srgb, var(--og-tint-2, var(--primary-2)) 15%, var(--surface-solid)));
+  border-color: color-mix(in srgb, var(--og-tint) 36%, var(--border));
+  box-shadow: 0 2px 8px rgba(0,0,0,.24);
+}
+
+/* Franja de créditos y badges: tinte plano, sin brillo de botón */
+.course-card .course-cred-strip{
+  background-image: linear-gradient(165deg,
+    color-mix(in srgb, var(--og-tint, var(--primary)) 10%, var(--surface-solid)),
+    color-mix(in srgb, var(--og-tint-2, var(--primary-2)) 14%, var(--surface-solid)));
+  box-shadow: none;
+}
+body.dark-mode .course-card .course-cred-strip{
+  background-image: linear-gradient(165deg,
+    color-mix(in srgb, var(--og-tint, var(--primary)) 16%, var(--surface-solid)),
+    color-mix(in srgb, var(--og-tint-2, var(--primary-2)) 20%, var(--surface-solid)));
+  box-shadow: none;
+}
+:is(.badge.b-app, .badge.b-plan, .badge.b-curr, .badge.b-fail,
+    .badge.b-avail, .badge.b-lock, .due-chip, .hmap-col-label){
+  background-image: linear-gradient(150deg,
+    color-mix(in srgb, var(--og-tint, var(--primary)) 11%, var(--surface-solid)),
+    color-mix(in srgb, var(--og-tint-2, var(--primary-2)) 14%, var(--surface-solid)));
+  box-shadow: none;
+}
+body.dark-mode :is(.badge.b-app, .badge.b-plan, .badge.b-curr, .badge.b-fail,
+    .badge.b-avail, .badge.b-lock, .due-chip, .hmap-col-label){
+  background-image: linear-gradient(150deg,
+    color-mix(in srgb, var(--og-tint, var(--primary)) 17%, var(--surface-solid)),
+    color-mix(in srgb, var(--og-tint-2, var(--primary-2)) 20%, var(--surface-solid)));
+  box-shadow: none;
+}
+
+/* Rejilla semanal y banner: degradado limpio, sin especular ni bisel */
+.cal-grid{
+  background-image: linear-gradient(160deg,
+    color-mix(in srgb, var(--primary) 4%, var(--surface-solid)),
+    color-mix(in srgb, var(--primary-2) 6%, var(--surface-solid)));
+}
+.cal-time-col{ background: color-mix(in srgb, var(--primary) 7%, var(--surface-solid)); }
+body.dark-mode .cal-time-col{ background: color-mix(in srgb, var(--primary) 12%, var(--surface-solid)); }
+.hero-banner{
+  background-image: linear-gradient(135deg, var(--primary), var(--primary-2));
+  box-shadow: 0 10px 24px var(--accent-glow);
+}
+
+/* Hover y selección: solo sombra externa suave y anillo, sin relieve */
+.course-card:hover, .hmap-node:hover{
+  box-shadow: 0 10px 24px rgba(24,16,40,.09), 0 2px 6px rgba(24,16,40,.05);
+}
+body.dark-mode :is(.course-card:hover, .hmap-node:hover){
+  box-shadow: 0 12px 26px rgba(0,0,0,.38), 0 2px 6px rgba(0,0,0,.26);
+}
+body.dark-mode .hmap-node.is-selected{
+  border: 2px solid var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft), 0 8px 20px var(--accent-glow);
+}
+body.dark-mode .hmap-node.is-prereq-rel{
+  border: 2px dashed #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245,158,11,.20);
+}
+body.dark-mode .hmap-node.is-unlock-rel{
+  border: 2px dashed #06b6d4;
+  box-shadow: 0 0 0 3px rgba(6,182,212,.20);
+}
+body.dark-mode .month-cal-cell.is-selected{
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-border), 0 4px 12px var(--accent-glow);
+}
+/* Activos en oscuro: acento plano, sin brillo de botón */
+body.dark-mode :is(.sem-pill.active, .chip.active, .day-pill-btn.active){
+  background-image: linear-gradient(150deg, var(--primary-2), var(--primary));
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 4px 14px var(--accent-glow);
+}
+body.dark-mode .mini-card-btn.is-plan,
+body.dark-mode .detail-big-btn.btn-soft-blue.active{
+  background-image: linear-gradient(150deg, #60a5fa, var(--blue));
+  color: #fff; border-color: transparent; box-shadow: none;
+}
+body.dark-mode .mini-card-btn.is-app,
+body.dark-mode .detail-big-btn.btn-soft-green.active{
+  background-image: linear-gradient(150deg, #34d399, var(--green));
+  color: #fff; border-color: transparent; box-shadow: none;
+}
+
+/* Relleno verde al aprobar: barre sobre la superficie plana neutra */
+.course-card.fx-just-approved, .hmap-node.fx-just-approved,
+.course-card.fx-just-unapproved, .hmap-node.fx-just-unapproved{
+  background-color: color-mix(in srgb, var(--og-tint) 4%, var(--surface-solid)) !important;
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.32), rgba(255,255,255,0) 36%),
+    linear-gradient(160deg,
+      color-mix(in srgb, var(--og-tint) 6%, var(--surface-solid)),
+      color-mix(in srgb, var(--og-tint-2) 7%, var(--surface-solid))) !important;
+}
+body.dark-mode :is(.course-card.fx-just-approved, .hmap-node.fx-just-approved,
+    .course-card.fx-just-unapproved, .hmap-node.fx-just-unapproved){
+  background-color: color-mix(in srgb, var(--og-tint) 8%, var(--surface-solid)) !important;
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,0) 36%),
+    linear-gradient(160deg,
+      color-mix(in srgb, var(--og-tint) 11%, var(--surface-solid)),
+      color-mix(in srgb, var(--og-tint-2) 12%, var(--surface-solid))) !important;
+}
+
+/* Tarjeta flotante/modal y drawer: superficie sólida suave moderna;
+   el desenfoque sigue en el backdrop, la tarjeta se lee plena */
+.modal-card, .drawer-panel{
+  background-color: color-mix(in srgb, var(--primary) 3%, var(--surface-solid));
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.30), rgba(255,255,255,0) 30%),
+    linear-gradient(160deg,
+      color-mix(in srgb, var(--primary) 5%, var(--surface-solid)) 0,
+      color-mix(in srgb, var(--primary) 2%, var(--surface-solid)) 52%,
+      color-mix(in srgb, var(--primary-2) 6%, var(--surface-solid)) 100%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid color-mix(in srgb, var(--primary) 15%, var(--border));
+  box-shadow: 0 24px 56px rgba(24,16,40,.22), 0 4px 14px rgba(24,16,40,.08);
+  color: var(--text);
+}
+.drawer-panel{
+  border: none;
+  border-left: 1px solid color-mix(in srgb, var(--primary) 15%, var(--border));
+  box-shadow: -14px 0 40px rgba(24,16,40,.16);
+}
+body.dark-mode .modal-card, body.dark-mode .drawer-panel{
+  background-color: color-mix(in srgb, var(--primary) 7%, var(--surface-solid));
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,0) 30%),
+    linear-gradient(160deg,
+      color-mix(in srgb, var(--primary) 10%, var(--surface-solid)) 0,
+      color-mix(in srgb, var(--primary) 6%, var(--surface-solid)) 52%,
+      color-mix(in srgb, var(--primary-2) 11%, var(--surface-solid)) 100%);
+  border-color: color-mix(in srgb, var(--primary) 23%, var(--border));
+  box-shadow: 0 24px 56px rgba(0,0,0,.52), 0 4px 14px rgba(0,0,0,.34);
+}
+body.dark-mode .drawer-panel{
+  border-left-color: color-mix(in srgb, var(--primary) 23%, var(--border));
+  box-shadow: -14px 0 40px rgba(0,0,0,.48);
+}
+.modal-card > div:last-child:has(> .btn-primary),
+.modal-card > div:last-child:has(> div > .btn-primary){
+  background-color: color-mix(in srgb, var(--primary) 4%, var(--surface-solid));
+  background-image: linear-gradient(160deg,
+    color-mix(in srgb, var(--primary) 5%, var(--surface-solid)),
+    color-mix(in srgb, var(--primary-2) 6%, var(--surface-solid)));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+body.dark-mode .modal-card > div:last-child:has(> .btn-primary),
+body.dark-mode .modal-card > div:last-child:has(> div > .btn-primary){
+  background-image: linear-gradient(160deg,
+    color-mix(in srgb, var(--primary) 10%, var(--surface-solid)),
+    color-mix(in srgb, var(--primary-2) 11%, var(--surface-solid)));
+  box-shadow: none;
+}
+</style>
+<style>
+/* ===== Botones modernos con cuerpo, sin bisel XP (22 dic 2026) =====
+   Las tarjetas quedan planas como quedaron; lo que se levanta es el
+   botón: relleno sólido o tinte de acento, degradado muy sutil, sombra
+   externa suave y difusa, esquinas bien redondeadas y micro-rebote al
+   tocar. Nada de sombras inset ni brillos especulares.
+   NO se toca el liquid glass: barra inferior + gota, header y toast. */
+
+/* --- Base común de controles --- */
+:is(.btn, .chip, .sem-pill, .mini-card-btn, .detail-big-btn, .day-pill-btn,
+    .mode-switch-btn, .month-nav-btn, .month-today-btn, .hours-chip,
+    .hours-add, .swatch-btn, .drawer-menu-item){
+  font-weight: 800;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .28s cubic-bezier(.34,1.56,.64,1),
+              box-shadow .22s ease, filter .18s ease,
+              background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+:is(.btn, .chip, .sem-pill, .mini-card-btn, .detail-big-btn, .day-pill-btn,
+    .mode-switch-btn, .month-nav-btn, .month-today-btn, .hours-chip,
+    .hours-add, .swatch-btn, .drawer-menu-item):active{
+  transform: translateY(1px) scale(.97);
+}
+@media (hover: hover) and (pointer: fine){
+  :is(.btn, .chip, .sem-pill, .mini-card-btn, .detail-big-btn, .day-pill-btn,
+      .month-nav-btn, .month-today-btn, .hours-chip, .hours-add,
+      .swatch-btn):hover{ transform: translateY(-1px); filter: brightness(1.04); }
+  :is(.btn, .chip, .sem-pill, .mini-card-btn, .detail-big-btn, .day-pill-btn,
+      .month-nav-btn, .month-today-btn, .hours-chip, .hours-add,
+      .swatch-btn):active{ transform: translateY(1px) scale(.97); }
+}
+
+/* --- Primarios: relleno sólido de acento, levantados de la tarjeta --- */
+.btn{ border-radius: 16px; min-height: 46px; padding: 11px 18px; }
+.btn-sm{ border-radius: 13px; min-height: 38px; padding: 8px 14px; }
+.btn-primary, .hours-add{
+  background-image: linear-gradient(160deg,
+    color-mix(in srgb, #ffffff 14%, var(--primary)) 0%,
+    var(--primary) 48%,
+    color-mix(in srgb, #000000 10%, var(--primary-2)) 100%);
+  color: #fff;
+  border: 1px solid color-mix(in srgb, #000000 14%, var(--primary));
+  box-shadow: 0 10px 22px var(--accent-glow), 0 3px 8px rgba(24,16,40,.18);
+}
+.btn-blue{
+  background-image: linear-gradient(160deg, #3b82f6, #2563eb 55%, #1d4ed8);
+  color:#fff; border:1px solid #1e40af;
+  box-shadow: 0 10px 22px rgba(37,99,235,.32), 0 3px 8px rgba(24,16,40,.16);
+}
+.btn-green{
+  background-image: linear-gradient(160deg, #10b981, #059669 55%, #047857);
+  color:#fff; border:1px solid #065f46;
+  box-shadow: 0 10px 22px rgba(5,150,105,.32), 0 3px 8px rgba(24,16,40,.16);
+}
+.btn-amber{
+  background-image: linear-gradient(160deg, #f59e0b, #d97706 55%, #b45309);
+  color:#fff; border:1px solid #92400e;
+  box-shadow: 0 10px 22px rgba(217,119,6,.32), 0 3px 8px rgba(24,16,40,.16);
+}
+.btn-red{
+  background-image: linear-gradient(160deg, #f43f5e, #dc2626 55%, #b91c1c);
+  color:#fff; border:1px solid #991b1b;
+  box-shadow: 0 10px 22px rgba(220,38,38,.32), 0 3px 8px rgba(24,16,40,.16);
+}
+:is(.btn-primary, .btn-blue, .btn-green, .btn-amber, .btn-red, .hours-add):active{
+  box-shadow: 0 3px 10px var(--accent-glow), 0 1px 4px rgba(24,16,40,.20);
+  filter: brightness(.97);
+}
+.btn:disabled{ box-shadow: none; filter: saturate(.55); transform: none; }
+
+/* --- Secundarios: tinte leve de acento + borde fino + sombra suave --- */
+:is(.btn-outline, .chip, .sem-pill, .mini-card-btn, .month-nav-btn,
+    .day-pill-btn, .hours-chip, .swatch-btn, .drawer-menu-item){
+  background-color: color-mix(in srgb, var(--primary) 6%, var(--surface-solid));
+  background-image: linear-gradient(180deg,
+    color-mix(in srgb, var(--primary) 10%, var(--surface-solid)),
+    color-mix(in srgb, var(--primary) 4%, var(--surface-solid)));
+  border: 1px solid color-mix(in srgb, var(--primary) 26%, var(--border));
+  color: var(--text);
+  box-shadow: 0 5px 14px rgba(24,16,40,.10), 0 1px 3px rgba(24,16,40,.08);
+}
+body.dark-mode :is(.btn-outline, .chip, .sem-pill, .mini-card-btn,
+    .month-nav-btn, .day-pill-btn, .hours-chip, .swatch-btn, .drawer-menu-item){
+  background-color: color-mix(in srgb, var(--primary) 14%, var(--surface-solid));
+  background-image: linear-gradient(180deg,
+    color-mix(in srgb, var(--primary) 20%, var(--surface-solid)),
+    color-mix(in srgb, var(--primary) 11%, var(--surface-solid)));
+  border-color: color-mix(in srgb, var(--primary) 38%, var(--border));
+  box-shadow: 0 6px 16px rgba(0,0,0,.38), 0 1px 3px rgba(0,0,0,.30);
+}
+:is(.btn-outline, .chip, .sem-pill, .mini-card-btn, .month-nav-btn,
+    .day-pill-btn, .hours-chip, .swatch-btn, .drawer-menu-item):active{
+  box-shadow: 0 2px 7px rgba(24,16,40,.12);
+}
+body.dark-mode :is(.btn-outline, .chip, .sem-pill, .mini-card-btn,
+    .month-nav-btn, .day-pill-btn, .hours-chip, .swatch-btn,
+    .drawer-menu-item):active{
+  box-shadow: 0 2px 7px rgba(0,0,0,.42);
+}
+
+/* --- Chips y pills: píldora completa, activo relleno de acento --- */
+.chip, .sem-pill{ border-radius: 999px; min-height: 42px; padding: 9px 16px; }
+.sem-pills-strip{ padding: 5px 2px 13px; }
+:is(.chip.active, .sem-pill.active, .day-pill-btn.active, .mode-switch-btn.active){
+  background-image: linear-gradient(160deg,
+    color-mix(in srgb, #ffffff 14%, var(--primary)) 0%,
+    var(--primary) 48%,
+    color-mix(in srgb, #000000 10%, var(--primary-2)) 100%);
+  color: #fff;
+  border: 1px solid color-mix(in srgb, #000000 14%, var(--primary));
+  box-shadow: 0 8px 19px var(--accent-glow), 0 2px 7px rgba(24,16,40,.18);
+}
+body.dark-mode :is(.chip.active, .sem-pill.active, .day-pill-btn.active,
+    .mode-switch-btn.active){
+  background-image: linear-gradient(160deg,
+    color-mix(in srgb, #ffffff 10%, var(--primary)) 0%,
+    var(--primary) 48%,
+    color-mix(in srgb, #000000 16%, var(--primary-2)) 100%);
+  color: #fff;
+  border-color: color-mix(in srgb, #000000 20%, var(--primary));
+  box-shadow: 0 8px 20px var(--accent-glow), 0 2px 7px rgba(0,0,0,.40);
+}
+:is(.chip.active, .sem-pill.active, .day-pill-btn.active,
+    .mode-switch-btn.active):active{
+  box-shadow: 0 3px 9px var(--accent-glow);
+  filter: brightness(.97);
+}
+
+/* --- Mini-botones de tarjeta (Aprobar / Planear / ruta) --- */
+.mini-card-btn{ border-radius: 999px; min-height: 36px; padding: 7px 13px; font-size: 12px; }
+.mini-card-btn.is-app{
+  background-image: linear-gradient(160deg, #10b981, #059669 55%, #047857);
+  color:#fff; border:1px solid #065f46;
+  box-shadow: 0 7px 16px rgba(5,150,105,.34), 0 2px 6px rgba(24,16,40,.16);
+}
+.mini-card-btn.is-plan{
+  background-image: linear-gradient(160deg, #3b82f6, #2563eb 55%, #1d4ed8);
+  color:#fff; border:1px solid #1e40af;
+  box-shadow: 0 7px 16px rgba(37,99,235,.34), 0 2px 6px rgba(24,16,40,.16);
+}
+body.dark-mode .mini-card-btn.is-app{
+  background-image: linear-gradient(160deg, #34d399, #059669 60%, #047857);
+  border-color: #065f46;
+  box-shadow: 0 7px 17px rgba(16,185,129,.36), 0 2px 6px rgba(0,0,0,.38);
+}
+body.dark-mode .mini-card-btn.is-plan{
+  background-image: linear-gradient(160deg, #60a5fa, #2563eb 60%, #1d4ed8);
+  border-color: #1e40af;
+  box-shadow: 0 7px 17px rgba(59,130,246,.36), 0 2px 6px rgba(0,0,0,.38);
+}
+.mini-card-btn.is-route{
+  background-image: linear-gradient(180deg,
+    color-mix(in srgb, var(--primary) 17%, var(--surface-solid)),
+    color-mix(in srgb, var(--primary) 9%, var(--surface-solid)));
+  border-color: color-mix(in srgb, var(--primary) 42%, var(--border));
+  color: var(--primary);
+}
+body.dark-mode .mini-card-btn.is-route{ color: var(--primary); }
+
+/* --- Botones grandes del detalle y barra Aprobar/Planear horizontal --- */
+.detail-big-btn{ border-radius: 17px; min-height: 54px; padding: 14px 12px; }
+.detail-big-btn.btn-soft-green{
+  background-image: linear-gradient(180deg,
+    color-mix(in srgb, var(--green) 17%, var(--surface-solid)),
+    color-mix(in srgb, var(--green) 9%, var(--surface-solid)));
+  border: 1px solid color-mix(in srgb, var(--green) 48%, var(--border));
+  color: #047857;
+  box-shadow: 0 6px 16px rgba(5,150,105,.18), 0 2px 6px rgba(24,16,40,.10);
+}
+.detail-big-btn.btn-soft-blue{
+  background-image: linear-gradient(180deg,
+    color-mix(in srgb, var(--blue) 16%, var(--surface-solid)),
+    color-mix(in srgb, var(--blue) 8%, var(--surface-solid)));
+  border: 1px solid color-mix(in srgb, var(--blue) 46%, var(--border));
+  color: #1d4ed8;
+  box-shadow: 0 6px 16px rgba(37,99,235,.18), 0 2px 6px rgba(24,16,40,.10);
+}
+body.dark-mode .detail-big-btn.btn-soft-green{ color: #6ee7b7; }
+body.dark-mode .detail-big-btn.btn-soft-blue{ color: #93c5fd; }
+.detail-big-btn.btn-soft-green.active{
+  background-image: linear-gradient(160deg, #10b981, #059669 55%, #047857);
+  color:#fff; border:1px solid #065f46;
+  box-shadow: 0 10px 22px rgba(5,150,105,.36), 0 3px 8px rgba(24,16,40,.18);
+}
+.detail-big-btn.btn-soft-blue.active{
+  background-image: linear-gradient(160deg, #3b82f6, #2563eb 55%, #1d4ed8);
+  color:#fff; border:1px solid #1e40af;
+  box-shadow: 0 10px 22px rgba(37,99,235,.36), 0 3px 8px rgba(24,16,40,.18);
+}
+body.dark-mode .detail-big-btn.btn-soft-green.active{
+  background-image: linear-gradient(160deg, #34d399, #059669 60%, #047857);
+  border-color:#065f46;
+  box-shadow: 0 10px 23px rgba(16,185,129,.38), 0 3px 8px rgba(0,0,0,.40);
+}
+body.dark-mode .detail-big-btn.btn-soft-blue.active{
+  background-image: linear-gradient(160deg, #60a5fa, #2563eb 60%, #1d4ed8);
+  border-color:#1e40af;
+  box-shadow: 0 10px 23px rgba(59,130,246,.38), 0 3px 8px rgba(0,0,0,.40);
+}
+.hmap-action-main .btn{ min-height: 54px; border-radius: 17px; font-size: 14.5px; }
+.hmap-action-main .btn.is-approved-state{
+  background-image: linear-gradient(180deg,
+    color-mix(in srgb, var(--green) 19%, var(--surface-solid)),
+    color-mix(in srgb, var(--green) 10%, var(--surface-solid)));
+  border: 1px solid color-mix(in srgb, var(--green) 52%, var(--border));
+  color: #047857;
+  box-shadow: 0 7px 18px rgba(5,150,105,.22), 0 2px 6px rgba(24,16,40,.12);
+}
+.hmap-action-main .btn.is-planned-state{
+  background-image: linear-gradient(180deg,
+    color-mix(in srgb, var(--blue) 18%, var(--surface-solid)),
+    color-mix(in srgb, var(--blue) 9%, var(--surface-solid)));
+  border: 1px solid color-mix(in srgb, var(--blue) 50%, var(--border));
+  color: #1d4ed8;
+  box-shadow: 0 7px 18px rgba(37,99,235,.22), 0 2px 6px rgba(24,16,40,.12);
+}
+body.dark-mode .hmap-action-main .btn.is-approved-state{ color:#6ee7b7; }
+body.dark-mode .hmap-action-main .btn.is-planned-state{ color:#93c5fd; }
+.hmap-action-close{ border-radius: 14px; min-height: 42px; }
+
+/* --- Controles de mes, días, modo y horas --- */
+.month-nav-btn{ width: 43px; height: 43px; border-radius: 14px; }
+.month-today-btn{
+  min-height: 43px; padding: 0 16px; border-radius: 999px;
+  background-image: linear-gradient(180deg,
+    color-mix(in srgb, var(--primary) 17%, var(--surface-solid)),
+    color-mix(in srgb, var(--primary) 9%, var(--surface-solid)));
+  border: 1px solid color-mix(in srgb, var(--primary) 42%, var(--border));
+  color: var(--primary);
+  box-shadow: 0 6px 16px var(--accent-glow), 0 2px 6px rgba(24,16,40,.10);
+  transition: transform .28s cubic-bezier(.34,1.56,.64,1),
+              box-shadow .22s ease, filter .18s ease;
+}
+.month-today-btn:active{ transform: translateY(1px) scale(.97); box-shadow: 0 2px 8px var(--accent-glow); }
+.day-pill-btn{ border-radius: 14px; min-height: 44px; padding: 9px 4px; }
+.mode-switch-wrap{
+  border-radius: 15px; padding: 4px;
+  box-shadow: 0 3px 10px rgba(24,16,40,.07);
+}
+body.dark-mode .mode-switch-wrap{ box-shadow: 0 3px 10px rgba(0,0,0,.30); }
+.mode-switch-btn{ border-radius: 11px; min-height: 40px; padding: 9px 6px; }
+.hours-chip{ border-radius: 14px; min-height: 44px; min-width: 50px; }
+.hours-add{ border-radius: 14px; min-height: 44px; padding: 0 18px; }
+
+/* --- Ajustes: swatches y filas del menú con cuerpo de botón --- */
+.swatch-btn{ border-radius: 16px; min-height: 46px; }
+.swatch-btn.active{
+  background-image: linear-gradient(180deg,
+    color-mix(in srgb, var(--primary) 18%, var(--surface-solid)),
+    color-mix(in srgb, var(--primary) 10%, var(--surface-solid)));
+  border: 1px solid var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft), 0 7px 17px var(--accent-glow);
+}
+.drawer-menu-item{ border-radius: 16px; min-height: 50px; }
+
+.hero-banner .btn{ box-shadow: 0 7px 18px rgba(24,16,40,.28), 0 2px 6px rgba(24,16,40,.20); }
+.hero-banner .btn:active{ box-shadow: 0 3px 9px rgba(24,16,40,.30); }
+
+@media (prefers-reduced-motion: reduce){
+  :is(.btn, .chip, .sem-pill, .mini-card-btn, .detail-big-btn, .day-pill-btn,
+      .mode-switch-btn, .month-nav-btn, .month-today-btn, .hours-chip,
+      .hours-add, .swatch-btn, .drawer-menu-item){
+    transition: none !important;
+  }
+  :is(.btn, .chip, .sem-pill, .mini-card-btn, .detail-big-btn, .day-pill-btn,
+      .mode-switch-btn, .month-nav-btn, .month-today-btn, .hours-chip,
+      .hours-add, .swatch-btn, .drawer-menu-item):active{
+    transform: none !important;
+  }
+}
+</style>
 </head>
 <body>
 
