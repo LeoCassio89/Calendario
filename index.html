@@ -109,9 +109,11 @@
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
   @keyframes modalSpring {
-    from { opacity: 0; transform: translateY(18px) scale(0.96); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
+    0% { opacity: 0; transform: scale(0.94); }
+    60% { opacity: 1; transform: scale(1.015); }
+    100% { opacity: 1; transform: scale(1); }
   }
+  @keyframes modalBackdropFade { from { opacity: 0; } to { opacity: 1; } }
   .tab-view-enter { animation: tabSlideFade 0.16s ease-out both; }
 
   header {
@@ -599,17 +601,73 @@
   .cal-event-block { position: absolute; background: var(--primary-soft); border-left: 3px solid var(--primary); border-radius: 6px; padding: 2px 4px; overflow: hidden; line-height: 1.1; box-sizing: border-box; }
   .cal-event-block.clash { background: var(--red-bg); border-left: 3px solid var(--red); border: 1px solid rgba(220, 38, 38, 0.45); }
 
+  /* Vista de mes limpia: punto de carga + puntitos de clases, sin texto en la celda */
+  .month-toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .month-title { flex: 1; min-width: 0; font-size: 16px; font-weight: 900; letter-spacing: -0.2px; text-transform: capitalize; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .month-nav-btn { width: 38px; height: 38px; flex-shrink: 0; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface-solid); color: var(--text); font-size: 17px; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: transform 0.16s ease, border-color 0.16s ease; }
+  .month-nav-btn:active { transform: scale(0.92); }
+  .month-today-btn { min-height: 38px; flex-shrink: 0; padding: 0 13px; border-radius: 12px; border: 1.5px solid var(--primary-border); background: var(--primary-soft); color: var(--primary); font-size: 12.5px; font-weight: 900; cursor: pointer; transition: transform 0.16s ease; }
+  .month-today-btn:active { transform: scale(0.94); }
+  .month-hint { font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin: 0 0 9px; }
   .month-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
   .month-cal-head { text-align: center; font-size: 11px; font-weight: 800; color: var(--text-muted); padding: 4px 0; }
-  .month-cal-cell { min-height: 68px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-solid); padding: 5px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-  .month-cal-cell.other-month { opacity: 0.42; }
-  .month-cal-cell.is-today { border: 1.5px solid var(--primary); background: var(--primary-soft); }
-  .month-pill-evt { font-size: 10px; font-weight: 700; padding: 2px 5px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .month-cal-cell { position: relative; min-height: 56px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-solid); color: var(--text); font: inherit; padding: 6px 2px 7px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; min-width: 0; cursor: pointer; transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.18s ease; }
+  .month-cal-cell:active { transform: scale(0.94); }
+  .month-cal-cell.load-calm { background: color-mix(in srgb, var(--green) 7%, var(--surface-solid)); border-color: color-mix(in srgb, var(--green) 24%, var(--border)); }
+  .month-cal-cell.load-busy { background: color-mix(in srgb, var(--amber) 11%, var(--surface-solid)); border-color: color-mix(in srgb, var(--amber) 38%, var(--border)); }
+  .month-cal-cell.load-delivery { background: color-mix(in srgb, var(--red) 10%, var(--surface-solid)); border-color: color-mix(in srgb, var(--red) 40%, var(--border)); }
+  .month-cal-cell.other-month { opacity: 0.4; }
+  .month-cal-cell.is-selected { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-border), 0 6px 16px var(--accent-glow); }
+  .month-day-num { font-size: 13.5px; font-weight: 800; line-height: 24px; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+  .month-cal-cell.is-today { border: 2px solid var(--primary); box-shadow: 0 4px 14px var(--accent-glow); }
+  .month-cal-cell.is-today .month-day-num { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; box-shadow: 0 3px 9px var(--accent-glow); }
+  .month-dots { display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 9px; }
+  .month-load-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .month-load-dot.calm { background: var(--green); }
+  .month-load-dot.busy { background: var(--amber); }
+  .month-load-dot.delivery { background: var(--red); box-shadow: 0 0 0 3px var(--red-bg); }
+  .month-class-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--primary); opacity: 0.55; flex-shrink: 0; }
+  .month-task-count { position: absolute; top: 4px; right: 5px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 999px; background: var(--red); color: #fff; font-size: 9.5px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; }
+  .month-legend { display: flex; flex-wrap: wrap; gap: 6px 13px; margin-top: 10px; font-size: 11px; font-weight: 700; color: var(--text-muted); }
+  .month-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .month-reading { margin-top: 10px; padding: 11px 13px; border-radius: 15px; background: var(--primary-soft); border: 1px solid var(--primary-border); font-size: 12.5px; line-height: 1.5; color: var(--text); }
+  @keyframes monthDayIn { from { opacity: 0; transform: translateY(5px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes monthSlideNext { from { opacity: 0.35; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes monthSlidePrev { from { opacity: 0.35; transform: translateX(-16px); } to { opacity: 1; transform: translateX(0); } }
+  .month-slide-next { animation: monthSlideNext 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .month-slide-prev { animation: monthSlidePrev 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .month-animate .month-cal-cell { animation: monthDayIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--mi, 0) * 13ms); }
+  .month-day-row { display: flex; justify-content: space-between; align-items: center; gap: 9px; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 8px; }
+  button.month-day-row { width: 100%; font: inherit; color: var(--text); text-align: left; cursor: pointer; transition: transform 0.16s ease; }
+  button.month-day-row:active { transform: scale(0.98); }
 
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 10, 23, 0.46); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: none; align-items: flex-end; justify-content: center; z-index: 60; padding: 12px; }
-  @media (min-width: 640px) { .modal-backdrop { align-items: center; } }
-  .modal-backdrop.open { display: flex; }
-  .modal-card { background: var(--surface-solid); color: var(--text); width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; border-radius: 26px; padding: 20px; border: 1px solid var(--glass-border); box-shadow: 0 24px 54px rgba(0,0,0,0.28); animation: modalSpring 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  /* Tarjeta flotante centrada (antes bottom sheet): márgenes, 4 esquinas redondas y pop.
+     El backdrop se dimensiona al visualViewport (--modal-vv-*) para que el teclado no tape la tarjeta. */
+  .modal-backdrop { position: fixed; left: 0; right: 0; top: var(--modal-vv-top, 0px); height: var(--modal-vv-height, 100dvh); background: rgba(15, 10, 23, 0.46); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: none; align-items: center; justify-content: center; z-index: 60;
+    padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  .modal-backdrop.open { display: flex; animation: modalBackdropFade 0.2s ease-out both; }
+  .modal-card { --modal-pad: 20px; background: var(--surface-solid); color: var(--text); width: 100%; max-width: 540px;
+    max-height: calc(var(--modal-vv-height, 100dvh) - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-gutter: stable;
+    border-radius: 26px; padding: var(--modal-pad); border: 1px solid var(--glass-border);
+    box-shadow: 0 24px 54px rgba(0,0,0,0.28), 0 4px 14px rgba(0,0,0,0.16);
+    animation: modalSpring 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  /* Fila final de acciones (Guardar/Cancelar) pegajosa: siempre alcanzable sobre el teclado */
+  .modal-card > div:last-child:has(> .btn-primary),
+  .modal-card > div:last-child:has(> div > .btn-primary) {
+    position: sticky; bottom: calc(-1 * var(--modal-pad)); z-index: 2;
+    margin: 14px calc(-1 * var(--modal-pad)) calc(-1 * var(--modal-pad));
+    padding: 12px var(--modal-pad) calc(12px + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--surface-solid) 92%, transparent);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border); border-radius: 0 0 26px 26px;
+  }
+  /* Horizontal: centrada, más ancha y baja, alcanzable sin tapar toda la pantalla */
+  @media (orientation: landscape) and (max-height: 560px) {
+    .modal-backdrop { padding: max(10px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); }
+    .modal-card { --modal-pad: 16px; max-width: min(640px, calc(100vw - 36px));
+      max-height: calc(var(--modal-vv-height, 100dvh) - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  }
 
   .drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 10, 23, 0.48); backdrop-filter: blur(6px); display: none; z-index: 70; }
   .drawer-backdrop.open { display: block; }
@@ -809,25 +867,20 @@
   .progress-ring .ring-track { stroke: color-mix(in srgb, var(--text) 12%, transparent); }
   .progress-ring .ring-value { transition: stroke-dashoffset 0.9s cubic-bezier(0.22,1,0.36,1); }
 
-  /* Bottom sheet más natural en móvil */
+  /* Tarjeta flotante en móvil: flota con margen en los 4 lados, sin handle de sheet */
   @media (max-width: 639px) {
-    .modal-backdrop { padding: 0; }
-    .modal-card { border-radius: 24px 24px 0 0; max-height: 92dvh; padding: 14px 16px calc(18px + env(safe-area-inset-bottom)); }
-    .modal-card::before {
-      content: ""; display: block; width: 42px; height: 5px; border-radius: 999px;
-      background: color-mix(in srgb, var(--text) 24%, transparent); margin: 0 auto 12px;
-    }
+    .modal-card { --modal-pad: 18px; border-radius: 26px; }
     .header-title { font-size: 15.5px; }
   }
 
 
   /* Actualizaciones en el mismo lugar: sin animación de entrada (nada de sensación de recarga) */
   #appMain.no-enter-animations .tab-view-enter,
-  #appMain.no-enter-animations .course-card { animation: none !important; }
+  #appMain.no-enter-animations .course-card:not(.fx-just-approved):not(.fx-just-unapproved):not(.fx-unlocked) { animation: none !important; }
   #appMain.no-enter-animations .ov-bar-fill,
   #appMain.no-enter-animations .pro-progress > div,
   #appMain.no-enter-animations .progress-ring .ring-value { transition: none !important; }
-  #appMain.no-enter-animations .ov-bar-fill::after { animation: none !important; }
+  /* el shine de barras es de un solo paso: sí corre al cambiar el valor en el mismo lugar */
 
 
   /* Horas: simple y directo */
@@ -885,6 +938,392 @@
   .color-preview { height: 44px; border-radius: 14px; background: linear-gradient(135deg, var(--primary), var(--primary-2));
     box-shadow: 0 6px 18px var(--accent-glow); }
 
+
+  /* === Animaciones con vida (22 dic 2026) === */
+  button,.chip,.sem-pill,.mini-card-btn,.day-pill-btn,.mode-switch-btn{transition:transform .14s ease,background .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease}
+  button:active,.chip:active,.sem-pill:active,.mini-card-btn:active,.day-pill-btn:active,.mode-switch-btn:active{transform:scale(.95)}
+  @keyframes fxPop{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+  .fx-pop{animation:fxPop .38s cubic-bezier(.22,1,.36,1)}
+  .fx-ghost{position:fixed;z-index:9999;pointer-events:none;border-radius:14px;padding:8px 11px;background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;font-size:12.5px;font-weight:800;box-shadow:0 14px 34px var(--accent-glow);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transform-origin:center;will-change:transform,opacity}
+  @keyframes fxNextPulse{0%,100%{box-shadow:0 0 0 0 var(--accent-glow)}50%{box-shadow:0 0 0 6px transparent}}
+  .fx-next-class{border:1.5px solid var(--primary)!important;animation:fxNextPulse 2.2s ease-in-out infinite}
+  .fx-daybar{height:7px;border-radius:999px;background:var(--border);overflow:hidden;margin:2px 0 10px}
+  .fx-daybar>div{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--primary),var(--primary-2));transition:width .8s cubic-bezier(.22,1,.36,1)}
+  @keyframes fxApprovedStrong{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(16,185,129,.75)}35%{transform:scale(1.045);box-shadow:0 0 0 9px rgba(16,185,129,.28),0 14px 34px rgba(16,185,129,.35)}70%{transform:scale(.995);box-shadow:0 0 0 5px rgba(16,185,129,.18)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+  /* Relleno verde inconfundible al aprobar: parte de fondo neutro y barre de izquierda a derecha */
+  .course-card.fx-just-approved,.hmap-node.fx-just-approved,.course-card.fx-just-unapproved,.hmap-node.fx-just-unapproved{position:relative;overflow:hidden;background:var(--surface-solid)!important}
+  .course-card.fx-just-approved>*,.hmap-node.fx-just-approved>*,.course-card.fx-just-unapproved>*,.hmap-node.fx-just-unapproved>*{position:relative;z-index:1}
+  .course-card.fx-just-approved::before,.hmap-node.fx-just-approved::before,.course-card.fx-just-unapproved::before,.hmap-node.fx-just-unapproved::before{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;background:linear-gradient(100deg,rgba(5,150,105,.42),rgba(16,185,129,.34) 55%,rgba(52,211,153,.26))}
+  @keyframes fxFillGreen{0%{transform:scaleX(0);opacity:1}72%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:.55}}
+  .course-card.fx-just-approved::before,.hmap-node.fx-just-approved::before{transform-origin:left center;animation:fxFillGreen .68s cubic-bezier(.22,1,.36,1) both}
+  @keyframes fxUnfillGreen{0%{transform:scaleX(1);opacity:.9}100%{transform:scaleX(0);opacity:.9}}
+  .course-card.fx-just-unapproved::before,.hmap-node.fx-just-unapproved::before{transform-origin:right center;animation:fxUnfillGreen .6s cubic-bezier(.22,1,.36,1) both}
+  @keyframes fxCheckPop{0%{transform:scale(0) rotate(-14deg);opacity:0}60%{transform:scale(1.28) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+  .fx-just-approved .badge.b-app,.fx-just-approved .mini-card-btn.is-app{animation:fxCheckPop .45s cubic-bezier(.34,1.56,.64,1) .38s both}
+  .fx-just-approved{animation:fxApprovedStrong .95s cubic-bezier(.22,1,.36,1) both!important;border-color:#10b981!important;z-index:6;position:relative}
+  @keyframes fxUnapprovedOut{0%{transform:scale(1.03);box-shadow:0 0 0 7px rgba(148,163,184,.35)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(148,163,184,0)}}
+  .fx-just-unapproved{animation:fxUnapprovedOut .7s ease-out both!important;z-index:6;position:relative}
+  /* Luz que pasa en gráficas: un solo barrido diagonal al entrar/cambiar, sin loop */
+  @keyframes fxShineSweep{0%{transform:translateX(-140%) skewX(-18deg);opacity:0}18%{opacity:1}100%{transform:translateX(260%) skewX(-18deg);opacity:0}}
+  .ov-bar-fill::after,.pro-progress>div::before,.hours-bar>div::after,.fx-daybar>div::after,.seg-meter-bar.filled::after,.seg-meter-bar.filled-green::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);transform:translateX(-140%) skewX(-18deg);animation:fxShineSweep .75s ease-out .12s 1 both}
+  .pro-progress>div,.hours-bar>div,.fx-daybar>div{overflow:hidden}
+  .fx-daybar>div{position:relative}
+  .seg-meter-bar.filled,.seg-meter-bar.filled-green{position:relative;overflow:hidden}
+  .seg-meter-bar.filled::after,.seg-meter-bar.filled-green::after{animation-delay:.2s}
+  /* Micro-rebote juguetón al tocar tarjetas */
+  .course-card,.hmap-node,.task-item{transition:transform .32s cubic-bezier(.34,1.56,.64,1),box-shadow .22s ease,border-color .22s ease,opacity .2s ease}
+  .course-card:active{transform:scale(.98)}
+  .hmap-node:active{transform:scale(.97)}
+  .task-item:active{transform:scale(.99)}
+  .due-chip{display:inline-flex;align-items:center;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:900;vertical-align:middle;background:var(--primary-soft);color:var(--primary)}
+  .due-chip.soon{background:rgba(245,158,11,.16);color:#b45309}
+  .due-chip.over{background:var(--red-bg);color:var(--red)}
+  body.dark-mode .due-chip.soon{color:#fbbf24}
+  .hmap-action-bar{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;display:flex;flex-direction:column;gap:8px;margin-top:10px;padding:10px;border-radius:16px;background:var(--surface);border:1.5px solid var(--glass-border);box-shadow:0 12px 32px rgba(0,0,0,.18);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+  .hmap-action-top{display:flex;gap:8px;align-items:center;min-width:0}
+  .hmap-action-name{flex:1;min-width:0;min-height:38px;padding:6px 4px;border:0;background:transparent;color:var(--text);font:inherit;font-size:13px;font-weight:900;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+  .hmap-action-name small{display:block;font-size:10.5px;font-weight:800;color:var(--text-muted)}
+  .hmap-action-close{flex:0 0 38px;width:38px;min-height:38px;padding:0;border-radius:12px}
+  .hmap-action-main{display:flex;gap:8px}
+  .hmap-action-main .btn{min-height:48px;flex:1;justify-content:center;font-size:14px}
+  .hmap-action-main .btn.is-approved-state{background:rgba(16,185,129,.16);color:#047857;border:1.5px solid rgba(16,185,129,.55)}
+  .hmap-action-main .btn.is-planned-state{background:rgba(37,99,235,.14);color:#1d4ed8;border:1.5px solid rgba(37,99,235,.5)}
+  body.dark-mode .hmap-action-main .btn.is-approved-state{color:#6ee7b7}
+  body.dark-mode .hmap-action-main .btn.is-planned-state{color:#93c5fd}
+  @keyframes fxUnlockGlow{0%{box-shadow:0 0 0 0 rgba(6,182,212,.55);transform:scale(1)}45%{box-shadow:0 0 0 7px rgba(6,182,212,0);transform:scale(1.035)}100%{box-shadow:none;transform:scale(1)}}
+  .fx-unlocked{animation:fxUnlockGlow .65s ease-out both;border-color:#06b6d4!important}
+  .fx-count{font-variant-numeric:tabular-nums;display:inline-block}
+  .task-title-fx{position:relative;display:inline-block;max-width:100%}
+  .task-title-fx::after{content:"";position:absolute;left:0;top:54%;height:2px;width:0;background:currentColor;border-radius:2px;transition:width .38s ease}
+  .task-item.done .task-title-fx::after,.task-item.fx-striking .task-title-fx::after{width:100%}
+  @keyframes fxTaskIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+  .fx-task-in{animation:fxTaskIn .34s ease-out both}
+  .tab-view-enter{animation:tabSlideFade .22s cubic-bezier(.22,1,.36,1) both}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    .fx-next-class{animation:none}
+  }
+</style>
+<style>
+/* ===== Liquid glass reforzado (22 dic 2026) ===== */
+/* Barra flotante: más gota, brillo especular superior */
+.bottom-nav-wrap{ bottom: 12px; left: 12px; right: 12px; }
+.bottom-nav{
+  border-radius: 32px;
+  background: linear-gradient(165deg, rgba(255,255,255,.66), rgba(255,255,255,.40) 55%, rgba(255,255,255,.52));
+  -webkit-backdrop-filter: blur(28px) saturate(210%);
+  backdrop-filter: blur(28px) saturate(210%);
+  box-shadow: 0 20px 46px rgba(24,16,40,.18),
+    inset 0 1.5px 0 rgba(255,255,255,.98),
+    inset 0 -1px 0 rgba(24,16,40,.06);
+  overflow: hidden;
+}
+.bottom-nav::before{
+  content:""; position:absolute; inset:0; pointer-events:none; z-index:0;
+  background: linear-gradient(115deg, rgba(255,255,255,.38), rgba(255,255,255,0) 46%);
+}
+body.dark-mode .bottom-nav{
+  background: linear-gradient(165deg, rgba(46,34,72,.72), rgba(16,12,26,.62) 58%, rgba(34,24,56,.68));
+  border-color: rgba(255,255,255,.26);
+  box-shadow: 0 20px 48px rgba(0,0,0,.72),
+    inset 0 1.5px 0 rgba(255,255,255,.30),
+    inset 0 -1px 0 rgba(255,255,255,.05);
+}
+body.dark-mode .bottom-nav::before{
+  background: linear-gradient(115deg, rgba(255,255,255,.16), rgba(255,255,255,0) 46%);
+}
+.liquid-pill-indicator{ border-radius: 25px; }
+/* Tarjeta flotante / modal de vidrio */
+.modal-card{
+  background: color-mix(in srgb, var(--surface-solid) 84%, transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  backdrop-filter: blur(26px) saturate(185%);
+  border: 1px solid color-mix(in srgb, #ffffff 55%, var(--glass-border));
+  box-shadow: 0 28px 64px rgba(24,16,40,.30), 0 6px 18px rgba(24,16,40,.14),
+    inset 0 1.5px 0 rgba(255,255,255,.85),
+    inset 0 -1px 0 rgba(255,255,255,.28);
+}
+body.dark-mode .modal-card{
+  background: color-mix(in srgb, var(--surface-solid) 88%, transparent);
+  border-color: rgba(255,255,255,.26);
+  box-shadow: 0 28px 64px rgba(0,0,0,.62),
+    inset 0 1.5px 0 rgba(255,255,255,.26),
+    inset 0 -1px 0 rgba(255,255,255,.05);
+}
+/* Drawer de ajustes de vidrio */
+.drawer-panel{
+  background: color-mix(in srgb, var(--surface-solid) 86%, transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  backdrop-filter: blur(26px) saturate(185%);
+  border-left: 1px solid color-mix(in srgb, #ffffff 50%, var(--glass-border));
+  box-shadow: -18px 0 48px rgba(24,16,40,.24), inset 1.5px 0 0 rgba(255,255,255,.55);
+}
+body.dark-mode .drawer-panel{
+  background: color-mix(in srgb, var(--surface-solid) 90%, transparent);
+  border-left-color: rgba(255,255,255,.24);
+  box-shadow: -18px 0 48px rgba(0,0,0,.6), inset 1.5px 0 0 rgba(255,255,255,.18);
+}
+/* Nav de escritorio y botones del header de vidrio */
+.desktop-nav{
+  background: color-mix(in srgb, var(--surface-solid) 55%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(190%);
+  backdrop-filter: blur(20px) saturate(190%);
+  border-radius: 999px; padding: 4px;
+  border: 1px solid color-mix(in srgb, #ffffff 55%, var(--glass-border));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 8px 24px rgba(24,16,40,.10);
+}
+.d-nav-btn{ border-radius: 999px; }
+.d-nav-btn.active{
+  background: linear-gradient(145deg, rgba(255,255,255,.92), rgba(255,255,255,.62));
+  box-shadow: 0 4px 14px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,.98);
+}
+body.dark-mode .d-nav-btn.active{
+  background: linear-gradient(145deg, rgba(255,255,255,.20), rgba(255,255,255,.08));
+  box-shadow: 0 4px 14px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,.32);
+}
+.hamburger-btn, .hdr-stat-pill{
+  background: color-mix(in srgb, var(--surface-solid) 58%, transparent);
+  border: 1px solid color-mix(in srgb, #ffffff 50%, var(--glass-border));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
+}
+.hamburger-btn{ border-radius: 999px; }
+.hdr-stat-pill{ border-radius: 999px; padding: 5px 10px; }
+/* Botones principales y chips activos: brillo de vidrio (sin blur extra) */
+.btn-primary{
+  background: linear-gradient(150deg,
+    color-mix(in srgb, var(--primary-2) 78%, #ffffff),
+    var(--primary-2) 42%, var(--primary));
+  box-shadow: 0 10px 26px var(--accent-glow),
+    inset 0 1.5px 0 rgba(255,255,255,.60),
+    inset 0 -1px 0 rgba(0,0,0,.16);
+}
+.chip.active{
+  background: linear-gradient(150deg,
+    color-mix(in srgb, var(--primary-2) 78%, #ffffff),
+    var(--primary-2) 42%, var(--primary));
+  box-shadow: 0 6px 18px var(--accent-glow),
+    inset 0 1.5px 0 rgba(255,255,255,.55),
+    inset 0 -1px 0 rgba(0,0,0,.14);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+  .modal-card, .drawer-panel, .desktop-nav{ background: var(--surface-solid); }
+  .bottom-nav{ background: rgba(255,255,255,.94); }
+  body.dark-mode .bottom-nav{ background: rgba(16,12,26,.96); }
+}
+</style>
+
+<style>
+/* ===== Liquid glass transparente de verdad (22 dic 2026, ajuste Leo) ===== */
+:root{
+  --surface: rgba(255,255,255,.34);
+  --surface-2: rgba(243,235,252,.40);
+}
+body.dark-mode{
+  --surface: rgba(18,14,28,.42);
+  --surface-2: rgba(28,22,43,.50);
+}
+header{
+  background: rgba(255,255,255,.30);
+  -webkit-backdrop-filter: blur(28px) saturate(205%);
+  backdrop-filter: blur(28px) saturate(205%);
+  box-shadow: 0 6px 24px rgba(24,16,40,.07), inset 0 1px 0 rgba(255,255,255,.85);
+}
+body.dark-mode header{
+  background: rgba(10,7,18,.34);
+  border-bottom-color: rgba(255,255,255,.20);
+  box-shadow: 0 8px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.20);
+}
+header .header-title, header .hdr-stat-pill{ text-shadow: 0 1px 10px rgba(255,255,255,.45); }
+body.dark-mode header .header-title, body.dark-mode header .hdr-stat-pill{ text-shadow: 0 1px 10px rgba(0,0,0,.45); }
+/* Tarjetas: vidrio que deja ver la aurora, ya no bloque de color */
+.card, .ov-card, .task-item{
+  background-color: rgba(255,255,255,.26);
+  background-image:
+    radial-gradient(280px circle at var(--mx, 30%) var(--my, -10%), rgba(255,255,255,.34), transparent 62%),
+    linear-gradient(135deg, rgba(255,255,255,.30), rgba(255,255,255,.05) 45%, rgba(255,255,255,.12));
+  -webkit-backdrop-filter: blur(26px) saturate(205%) brightness(1.03);
+  backdrop-filter: blur(26px) saturate(205%) brightness(1.03);
+}
+body.dark-mode .card, body.dark-mode .ov-card, body.dark-mode .task-item{
+  background-color: rgba(18,14,28,.40);
+  background-image:
+    radial-gradient(280px circle at var(--mx, 30%) var(--my, -10%), rgba(192,132,252,.12), transparent 62%),
+    linear-gradient(135deg, rgba(255,255,255,.07), rgba(255,255,255,.015) 45%, rgba(255,255,255,.04));
+}
+/* Barra flotante y gota transparentes */
+.bottom-nav{
+  background: linear-gradient(165deg, rgba(255,255,255,.32), rgba(255,255,255,.14) 55%, rgba(255,255,255,.22));
+  -webkit-backdrop-filter: blur(32px) saturate(220%);
+  backdrop-filter: blur(32px) saturate(220%);
+  border-color: rgba(255,255,255,.80);
+  box-shadow: 0 20px 46px rgba(24,16,40,.16),
+    inset 0 1.5px 0 rgba(255,255,255,.95),
+    inset 0 -1px 0 rgba(24,16,40,.05);
+}
+.bottom-nav::before{
+  background: linear-gradient(115deg, rgba(255,255,255,.42), rgba(255,255,255,0) 46%);
+}
+body.dark-mode .bottom-nav{
+  background: linear-gradient(165deg, rgba(70,52,110,.34), rgba(16,12,26,.22) 58%, rgba(52,38,84,.28));
+  border-color: rgba(255,255,255,.30);
+  box-shadow: 0 20px 48px rgba(0,0,0,.62),
+    inset 0 1.5px 0 rgba(255,255,255,.36),
+    inset 0 -1px 0 rgba(255,255,255,.06);
+}
+body.dark-mode .bottom-nav::before{
+  background: linear-gradient(115deg, rgba(255,255,255,.20), rgba(255,255,255,0) 46%);
+}
+.bottom-nav .nav-btn{ text-shadow: 0 1px 8px rgba(255,255,255,.55); }
+body.dark-mode .bottom-nav .nav-btn{ text-shadow: 0 1px 8px rgba(0,0,0,.45); }
+.liquid-pill-indicator{
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--primary) 18%, rgba(255,255,255,.30)),
+    color-mix(in srgb, var(--primary-2) 13%, rgba(255,255,255,.16)));
+  border-color: rgba(255,255,255,.85);
+  box-shadow: 0 4px 14px var(--accent-glow), inset 0 1.5px 0 rgba(255,255,255,.95);
+}
+body.dark-mode .liquid-pill-indicator{
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--primary) 26%, rgba(255,255,255,.07)),
+    color-mix(in srgb, var(--primary-2) 19%, rgba(255,255,255,.04)));
+  border-color: rgba(255,255,255,.34);
+  box-shadow: 0 4px 16px var(--accent-glow), inset 0 1.5px 0 rgba(255,255,255,.38);
+}
+/* Modal, drawer y toast: vidrio transparente con blur fuerte para el texto chico */
+.modal-card{
+  background: color-mix(in srgb, var(--surface-solid) 44%, transparent);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  backdrop-filter: blur(32px) saturate(200%);
+  border-color: rgba(255,255,255,.80);
+  box-shadow: 0 28px 64px rgba(24,16,40,.26), 0 6px 18px rgba(24,16,40,.12),
+    inset 0 1.5px 0 rgba(255,255,255,.90),
+    inset 0 -1px 0 rgba(255,255,255,.30);
+}
+body.dark-mode .modal-card{
+  background: color-mix(in srgb, var(--surface-solid) 48%, transparent);
+  border-color: rgba(255,255,255,.30);
+  box-shadow: 0 28px 64px rgba(0,0,0,.55),
+    inset 0 1.5px 0 rgba(255,255,255,.32),
+    inset 0 -1px 0 rgba(255,255,255,.06);
+}
+.modal-card > div:last-child:has(> .btn-primary),
+.modal-card > div:last-child:has(> div > .btn-primary){
+  background: color-mix(in srgb, var(--surface-solid) 42%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(195%);
+  backdrop-filter: blur(24px) saturate(195%);
+}
+.drawer-panel{
+  background: color-mix(in srgb, var(--surface-solid) 46%, transparent);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  backdrop-filter: blur(32px) saturate(200%);
+  border-left-color: rgba(255,255,255,.75);
+  box-shadow: -18px 0 48px rgba(24,16,40,.20), inset 1.5px 0 0 rgba(255,255,255,.70);
+}
+body.dark-mode .drawer-panel{
+  background: color-mix(in srgb, var(--surface-solid) 50%, transparent);
+  border-left-color: rgba(255,255,255,.28);
+  box-shadow: -18px 0 48px rgba(0,0,0,.52), inset 1.5px 0 0 rgba(255,255,255,.24);
+}
+.toast{
+  background: rgba(24,15,38,.42);
+  -webkit-backdrop-filter: blur(26px) saturate(205%);
+  backdrop-filter: blur(26px) saturate(205%);
+  border-color: rgba(255,255,255,.34);
+  text-shadow: 0 1px 8px rgba(0,0,0,.40);
+}
+.desktop-nav{
+  background: color-mix(in srgb, var(--surface-solid) 26%, transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(205%);
+  backdrop-filter: blur(26px) saturate(205%);
+  border-color: rgba(255,255,255,.75);
+}
+.d-nav-btn.active{
+  background: linear-gradient(145deg, rgba(255,255,255,.42), rgba(255,255,255,.20));
+  box-shadow: 0 4px 14px var(--accent-glow), inset 0 1.5px 0 rgba(255,255,255,.95);
+}
+body.dark-mode .d-nav-btn.active{
+  background: linear-gradient(145deg, rgba(255,255,255,.16), rgba(255,255,255,.06));
+  box-shadow: 0 4px 14px var(--accent-glow), inset 0 1.5px 0 rgba(255,255,255,.40);
+}
+.hamburger-btn, .hdr-stat-pill{
+  background: color-mix(in srgb, var(--surface-solid) 28%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(200%);
+  backdrop-filter: blur(20px) saturate(200%);
+  border-color: rgba(255,255,255,.70);
+}
+body.dark-mode .hamburger-btn, body.dark-mode .hdr-stat-pill{
+  border-color: rgba(255,255,255,.28);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+  header, .modal-card, .drawer-panel, .desktop-nav, .card, .ov-card, .task-item{ background: var(--surface-solid); }
+  .bottom-nav{ background: rgba(255,255,255,.94); }
+  body.dark-mode .bottom-nav{ background: rgba(16,12,26,.96); }
+  .toast{ background: rgba(24,15,38,.92); }
+}
+</style>
+
+<style>
+/* ===== Fondo con qué refractar (22 dic 2026) =====
+   Antes: aurora enorme con blur 52-65px -> tono parejo, el vidrio no se
+   percibía transparente. Ahora: manchas definidas y aurora más chica
+   detrás de header, tarjetas y barra flotante. */
+:root{
+  --bg-gradient:
+    radial-gradient(330px circle at 4% 0%, color-mix(in srgb, var(--primary) 46%, transparent) 0, color-mix(in srgb, var(--primary) 18%, transparent) 48%, transparent 72%),
+    radial-gradient(290px circle at 100% 14%, color-mix(in srgb, var(--primary-2) 40%, transparent) 0, transparent 72%),
+    radial-gradient(250px circle at 92% 56%, rgba(59,130,246,.34) 0, transparent 70%),
+    radial-gradient(290px circle at 0% 88%, color-mix(in srgb, var(--primary-2) 36%, transparent) 0, transparent 72%),
+    radial-gradient(250px circle at 74% 104%, color-mix(in srgb, var(--primary) 42%, transparent) 0, transparent 72%),
+    #f4effa;
+}
+body.dark-mode{
+  --bg-gradient:
+    radial-gradient(330px circle at 4% 0%, color-mix(in srgb, var(--primary) 52%, transparent) 0, color-mix(in srgb, var(--primary) 20%, transparent) 48%, transparent 72%),
+    radial-gradient(290px circle at 100% 14%, color-mix(in srgb, var(--primary-2) 46%, transparent) 0, transparent 72%),
+    radial-gradient(250px circle at 92% 56%, rgba(59,130,246,.40) 0, transparent 70%),
+    radial-gradient(290px circle at 0% 88%, color-mix(in srgb, var(--primary-2) 42%, transparent) 0, transparent 72%),
+    radial-gradient(250px circle at 74% 104%, color-mix(in srgb, var(--primary) 48%, transparent) 0, transparent 72%),
+    #05030a;
+}
+body::before, body::after{ filter: blur(34px); opacity: .50; }
+body::before{ width: 40vmax; height: 40vmax; left: -12vmax; top: -10vmax;
+  background: radial-gradient(circle, var(--primary) 0, transparent 66%); }
+body::after{ width: 36vmax; height: 36vmax; right: -10vmax; bottom: -8vmax;
+  background: radial-gradient(circle, var(--primary-2, #ec4899) 0, transparent 66%); }
+body.dark-mode::before, body.dark-mode::after{ opacity: .42; }
+/* Blur menor en el vidrio: las manchas y el contenido que pasa detrás
+   se reconocen, no se vuelven tono parejo */
+.card, .ov-card, .task-item{
+  -webkit-backdrop-filter: blur(16px) saturate(210%) brightness(1.05);
+  backdrop-filter: blur(16px) saturate(210%) brightness(1.05);
+}
+.bottom-nav, header, .modal-card, .drawer-panel, .toast, .desktop-nav{
+  -webkit-backdrop-filter: blur(20px) saturate(215%) brightness(1.05);
+  backdrop-filter: blur(20px) saturate(215%) brightness(1.05);
+}
+.bottom-nav{
+  border: 1px solid rgba(255,255,255,.92);
+  box-shadow: 0 20px 46px rgba(24,16,40,.18),
+    inset 0 1.5px 0 rgba(255,255,255,1),
+    inset 0 -1px 0 rgba(24,16,40,.07),
+    inset 1px 0 0 rgba(255,255,255,.55);
+}
+body.dark-mode .bottom-nav{
+  border-color: rgba(255,255,255,.42);
+  box-shadow: 0 20px 48px rgba(0,0,0,.62),
+    inset 0 1.5px 0 rgba(255,255,255,.50),
+    inset 0 -1px 0 rgba(255,255,255,.08),
+    inset 1px 0 0 rgba(255,255,255,.20);
+}
+.bottom-nav::before{
+  background: linear-gradient(115deg, rgba(255,255,255,.52), rgba(255,255,255,0) 44%);
+}
+body.dark-mode .bottom-nav::before{
+  background: linear-gradient(115deg, rgba(255,255,255,.28), rgba(255,255,255,0) 44%);
+}
+.modal-card{ border-color: rgba(255,255,255,.92); }
+body.dark-mode .modal-card{ border-color: rgba(255,255,255,.42); }
+@media print{ body::before, body::after{ display:none !important; } }
 </style>
 </head>
 <body>
@@ -998,6 +1437,9 @@
 </div>
 <div class="modal-backdrop" id="currentScheduleModal" onclick="if(event.target===this) closeModal('currentScheduleModal')">
   <div class="modal-card" id="currentScheduleModalBody"></div>
+</div>
+<div class="modal-backdrop" id="monthDayModal" onclick="if(event.target===this) closeModal('monthDayModal')">
+  <div class="modal-card" id="monthDayModalBody"></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -1434,6 +1876,10 @@ let plannerGroupDraft = {
   }
 };
 let currentCalMode = "agenda";
+let monthViewCursor = null;
+let monthViewDir = 0;
+let monthAnimateNext = true;
+let selectedMonthDayKey = "";
 let taskFilter = "pending";
 let taskCourseFilter = "all";
 let currentScheduleDraft = null;
@@ -1490,6 +1936,85 @@ function restoreFromIndexedDBIfNeeded() {
   } catch (e) {}
 }
 
+
+/* === Animaciones con vida: helpers (no tocan datos) === */
+let fxLastTap=null, fxPending=null, fxCountPrev={}, fxTabDir=1;
+document.addEventListener("click",e=>{
+  const card=e.target.closest(".course-card,.hmap-node,.task-item,.card,.badge");
+  const el=card||e.target.closest("button");
+  if(el){const r=el.getBoundingClientRect();fxLastTap={rect:{left:r.left,top:r.top,width:r.width,height:r.height},at:Date.now()};}
+},true);
+function fxReduced(){return window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;}
+function fxPop(el){if(!el||fxReduced())return;el.classList.remove("fx-pop");void el.offsetWidth;el.classList.add("fx-pop");setTimeout(()=>el.classList.remove("fx-pop"),420);}
+let fxDeferredApproved=null;
+function fxRunApproved(fx){
+  const cls=fx.type==="approved"?"fx-just-approved":"fx-just-unapproved";
+  const targets=document.querySelectorAll(`[data-node-id="${fx.cid}"],[data-course-id="${fx.cid}"]`);
+  if(!targets.length&&fx.rect)fxFly((fx.type==="approved"?"✓ ":"")+fx.label,fx.rect,document.getElementById("nav-map"),false);
+  targets.forEach(el=>{
+    el.classList.remove("dimmed");
+    const r=el.getBoundingClientRect();
+    if(r.bottom<70||r.top>innerHeight-90)el.scrollIntoView({block:"center",behavior:fxReduced()?"auto":"smooth"});
+    el.classList.remove("fx-just-approved","fx-just-unapproved");void el.offsetWidth;el.classList.add(cls);
+    setTimeout(()=>el.classList.remove(cls),1400);
+  });
+  (fx.unlockIds||[]).slice(0,10).forEach((id,i)=>{
+    document.querySelectorAll(`[data-node-id="${id}"],[data-course-id="${id}"]`).forEach(el=>{
+      el.classList.remove("dimmed");el.style.animationDelay=(250+i*90)+"ms";
+      el.classList.remove("fx-unlocked");void el.offsetWidth;el.classList.add("fx-unlocked");
+      setTimeout(()=>{el.classList.remove("fx-unlocked");el.style.animationDelay="";},1800+i*90);
+    });
+  });
+}
+function fxFly(label,fromRect,targetEl,dirDown=true){
+  if(fxReduced()||!fromRect)return;
+  const vw=innerWidth,vh=innerHeight;
+  let tx=vw/2,ty=dirDown?vh-92:70;
+  if(targetEl){const r=targetEl.getBoundingClientRect();if(r.bottom>0&&r.top<vh){tx=r.left+r.width/2;ty=r.top+Math.min(26,r.height/2);}}
+  const g=document.createElement("div");g.className="fx-ghost";g.textContent=label;
+  const w=Math.min(Math.max(fromRect.width,90),260);
+  g.style.left=(fromRect.left+fromRect.width/2-w/2)+"px";g.style.top=fromRect.top+"px";g.style.width=w+"px";
+  document.body.appendChild(g);
+  const dx=tx-(fromRect.left+fromRect.width/2),dy=ty-(fromRect.top+14);
+  const lift=-Math.min(70,Math.max(24,Math.abs(dx)*.18));
+  g.animate([
+    {transform:"translate(0,0) scale(1) rotate(0deg)",opacity:1},
+    {transform:`translate(${dx*.45}px,${dy*.35+lift}px) scale(.55) rotate(-4deg)`,opacity:.96,offset:.48},
+    {transform:`translate(${dx}px,${dy}px) scale(.16) rotate(3deg)`,opacity:.25}
+  ],{duration:620,easing:"cubic-bezier(.22,.9,.32,1)"}).onfinish=()=>{g.remove();fxPop(targetEl);};
+}
+function fxAfterRender(){
+  // números que cuentan solo si cambió el valor
+  document.querySelectorAll("[data-fx-count]").forEach(el=>{
+    const key=el.getAttribute("data-fx-count"),val=parseFloat(el.getAttribute("data-fx-value"))||0;
+    const dec=parseInt(el.getAttribute("data-fx-dec")||"0",10);
+    const prev=fxCountPrev[key];fxCountPrev[key]=val;
+    if(prev===undefined||prev===val||fxReduced()){el.textContent=val.toFixed(dec);return;}
+    const t0=performance.now(),dur=540;
+    const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=(prev+(val-prev)*e).toFixed(dec);if(k<1)requestAnimationFrame(step);};
+    requestAnimationFrame(step);
+  });
+  document.querySelectorAll(".fx-daybar>div[data-fx-width]").forEach(el=>{requestAnimationFrame(()=>{el.style.width=el.getAttribute("data-fx-width")+"%";});});
+  if(!fxPending)return;const fx=fxPending;fxPending=null;
+  requestAnimationFrame(()=>{
+    if(fx.type==="planned-add"){
+      const target=document.getElementById("nav-planner")||document.querySelector(".badge.b-plan");
+      fxFly(fx.label,fx.rect,target,true);
+    }else if(fx.type==="planned-remove"){
+      fxFly(fx.label,fx.rect,document.getElementById("nav-map"),false);
+    }else if(fx.type==="group-add"){
+      const target=document.querySelector(".sticky-col .card")||document.getElementById("nav-planner");
+      fxFly(fx.label,fx.rect,target,true);
+    }else if(fx.type==="approved"||fx.type==="unapproved"){
+      const modal=document.getElementById("detailModal");
+      if(modal&&modal.classList.contains("open")){fxDeferredApproved=fx;return;}
+      fxRunApproved(fx);
+    }else if(fx.type==="task"){
+      document.querySelectorAll(`[data-task-id="${fx.tid}"]`).forEach(el=>el.classList.add("fx-task-in"));
+    }
+  });
+}
+
 function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1537,6 +2062,7 @@ function handleSearchInput(el) {
 }
 
 function switchTab(tab) {
+  fxTabDir = TAB_ORDER.indexOf(tab) >= TAB_ORDER.indexOf(currentTab) ? 1 : -1;
   currentTab = tab;
   document.querySelectorAll(".d-nav-btn").forEach(b => b.classList.toggle("active", b.id === "dnav-" + tab));
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.id === "nav-" + tab));
@@ -1556,12 +2082,53 @@ function updateLiquidDockIndicator(tab) {
   }
 }
 
+/* Tarjeta flotante: el backdrop sigue al visualViewport para que el teclado
+   no tape campos ni el botón Guardar; el campo enfocado se desplaza a la vista. */
+function syncModalViewport() {
+  const vv = window.visualViewport;
+  const root = document.documentElement.style;
+  if (vv) {
+    root.setProperty("--modal-vv-height", Math.round(vv.height) + "px");
+    root.setProperty("--modal-vv-top", Math.round(vv.offsetTop) + "px");
+  } else {
+    root.removeProperty("--modal-vv-height");
+    root.removeProperty("--modal-vv-top");
+  }
+}
+function scrollModalFieldIntoView(el) {
+  if (!el || !el.closest || !el.closest(".modal-card")) return;
+  const behavior = (typeof fxReduced === "function" && fxReduced()) ? "auto" : "smooth";
+  try { el.scrollIntoView({ block: "center", behavior }); } catch (e) { el.scrollIntoView(); }
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", () => {
+    syncModalViewport();
+    const active = document.activeElement;
+    if (active && active.closest && active.closest(".modal-card")) {
+      setTimeout(() => scrollModalFieldIntoView(active), 60);
+    }
+  });
+  window.visualViewport.addEventListener("scroll", syncModalViewport);
+}
+window.addEventListener("orientationchange", () => setTimeout(syncModalViewport, 120));
+document.addEventListener("focusin", (e) => {
+  const t = e.target;
+  if (t && t.matches && t.matches(".modal-card input, .modal-card select, .modal-card textarea")) {
+    syncModalViewport();
+    setTimeout(() => scrollModalFieldIntoView(t), 90);
+    setTimeout(() => scrollModalFieldIntoView(t), 340);
+  }
+});
+syncModalViewport();
+
 function openModal(id) {
+  syncModalViewport();
   const el = document.getElementById(id);
   if (el) el.classList.add("open");
 }
 
 function closeModal(id) {
+  if(id==="detailModal"&&fxDeferredApproved){const fx=fxDeferredApproved;fxDeferredApproved=null;setTimeout(()=>fxRunApproved(fx),120);}
   const el = document.getElementById(id);
   if (el) el.classList.remove("open");
 }
@@ -1783,9 +2350,12 @@ function toggleApproved(cid) {
   const idx = state.approvedIds.indexOf(cid);
   if (idx >= 0) {
     state.approvedIds.splice(idx, 1);
+    fxPending={type:"unapproved",cid,label:getCourse(cid)?.name||"",rect:fxLastTap&&Date.now()-fxLastTap.at<1500?fxLastTap.rect:null,unlockIds:[]};
     showToast("Materia desmarcada", true);
   } else {
+    const beforeUnlocked = new Set(COURSES.filter(c=>isCourseUnlocked(c)).map(c=>c.id));
     state.approvedIds.push(cid);
+    fxPending={type:"approved",cid,label:getCourse(cid)?.name||"",rect:fxLastTap&&Date.now()-fxLastTap.at<1500?fxLastTap.rect:null,unlockIds:COURSES.filter(c=>!beforeUnlocked.has(c.id)&&isCourseUnlocked(c)&&!state.approvedIds.includes(c.id)).map(c=>c.id)};
     state.currentIds = state.currentIds.filter(x => x !== cid);
     state.plannedIds = state.plannedIds.filter(x => x !== cid);
     state.failedIds = state.failedIds.filter(x => x !== cid);
@@ -1801,9 +2371,11 @@ function togglePlanned(cid) {
   const idx = state.plannedIds.indexOf(cid);
   if (idx >= 0) {
     state.plannedIds.splice(idx, 1);
+    fxPending={type:"planned-remove",label:getCourse(cid)?.name||"Materia",rect:fxLastTap&&Date.now()-fxLastTap.at<1500?fxLastTap.rect:null};
     showToast("Quitada del planeador", true);
   } else {
     state.plannedIds.push(cid);
+    fxPending={type:"planned-add",label:getCourse(cid)?.name||"Materia",rect:fxLastTap&&Date.now()-fxLastTap.at<1500?fxLastTap.rect:null};
     state.currentIds = state.currentIds.filter(x => x !== cid);
     showToast("Agregada al planeador", true);
   }
@@ -1943,6 +2515,9 @@ function renderTodayTab() {
     .slice(0, 6);
 
   const quote = PSYCH_QUOTES[now.getDate() % PSYCH_QUOTES.length];
+  const nowMin = now.getHours()*60+now.getMinutes();
+  const nextClass = todayClasses.find(i=>timeToMin(i.slot.end)>nowMin) || null;
+  const dayPct = todayClasses.length ? Math.round(todayClasses.filter(i=>timeToMin(i.slot.end)<=nowMin).length/todayClasses.length*100) : Math.round(nowMin/1440*100);
 
   return `
     <div class="tab-view-enter">
@@ -1979,12 +2554,15 @@ function renderTodayTab() {
         <div class="card">
           <div class="section-title">
             <span>Clases de Hoy ${todayName ? `(${todayName})` : ""}</span>
-            <button class="btn btn-outline btn-sm" onclick="switchTab('current')">Horario</button>
+            <span class="row-flex" style="gap:6px;">
+              <button class="btn btn-outline btn-sm" onclick="openMonthView()">📅 Mes</button>
+              <button class="btn btn-outline btn-sm" onclick="switchTab('current')">Horario</button>
+            </span>
           </div>
-          ${todayClasses.length ? todayClasses.map(item => {
+          ${todayClasses.length ? `<div class="fx-daybar" role="img" aria-label="Avance del día ${dayPct} por ciento"><div data-fx-width="${dayPct}"></div></div>` + todayClasses.map(item => {
             const mod = getModalityMeta(item.modality);
             return `
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:8px;">
+              <div class="${nextClass&&item.course.id===nextClass.course.id&&item.slot.start===nextClass.slot.start?'fx-next-class':''}" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:8px;">
                 <div>
                   <strong style="font-size:13.5px;">${escapeHtml(item.course.name)}</strong>
                   <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">
@@ -2017,7 +2595,7 @@ function renderTodayTab() {
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:9px;width:100%;min-width:0;">
                   <div style="min-width:0;">
                     <div style="font-size:13px;font-weight:800;">${escapeHtml(t.title)}</div>
-                    <div style="font-size:11px;color:var(--text-muted);">${c ? escapeHtml(c.name) : "General"}${t.due ? " · " + formatDateTime(t.due) : ""}</div>
+                    <div style="font-size:11px;color:var(--text-muted);">${c ? escapeHtml(c.name) : "General"}${t.due ? " · " + formatDateTime(t.due) : ""}${taskDueChip(t)}</div>
                     ${t.notes ? `<div style="font-size:11px;color:var(--primary);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📝 ${escapeHtml(t.notes)}</div>` : ""}
                   </div>
                   <span style="font-size:12px;font-weight:800;color:var(--text-muted);flex-shrink:0;">Ver ›</span>
@@ -2050,7 +2628,7 @@ function renderCourseCard(c) {
   const grade = state.grades?.[c.id];
 
   return `
-    <div class="${cls}" onclick="openCourseDetail('${c.id}')">
+    <div class="${cls}" data-course-id="${c.id}" onclick="openCourseDetail('${c.id}')">
       <div class="course-cred-strip">
         <strong style="font-size:16px;">${c.credits}</strong>
         <span style="font-size:9.5px;font-weight:700;">CRÉD</span>
@@ -2074,6 +2652,22 @@ function renderCourseCard(c) {
       </div>
     </div>
   `;
+}
+
+function hmapActionBarHtml(cid) {
+  const c = getCourse(cid);
+  if (!c) return "";
+  const isApp = state.approvedIds.includes(cid);
+  const isPlan = state.plannedIds.includes(cid);
+  const status = isApp ? "✓ Aprobada · toca el nombre para ver detalle" : (isPlan ? "✓ En tu planeador · toca el nombre para ver detalle" : "Toca el nombre para ver detalle");
+  return `<div class="hmap-action-top">
+      <button type="button" class="hmap-action-name" onclick="openCourseDetail('${cid}')" aria-label="Ver detalle de ${escapeHtml(c.name)}">${escapeHtml(c.name)} ›<small>${status}</small></button>
+      <button type="button" class="btn btn-outline hmap-action-close" onclick="clearMatrixSelection();" aria-label="Deseleccionar materia" title="Deseleccionar">✕</button>
+    </div>
+    <div class="hmap-action-main">
+      <button type="button" class="btn ${isApp ? 'is-approved-state' : 'btn-green'}" aria-pressed="${isApp}" onclick="toggleApproved('${cid}')">${isApp ? '↩ Desaprobar' : '✓ Aprobar'}</button>
+      <button type="button" class="btn ${isPlan ? 'is-planned-state' : 'btn-blue'}" aria-pressed="${isPlan}" ${isApp ? 'disabled title="Ya está aprobada"' : ''} onclick="togglePlanned('${cid}')">${isPlan ? 'Quitar del plan' : '+ Planear'}</button>
+    </div>`;
 }
 
 function renderMapTab() {
@@ -2107,7 +2701,7 @@ function renderMapTab() {
       <div class="overview-grid-2x2">
         <div class="ov-card">
           <div class="ov-top"><span>Progreso Total</span><span class="badge b-app">${pct}%</span></div>
-          <div class="ov-big">${appCreds} <span class="muted-unit">/ ${TOTAL_CREDITS_PLAN} cr.</span></div>
+          <div class="ov-big"><span class="fx-count" data-fx-count="approvedCredits" data-fx-value="${appCreds}">${appCreds}</span> <span class="muted-unit">/ ${TOTAL_CREDITS_PLAN} cr.</span></div>
           <div class="ov-bar-track"><div class="ov-bar-fill" style="width:${pct}%;"></div></div>
         </div>
         <div class="ov-card">
@@ -2163,12 +2757,7 @@ function renderMapTab() {
               ? `Seriación de <strong>${escapeHtml(getCourse(selectedMatrixCourseId)?.name || "")}</strong> · <span style="color:#d97706;font-weight:800;">--- Prerrequisitos</span> · <span style="color:#0891b2;font-weight:800;">--- Desbloquea</span>`
               : "Toca cualquier materia para ver sus flechas curvas de seriación."}
           </span>
-          ${selectedMatrixCourseId ? `
-            <div class="row-flex" style="gap:6px;">
-              <button class="btn btn-primary btn-sm" onclick="openCourseDetail('${selectedMatrixCourseId}')">Abrir detalle</button>
-              <button class="btn btn-outline btn-sm" onclick="clearMatrixSelection();">✕ Deseleccionar</button>
-            </div>
-          ` : ""}
+
         </div>
 
         <div class="hmap-outer" id="hmapOuter" onclick="if(event.target===this || event.target.id==='hmapCanvasWrap' || event.target.classList.contains('hmap-levels-row')){ clearMatrixSelection(); }">
@@ -2214,9 +2803,7 @@ function renderMapTab() {
                                     <span>${c.credits} cr.</span>
                                     <span>${isApp ? '✓' : (isCurr ? 'Cursando' : (isPlan ? 'Plan' : (!unlocked ? '🔒' : 'Disp.')))}</span>
                                   </div>
-                                  ${selectedMatrixCourseId === c.id ? `
-                                    <button type="button" class="mini-card-btn is-route hmap-detail-btn" style="width:100%;justify-content:center;margin-top:5px;padding:2px 5px;font-size:9.5px;" onclick="event.stopPropagation(); openCourseDetail('${c.id}')">Ver detalle ›</button>
-                                  ` : ""}
+
                                 </div>
                               `;
                             }).join("")}
@@ -2229,6 +2816,9 @@ function renderMapTab() {
               }).join("")}
             </div>
           </div>
+        </div>
+        <div class="hmap-action-bar" id="hmapActionBar" style="${selectedMatrixCourseId?'':'display:none;'}">
+          ${selectedMatrixCourseId ? hmapActionBarHtml(selectedMatrixCourseId) : ""}
         </div>
       ` : `
         ${levels.map(lvl => {
@@ -2260,18 +2850,9 @@ function updateMatrixSelectionUI() {
   wrap.querySelectorAll(".hmap-node").forEach(node => {
     const id = node.getAttribute("data-node-id");
     node.classList.remove("is-selected", "is-prereq-rel", "is-unlock-rel", "dimmed");
-    const oldBtn = node.querySelector(".hmap-detail-btn");
-    if (oldBtn) oldBtn.remove();
     if (!selectedMatrixCourseId) return;
     if (id === selectedMatrixCourseId) {
       node.classList.add("is-selected");
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "mini-card-btn is-route hmap-detail-btn";
-      btn.style.cssText = "width:100%;justify-content:center;margin-top:5px;padding:2px 5px;font-size:9.5px;";
-      btn.textContent = "Ver detalle ›";
-      btn.addEventListener("click", (e) => { e.stopPropagation(); openCourseDetail(id); });
-      node.appendChild(btn);
     } else if (relSets.prereqSet.has(id)) node.classList.add("is-prereq-rel");
     else if (relSets.unlockSet.has(id)) node.classList.add("is-unlock-rel");
     else node.classList.add("dimmed");
@@ -2281,15 +2862,17 @@ function updateMatrixSelectionUI() {
   if (legend) {
     if (selectedMatrixCourseId) {
       const name = escapeHtml(getCourse(selectedMatrixCourseId)?.name || "");
-      legend.innerHTML = `
-        <span>Seriación de <strong>${name}</strong> · <span style="color:#d97706;font-weight:800;">--- Prerrequisitos</span> · <span style="color:#0891b2;font-weight:800;">--- Desbloquea</span></span>
-        <div class="row-flex" style="gap:6px;">
-          <button class="btn btn-primary btn-sm" onclick="openCourseDetail('${selectedMatrixCourseId}')">Abrir detalle</button>
-          <button class="btn btn-outline btn-sm" onclick="clearMatrixSelection();">✕ Deseleccionar</button>
-        </div>`;
+      legend.innerHTML = `<span>Seriación de <strong>${name}</strong> · <span style="color:#d97706;font-weight:800;">--- Prerrequisitos</span> · <span style="color:#0891b2;font-weight:800;">--- Desbloquea</span></span>`;
     } else {
       legend.innerHTML = `<span>Toca cualquier materia para ver sus flechas curvas de seriación.</span>`;
     }
+  }
+  const bar=document.getElementById("hmapActionBar");
+  if(bar){
+    if(selectedMatrixCourseId){
+      bar.style.display="flex";
+      bar.innerHTML=hmapActionBarHtml(selectedMatrixCourseId);
+    }else{bar.style.display="none";bar.innerHTML="";}
   }
   requestAnimationFrame(drawHorizontalMapArrows);
 }
@@ -2698,51 +3281,294 @@ function renderVisualCalendarGrid(entries) {
   `;
 }
 
+/* === Vista de mes limpia: carga por color, tap = tarjeta flotante del día ===
+   Solo usa datos que Leo ya tiene (horario actual + tareas). Nada se guarda:
+   el cursor del mes y el día elegido viven solo en esta sesión. */
+function monthKeyOf(y, m, d) {
+  return y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+}
+function monthParseKey(key) {
+  const m = String(key || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+}
+function monthClassesForDate(date) {
+  const jsDay = date.getDay();
+  if (jsDay < 1 || jsDay > 6) return [];
+  const dayName = DAYS[jsDay - 1];
+  const out = [];
+  (state.currentSchedule || []).forEach(item => {
+    if (item.modality === "virtual") return;
+    const c = getCourse(item.courseId);
+    if (!c) return;
+    (item.slots || []).forEach(sl => {
+      if (sl.day === dayName) out.push({ course: c, teacher: item.teacher || "", room: item.room || "", modality: item.modality || "presencial", slot: sl });
+    });
+  });
+  out.sort((a, b) => timeToMin(a.slot.start) - timeToMin(b.slot.start));
+  return out;
+}
+function monthTasksForDate(key, includeDone) {
+  return (state.tasks || [])
+    .filter(t => t.due && String(t.due).slice(0, 10) === key && (includeDone || !t.done))
+    .sort((a, b) => String(a.due).localeCompare(String(b.due)));
+}
+/* Carga del día: rojo si hay entrega; ámbar si hay 3+ clases o 6+ horas de clase;
+   verde tranquilo en cualquier otro caso (incluye día libre). */
+function monthLoadLevel(classCount, classMinutes, taskCount) {
+  if (taskCount > 0) return "delivery";
+  if (classCount >= 3 || classMinutes >= 360) return "busy";
+  return "calm";
+}
+function monthDayInfo(date) {
+  const key = monthKeyOf(date.getFullYear(), date.getMonth(), date.getDate());
+  const classes = monthClassesForDate(date);
+  const minutes = classes.reduce((acc, i) => acc + Math.max(0, timeToMin(i.slot.end) - timeToMin(i.slot.start)), 0);
+  const tasks = monthTasksForDate(key, false);
+  return { date, key, classes, minutes, tasks, level: monthLoadLevel(classes.length, minutes, tasks.length) };
+}
+/* Entregas en días seguidos a partir de llaves YYYY-MM-DD (fecha local, sin desfase). */
+function monthConsecutiveDeliveryRuns(keys) {
+  const uniq = Array.from(new Set(keys)).sort();
+  const runs = [];
+  let run = [];
+  uniq.forEach(k => {
+    const prev = run.length ? monthParseKey(run[run.length - 1]) : null;
+    const cur = monthParseKey(k);
+    if (prev && cur && Math.round((cur - prev) / 86400000) === 1) run.push(k);
+    else { if (run.length >= 2) runs.push(run); run = [k]; }
+  });
+  if (run.length >= 2) runs.push(run);
+  return runs;
+}
+function monthWeekReading(year, month) {
+  const first = new Date(year, month, 1);
+  const last = new Date(year, month + 1, 0);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const isCurrentMonth = year === now.getFullYear() && month === now.getMonth();
+  const monday = new Date(year, month, 1 - ((first.getDay() + 6) % 7));
+  const weeks = [];
+  const deliveryKeys = [];
+  let hasFixedSchedule = false;
+  for (let wStart = new Date(monday); wStart <= last; wStart.setDate(wStart.getDate() + 7)) {
+    const days = [];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(wStart.getFullYear(), wStart.getMonth(), wStart.getDate() + i);
+      const info = monthDayInfo(d);
+      days.push(info);
+      if (info.classes.length) hasFixedSchedule = true;
+      if (d >= first && d <= last) info.tasks.forEach(() => deliveryKeys.push(info.key));
+    }
+    const classCount = days.reduce((a, x) => a + x.classes.length, 0);
+    const minutes = days.reduce((a, x) => a + x.minutes, 0);
+    const taskCount = days.reduce((a, x) => a + x.tasks.length, 0);
+    const busyDays = days.filter(x => x.level === "busy").length;
+    weeks.push({
+      start: days[0].date, end: days[6].date, classCount, minutes, taskCount, busyDays,
+      score: taskCount * 4 + busyDays * 1.5 + classCount * 0.35 + minutes / 600
+    });
+  }
+  const candidates = isCurrentMonth ? weeks.filter(w => w.end >= today) : weeks;
+  const pool = candidates.length ? candidates : weeks;
+  const lightest = pool.slice().sort((a, b) => (a.score - b.score) || (a.start - b.start))[0] || null;
+  let runs = monthConsecutiveDeliveryRuns(deliveryKeys);
+  if (isCurrentMonth) runs = runs.filter(r => monthParseKey(r[r.length - 1]) >= today);
+  return {
+    lightest,
+    run: runs[0] || null,
+    hasData: hasFixedSchedule || deliveryKeys.length > 0
+  };
+}
+function monthShortDate(date) {
+  return date.toLocaleDateString("es-MX", { day: "numeric", month: "short" }).replace(".", "");
+}
+function setCurrentCalMode(mode) {
+  currentCalMode = mode;
+  if (mode === "month") monthAnimateNext = true;
+  render(true);
+}
+function openMonthView() {
+  const now = new Date();
+  currentCalMode = "month";
+  monthViewCursor = { y: now.getFullYear(), m: now.getMonth() };
+  monthViewDir = 0;
+  monthAnimateNext = true;
+  switchTab("current");
+}
+function changeMonthView(delta) {
+  const now = new Date();
+  const cur = monthViewCursor || { y: now.getFullYear(), m: now.getMonth() };
+  const next = new Date(cur.y, cur.m + delta, 1);
+  monthViewCursor = { y: next.getFullYear(), m: next.getMonth() };
+  monthViewDir = delta > 0 ? 1 : -1;
+  monthAnimateNext = true;
+  render(true);
+}
+function goMonthToday() {
+  const now = new Date();
+  monthViewCursor = { y: now.getFullYear(), m: now.getMonth() };
+  monthViewDir = 0;
+  monthAnimateNext = true;
+  selectedMonthDayKey = monthKeyOf(now.getFullYear(), now.getMonth(), now.getDate());
+  render(true);
+  setTimeout(() => fxPop(document.querySelector(`[data-month-day="${selectedMonthDayKey}"]`)), 60);
+}
 function renderCurrentMonthCalendar() {
   const now = new Date();
-  const year = now.getFullYear();
-  const month = now.getMonth();
+  const todayKey = monthKeyOf(now.getFullYear(), now.getMonth(), now.getDate());
+  if (!monthViewCursor) monthViewCursor = { y: now.getFullYear(), m: now.getMonth() };
+  const { y: year, m: month } = monthViewCursor;
+  const animate = monthAnimateNext;
+  monthAnimateNext = false;
+  const dirCls = monthViewDir > 0 ? "month-slide-next" : (monthViewDir < 0 ? "month-slide-prev" : "");
+  monthViewDir = 0;
+
   const firstDay = new Date(year, month, 1);
   const startOffset = (firstDay.getDay() + 6) % 7;
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const cells = [];
+  const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+  const levelLabel = { calm: "tranquilo", busy: "cargado", delivery: "con entrega" };
 
-  for (let i = 0; i < startOffset; i++) cells.push({ day: null });
-  for (let d = 1; d <= daysInMonth; d++) {
-    const dt = new Date(year, month, d);
-    const jsDay = dt.getDay();
-    const dayName = jsDay >= 1 && jsDay <= 6 ? DAYS[jsDay - 1] : null;
-    const classes = [];
-    if (dayName) {
-      state.currentSchedule.forEach(item => {
-        if (item.modality === "virtual") return;
-        const c = getCourse(item.courseId);
-        if (c && (item.slots || []).some(s => s.day === dayName)) classes.push(c.name);
-      });
-    }
-    const isoPrefix = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-    const dayTasks = state.tasks.filter(t => !t.done && t.due && t.due.startsWith(isoPrefix));
-    cells.push({ day: d, isToday: d === now.getDate(), classes, dayTasks });
+  const cellsHtml = [];
+  for (let i = 0; i < totalCells; i++) {
+    const date = new Date(year, month, 1 - startOffset + i);
+    const info = monthDayInfo(date);
+    const inMonth = date.getMonth() === month;
+    const isToday = info.key === todayKey;
+    const isSelected = info.key === selectedMonthDayKey;
+    const classDots = Array.from({ length: Math.min(4, info.classes.length) }, () => `<span class="month-class-dot"></span>`).join("");
+    const aria = `${date.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" })}: ${info.classes.length} clase(s), ${info.tasks.length} entrega(s), día ${levelLabel[info.level]}`;
+    cellsHtml.push(`
+      <button type="button" data-month-day="${info.key}" aria-label="${escapeHtml(aria)}" aria-pressed="${isSelected}"
+        class="month-cal-cell load-${info.level}${inMonth ? "" : " other-month"}${isToday ? " is-today" : ""}${isSelected ? " is-selected" : ""}"
+        style="--mi:${Math.min(i, 18)}" onclick="openMonthDay('${info.key}')">
+        ${info.tasks.length > 1 ? `<span class="month-task-count">${info.tasks.length}</span>` : ""}
+        <span class="month-day-num">${date.getDate()}</span>
+        <span class="month-dots"><span class="month-load-dot ${info.level}"></span>${classDots}</span>
+      </button>`);
   }
 
+  const reading = monthWeekReading(year, month);
+  let readingHtml;
+  if (!reading.hasData) {
+    readingHtml = `Todavía no hay horario fijo ni entregas anotadas para leer el mes. En cuanto agregues, aquí te digo qué semana se ve más ligera.`;
+  } else {
+    const w = reading.lightest;
+    readingHtml = `Semana más ligera: <strong>${monthShortDate(w.start)} – ${monthShortDate(w.end)}</strong> · ${w.classCount} clase(s)${w.taskCount ? ` y ${w.taskCount} entrega(s)` : ", sin entregas"}. Buen hueco para respirar o adelantar tantito, sin prisa.`;
+    if (reading.run) {
+      const runDates = reading.run.map(k => monthParseKey(k));
+      const runTxt = runDates.map(d => d.getDate()).join(", ").replace(/, ([^,]*)$/, " y $1") +
+        " de " + runDates[runDates.length - 1].toLocaleDateString("es-MX", { month: "long" });
+      readingHtml += `<div style="margin-top:6px;">Entregas seguidas el <strong>${escapeHtml(runTxt)}</strong>: si adelantas una tantito antes, se siente menos pesado.</div>`;
+    }
+  }
+
+  const title = firstDay.toLocaleDateString("es-MX", { month: "long", year: "numeric" });
   return `
-    <div style="font-size:13px;font-weight:800;margin-bottom:8px;text-transform:capitalize;">
-      ${now.toLocaleDateString("es-MX", { month: "long", year: "numeric" })}
+    <div class="month-toolbar">
+      <button type="button" class="month-nav-btn" aria-label="Mes anterior" onclick="changeMonthView(-1)">‹</button>
+      <div class="month-title">${escapeHtml(title)}</div>
+      <button type="button" class="month-today-btn" onclick="goMonthToday()">Hoy</button>
+      <button type="button" class="month-nav-btn" aria-label="Mes siguiente" onclick="changeMonthView(1)">›</button>
     </div>
-    <div class="month-cal-grid">
-      ${["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map(h => `<div class="month-cal-head">${h}</div>`).join("")}
-      ${cells.map(cell => {
-        if (!cell.day) return `<div class="month-cal-cell other-month"></div>`;
-        return `
-          <div class="month-cal-cell ${cell.isToday ? 'is-today' : ''}">
-            <div style="font-size:11px;font-weight:800;">${cell.day}</div>
-            ${cell.classes.slice(0, 2).map(cn => `<div class="month-pill-evt" style="background:var(--primary-soft);color:var(--primary);">${escapeHtml(cn)}</div>`).join("")}
-            ${cell.dayTasks.map(tk => `<div class="month-pill-evt" style="background:var(--amber-bg);color:var(--amber);">📌 ${escapeHtml(tk.title)}</div>`).join("")}
-          </div>
-        `;
-      }).join("")}
+    <p class="month-hint">Toca un día para ver sus clases y entregas.</p>
+    <div class="${dirCls}${animate ? " month-animate" : ""}">
+      <div class="month-cal-grid">
+        ${["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map(h => `<div class="month-cal-head">${h}</div>`).join("")}
+        ${cellsHtml.join("")}
+      </div>
     </div>
+    <div class="month-legend">
+      <span><span class="month-load-dot calm"></span>Tranquilo</span>
+      <span><span class="month-load-dot busy"></span>Cargado</span>
+      <span><span class="month-load-dot delivery"></span>Entrega</span>
+      <span><span class="month-class-dot"></span>Puntitos = clases</span>
+    </div>
+    <div class="month-reading">${readingHtml}</div>
   `;
+}
+function openMonthDay(key) {
+  const date = monthParseKey(key);
+  if (!date) return;
+  selectedMonthDayKey = key;
+  document.querySelectorAll(".month-cal-cell").forEach(el => {
+    const on = el.getAttribute("data-month-day") === key;
+    el.classList.toggle("is-selected", on);
+    el.setAttribute("aria-pressed", on ? "true" : "false");
+    if (on) fxPop(el);
+  });
+
+  const info = monthDayInfo(date);
+  const doneTasks = monthTasksForDate(key, true).filter(t => t.done);
+  const virtualNow = (state.currentSchedule || [])
+    .filter(s => s.modality === "virtual" && getCourse(s.courseId))
+    .map(s => getCourse(s.courseId).name);
+  const levelMeta = {
+    calm: { badge: "b-app", text: "🟢 Día tranquilo" },
+    busy: { badge: "b-curr", text: "🟠 Día cargado" },
+    delivery: { badge: "b-fail", text: "🔴 Día con entrega" }
+  }[info.level];
+  const rawTitle = date.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const title = rawTitle.charAt(0).toUpperCase() + rawTitle.slice(1);
+  const hasFixedSchedule = (state.currentSchedule || []).some(s => s.modality !== "virtual" && (s.slots || []).length);
+
+  const classesHtml = info.classes.length ? info.classes.map(item => {
+    const mod = getModalityMeta(item.modality);
+    return `
+      <div class="month-day-row">
+        <div style="min-width:0;">
+          <strong style="font-size:13.5px;">${escapeHtml(item.course.name)}</strong>
+          <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${mod.icon} ${mod.short}${item.teacher ? " · 👤 " + escapeHtml(item.teacher) : ""}${item.room ? " · 📍 " + escapeHtml(item.room) : ""}</div>
+        </div>
+        <span class="badge b-avail" style="flex-shrink:0;">${format12h(item.slot.start)} - ${format12h(item.slot.end)}</span>
+      </div>`;
+  }).join("") : `<p style="font-size:13px;color:var(--text-muted);margin:0 0 8px;">Sin clases con horario fijo este día.</p>`;
+
+  const tasksHtml = info.tasks.length ? info.tasks.map(t => {
+    const c = getCourse(t.courseId);
+    const timeTxt = t.due && String(t.due).includes("T")
+      ? new Date(t.due).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      : "";
+    return `
+      <button type="button" class="month-day-row" onclick="closeModal('monthDayModal'); openTaskDetailModal('${t.id}')">
+        <span style="min-width:0;">
+          <strong style="font-size:13.5px;">📌 ${escapeHtml(t.title)}</strong>
+          <span style="display:block;font-size:11.5px;color:var(--text-muted);margin-top:2px;">${c ? escapeHtml(c.name) : "General"}${timeTxt ? " · ⏰ " + escapeHtml(timeTxt) : ""}${taskDueChip(t)}</span>
+        </span>
+        <span style="font-size:12px;font-weight:800;color:var(--text-muted);flex-shrink:0;">Ver ›</span>
+      </button>`;
+  }).join("") : `<p style="font-size:13px;color:var(--text-muted);margin:0;">Sin entregas este día.</p>`;
+
+  const freeHtml = (!info.classes.length && !info.tasks.length)
+    ? `<div style="padding:11px 12px;border-radius:14px;background:var(--green-bg);border:1px solid rgba(16,185,129,0.42);font-size:13px;margin-bottom:12px;">🌿 <strong>Día libre</strong> según lo que tienes anotado. Aprovéchalo para descansar o adelantar tantito, tú decides.</div>`
+    : "";
+  const noDataHtml = (!hasFixedSchedule && !info.tasks.length && !virtualNow.length)
+    ? `<p style="font-size:12px;color:var(--text-muted);margin:0 0 12px;">Todavía no hay horario confirmado ni entregas anotadas; en cuanto agregues, este día se llena solo.</p>`
+    : "";
+
+  document.getElementById("monthDayModalBody").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;">
+      <div style="min-width:0;">
+        <div style="font-size:11.5px;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.4px;">Tu día</div>
+        <h2 style="margin:3px 0 0;font-size:18px;color:var(--text);line-height:1.25;">${escapeHtml(title)}</h2>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('monthDayModal')">✕</button>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+      <span class="badge ${levelMeta.badge}">${levelMeta.text}</span>
+      <span class="badge b-avail">${info.classes.length} clase(s)</span>
+      <span class="badge ${info.tasks.length ? "b-fail" : "b-lock"}">${info.tasks.length} entrega(s)</span>
+    </div>
+    ${freeHtml}
+    ${noDataHtml}
+    <div class="section-title"><span>Clases</span></div>
+    ${classesHtml}
+    <div class="section-title" style="margin-top:12px;"><span>Entregas</span></div>
+    ${tasksHtml}
+    ${doneTasks.length ? `<p style="font-size:12px;color:var(--green);font-weight:700;margin:8px 0 0;">✓ Ya completaste ${doneTasks.length} tarea(s) de este día.</p>` : ""}
+    ${virtualNow.length ? `<p style="font-size:12px;color:var(--text-muted);margin:12px 0 0;">🌐 Campus Virtual sin horario fijo: ${virtualNow.map(n => escapeHtml(n)).join(" · ")}</p>` : ""}
+  `;
+  openModal("monthDayModal");
 }
 
 function updatePerDaySlotTime(dayName, key, val) {
@@ -2866,6 +3692,7 @@ function addCandidateGroup() {
     showToast("Opción de horario agregada");
   }
 
+  fxPending={type:"group-add",label:getCourse(plannerCourseId)?.name||"Grupo",rect:fxLastTap&&Date.now()-fxLastTap.at<1500?fxLastTap.rect:null};
   plannerGroupDraft.teacher = "";
   plannerGroupDraft.room = "";
   plannerFormOpen = false;
@@ -2875,6 +3702,7 @@ function addCandidateGroup() {
 
 function deleteCandidateGroup(cid, gid) {
   if (!state.candidateGroups[cid]) return;
+  fxPending={type:"planned-remove",label:getCourse(cid)?.name||"Grupo",rect:fxLastTap&&Date.now()-fxLastTap.at<1500?fxLastTap.rect:null};
   state.candidateGroups[cid] = state.candidateGroups[cid].filter(g => g.id !== gid);
   state.scheduleOptions.forEach(opt => {
     if (opt.selections && opt.selections[cid] === gid) delete opt.selections[cid];
@@ -2887,7 +3715,7 @@ function deleteCandidateGroup(cid, gid) {
 function selectGroupForOption(cid, gid) {
   const opt = getActiveScheduleOption();
   if (!gid) delete opt.selections[cid];
-  else opt.selections[cid] = gid;
+  else { opt.selections[cid] = gid; fxPending={type:"group-add",label:getCourse(cid)?.name||"Grupo",rect:fxLastTap&&Date.now()-fxLastTap.at<1500?fxLastTap.rect:null}; }
   saveState();
   render(true);
 }
@@ -3196,7 +4024,7 @@ function renderPlannerTab() {
       <div class="card">
         <div class="section-title">
           <span>Materias Planeadas (${plannedCourses.length})</span>
-          <span class="badge ${overCredits ? 'b-fail' : 'b-plan'}">${plannedCreds} / ${MAX_SEMESTER_CREDITS} créd.</span>
+          <span class="badge ${overCredits ? 'b-fail' : 'b-plan'}" id="plannerCreditsBadge"><span class="fx-count" data-fx-count="plannedCredits" data-fx-value="${plannedCreds}">${plannedCreds}</span> / ${MAX_SEMESTER_CREDITS} créd.</span>
         </div>
 
         ${plannedCreds > 0 ? `
@@ -3572,9 +4400,9 @@ function renderCurrentTab() {
         <button type="button" class="btn btn-primary btn-sm" style="width:100%;margin-bottom:10px;" onclick="shareScheduleImage()">Compartir mi horario como imagen</button>
 
         <div class="mode-switch-wrap" style="grid-template-columns:repeat(3, 1fr);margin-bottom:12px;">
-          <button type="button" class="mode-switch-btn ${currentCalMode === 'agenda' ? 'active' : ''}" onclick="currentCalMode='agenda'; render(true);">📋 Por Día</button>
-          <button type="button" class="mode-switch-btn ${currentCalMode === 'week' ? 'active' : ''}" onclick="currentCalMode='week'; render(true);">🗓 Semana</button>
-          <button type="button" class="mode-switch-btn ${currentCalMode === 'month' ? 'active' : ''}" onclick="currentCalMode='month'; render(true);">📅 Mes</button>
+          <button type="button" class="mode-switch-btn ${currentCalMode === 'agenda' ? 'active' : ''}" onclick="setCurrentCalMode('agenda')">📋 Por Día</button>
+          <button type="button" class="mode-switch-btn ${currentCalMode === 'week' ? 'active' : ''}" onclick="setCurrentCalMode('week')">🗓 Semana</button>
+          <button type="button" class="mode-switch-btn ${currentCalMode === 'month' ? 'active' : ''}" onclick="setCurrentCalMode('month')">📅 Mes</button>
         </div>
 
         ${currentCalMode === "agenda"
@@ -3774,6 +4602,20 @@ function saveCurrentScheduleEdit() {
   render();
 }
 
+function taskDueLabel(t,now){
+  if(!t||t.done||!t.due)return null;
+  const m=String(t.due).match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return null;
+  const dueDay=new Date(+m[1],+m[2]-1,+m[3]);
+  const n=now?new Date(now):new Date();
+  const today=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  const days=Math.round((dueDay-today)/86400000);
+  if(days===0)return{text:"hoy",cls:"soon",days};
+  if(days===1)return{text:"mañana",cls:"soon",days};
+  if(days>1)return{text:`en ${days} días`,cls:"",days};
+  if(days===-1)return{text:"vencida hace 1 día",cls:"over",days};
+  return{text:`vencida hace ${-days} días`,cls:"over",days};
+}
+function taskDueChip(t){const d=taskDueLabel(t);return d?`<span class="due-chip ${d.cls}">${d.text}</span>`:"";}
 function isTaskOverdue(t) {
   if (!t || t.done || !t.due) return false;
   return new Date(t.due).getTime() < Date.now();
@@ -3782,9 +4624,15 @@ function isTaskOverdue(t) {
 function toggleTask(tid) {
   const t = state.tasks.find(x => x.id === tid);
   if (!t) return;
+  const completing = !t.done;
   t.done = !t.done;
   saveState();
-  render();
+  fxPending={type:"task",tid};
+  const row=document.querySelector(`[data-task-id="${tid}"]`);
+  if(completing&&row&&!fxReduced()&&currentTab==="tasks"){
+    row.classList.add("fx-striking");
+    setTimeout(()=>render(true),300);
+  }else render();
 }
 
 function openTaskDetailModal(tid) {
@@ -3814,7 +4662,7 @@ function openTaskDetailModal(tid) {
 
     <div style="padding:11px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);display:flex;flex-direction:column;gap:8px;font-size:12.5px;margin-bottom:14px;">
       <div><strong>Materia:</strong> ${c ? `${escapeHtml(c.name)} (${escapeHtml(c.code)})` : "General / Sin materia"}</div>
-      <div><strong>Fecha límite:</strong> ${t.due ? formatDateTime(t.due) : "Sin fecha asignada"}</div>
+      <div><strong>Fecha límite:</strong> ${t.due ? formatDateTime(t.due) : "Sin fecha asignada"}${taskDueChip(t)}</div>
       ${t.notes ? `
         <div style="padding-top:6px;border-top:1px dashed var(--border);">
           <strong>Notas / Requisitos:</strong>
@@ -4085,13 +4933,13 @@ function renderTasksTab() {
           const c = getCourse(t.courseId);
           const overdue = isTaskOverdue(t);
           return `
-            <div class="task-item ${t.done ? 'done' : ''} ${overdue ? 'overdue' : ''}">
+            <div data-task-id="${t.id}" class="task-item ${t.done ? 'done' : ''} ${overdue ? 'overdue' : ''}">
               <div style="display:flex;align-items:flex-start;gap:10px;min-width:0;flex:1;">
                 <input type="checkbox" ${t.done ? 'checked' : ''} style="margin-top:3px;cursor:pointer;" onclick="toggleTask('${t.id}')">
                 <div style="min-width:0;flex:1;cursor:pointer;" onclick="openTaskDetailModal('${t.id}')">
-                  <div style="font-size:13.5px;font-weight:800;">${escapeHtml(t.title)}</div>
+                  <div style="font-size:13.5px;font-weight:800;"><span class="task-title-fx">${escapeHtml(t.title)}</span></div>
                   <div style="font-size:11.5px;color:var(--primary);font-weight:700;">${c ? escapeHtml(c.name) : "General"}</div>
-                  ${t.due ? `<div style="font-size:11px;color:${overdue ? 'var(--red)' : 'var(--text-muted)'};margin-top:2px;">${overdue ? '⚠ Vencida: ' : '⏰ '}${formatDateTime(t.due)}</div>` : ""}
+                  ${t.due ? `<div style="font-size:11px;color:${overdue ? 'var(--red)' : 'var(--text-muted)'};margin-top:2px;">${overdue ? '⚠ Vencida: ' : '⏰ '}${formatDateTime(t.due)}${taskDueChip(t)}</div>` : ""}
                   ${t.notes ? `<div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;white-space:pre-wrap;line-height:1.35;">📝 ${escapeHtml(t.notes)}</div>` : ""}
                 </div>
               </div>
@@ -4174,7 +5022,7 @@ function renderHoursRow(kind, title, done, goal, pct, greenTone) {
     <div class="hours-row">
       <div class="hours-head">
         <span class="hours-title">${title}</span>
-        <span class="hours-numbers"><strong>${done}</strong> / ${goal} h</span>
+        <span class="hours-numbers"><strong class="fx-count" data-fx-count="hours-${kind}" data-fx-value="${done}" data-fx-dec="${Number.isInteger(done)?0:1}">${done}</strong> / ${goal} h</span>
       </div>
       <div class="hours-bar ${greenTone ? "green" : ""}" role="img" aria-label="${title}: ${done} de ${goal} horas, ${pct} por ciento">
         <div style="width:${pct}%;"></div>
@@ -4270,7 +5118,7 @@ function renderProgressTab() {
           <div style="min-width:0;">
             ${(currCreds > 0 || planCreds > 0) ? `<div style="font-size:15px;font-weight:800;color:var(--primary);">→ ${projectedPct}% proyectado</div>` : ""}
             <div style="font-size:13px;font-weight:700;color:var(--text-muted);margin-top:2px;">
-              <strong style="color:var(--text);">${appCreds}</strong> / ${TOTAL_CREDITS_PLAN} créditos aprobados
+              <strong style="color:var(--text);" class="fx-count" data-fx-count="approvedCredits" data-fx-value="${appCreds}">${appCreds}</strong> / ${TOTAL_CREDITS_PLAN} créditos aprobados
             </div>
             <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Te faltan ${Math.max(0, TOTAL_CREDITS_PLAN - appCreds)} créditos</div>
           </div>
@@ -4855,6 +5703,7 @@ function render(preserveScroll = false) {
   }
   updateHeaderAndNavBadges();
   updateLiquidDockIndicator(currentTab);
+  fxAfterRender();
 
   if (currentTab === "map" && mapOrientation === "horizontal") {
     requestAnimationFrame(drawHorizontalMapArrows);
