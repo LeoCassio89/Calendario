@@ -850,7 +850,7 @@
     background: color-mix(in srgb, var(--text) 10%, transparent);
     box-shadow: inset 0 2px 5px rgba(0,0,0,0.2), inset 0 -1px 0 rgba(255,255,255,0.4);
   }
-  .pro-progress > div { height: 100%; position: relative; transition: width 0.9s cubic-bezier(0.22,1,0.36,1); }
+  .pro-progress > div { height: 100%; position: relative; flex: 0 0 auto; transition: width 0.9s cubic-bezier(0.22,1,0.36,1); }
   .pro-progress > div::after {
     content: ""; position: absolute; inset: 0;
     background: linear-gradient(180deg, rgba(255,255,255,0.45), rgba(255,255,255,0) 52%);
@@ -2642,6 +2642,627 @@ body.dark-mode .mode-switch-wrap{ box-shadow: 0 3px 10px rgba(0,0,0,.30); }
   }
 }
 </style>
+<style>
+/* ===== Burbuja de agua arrastrable + ruedas 3D de fecha/hora =====
+   Prueba local, sin publicar. La burbuja transparente del color de acento
+   vive en un canvas 2D ligero DENTRO de la barra de cristal: el
+   backdrop-filter sigue en la barra, el brillo especular (::before) y la
+   refracción de cantos (::after) quedan SOBRE el agua, y las etiquetas
+   van hasta arriba, siempre legibles. Se arrastra con el dedo entre las
+   5 pestañas y al soltar hace snap en la más cercana; el tap normal sigue
+   igual. Las tarjetas de información no se tocan: siguen sólidas. */
+
+/* --- Barra: cristal transparente; pan-y deja pasar el scroll vertical --- */
+.bottom-nav{
+  overflow: visible;
+  isolation: isolate;
+  touch-action: pan-y;
+  user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  border-radius: 32px;
+  background: linear-gradient(165deg, rgba(255,255,255,.22), rgba(255,255,255,.06) 52%, rgba(255,255,255,.13));
+  -webkit-backdrop-filter: blur(18px) saturate(215%) brightness(1.05);
+  backdrop-filter: blur(18px) saturate(215%) brightness(1.05);
+  border: 1px solid rgba(255,255,255,.92);
+  box-shadow: 0 22px 44px rgba(24,16,40,.20),
+    inset 0 1.5px 0 rgba(255,255,255,1),
+    inset 0 -1px 0 rgba(24,16,40,.07),
+    inset 1px 0 0 rgba(255,255,255,.55),
+    inset -1px 0 0 rgba(255,255,255,.30);
+}
+body.dark-mode .bottom-nav{
+  background: linear-gradient(165deg, rgba(255,255,255,.10), rgba(255,255,255,.02) 52%, rgba(255,255,255,.06));
+  border-color: rgba(255,255,255,.38);
+  box-shadow: 0 22px 46px rgba(0,0,0,.62),
+    inset 0 1.5px 0 rgba(255,255,255,.55),
+    inset 0 -1px 0 rgba(255,255,255,.10),
+    inset 1px 0 0 rgba(255,255,255,.20);
+}
+/* Reflejo del cristal sobre el agua */
+.bottom-nav::before{
+  content:""; position:absolute; inset:0; z-index:2; pointer-events:none;
+  border-radius: inherit;
+  background:
+    linear-gradient(112deg, rgba(255,255,255,.34) 0%, rgba(255,255,255,.08) 26%, transparent 46%),
+    linear-gradient(to bottom, rgba(255,255,255,.22), transparent 40%);
+}
+body.dark-mode .bottom-nav::before{
+  background:
+    linear-gradient(112deg, rgba(255,255,255,.20) 0%, rgba(255,255,255,.05) 26%, transparent 46%),
+    linear-gradient(to bottom, rgba(255,255,255,.14), transparent 40%);
+}
+/* Refracción en los cantos del vidrio */
+.bottom-nav::after{
+  content:""; position:absolute; inset:0; z-index:2; pointer-events:none;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1.5px 0 rgba(160,220,255,.50),
+    inset 0 -1.5px 0 rgba(255,170,220,.34),
+    inset 1.5px 0 0 rgba(160,255,230,.26),
+    inset -1.5px 0 0 rgba(190,170,255,.30);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+  .bottom-nav{ background: rgba(255,255,255,.94); }
+  body.dark-mode .bottom-nav{ background: rgba(16,12,26,.96); }
+}
+/* El lienzo se sale un poco por arriba para las gotitas; pointer-events:
+   none para no tapar toques del contenido. */
+#waterBubbleCanvas{
+  position:absolute; z-index:0; pointer-events:none;
+  left:50%; bottom:-14px; transform:translateX(-50%);
+  width:calc(100% + 20px); height:150px;
+  transition:opacity .25s ease;
+}
+.bottom-nav.is-dragging{ cursor:grabbing; }
+.bottom-nav.is-dragging .nav-btn{ transition:color .12s ease, transform .12s ease; }
+.bottom-nav .nav-btn.drag-near{ color:var(--primary); transform:translateY(-2px) scale(1.07); }
+.bottom-nav .nav-btn{
+  z-index:3; min-height:56px; padding:6px 2px 5px; gap:3px;
+  font-size:10.5px; font-weight:700;
+  color:var(--text-muted);
+  text-shadow:0 1px 7px rgba(255,255,255,.75), 0 0 2px rgba(255,255,255,.6);
+}
+.bottom-nav .nav-btn svg{ width:19px; height:19px; filter:drop-shadow(0 1px 3px rgba(255,255,255,.55)); }
+body.dark-mode .bottom-nav .nav-btn{
+  color:#c9bde0;
+  text-shadow:0 1px 7px rgba(0,0,0,.70), 0 0 2px rgba(0,0,0,.55);
+}
+body.dark-mode .bottom-nav .nav-btn svg{ filter:drop-shadow(0 1px 4px rgba(0,0,0,.65)); }
+/* Sobre el agua transparente, la pestaña activa va en color de acento */
+.bottom-nav .nav-btn.active{
+  color:var(--primary); font-weight:800; transform:none;
+  text-shadow:0 1px 7px rgba(255,255,255,.80), 0 0 2px rgba(255,255,255,.65);
+}
+.bottom-nav .nav-btn.active svg{ filter:drop-shadow(0 1px 3px rgba(255,255,255,.60)); }
+body.dark-mode .bottom-nav .nav-btn.active{
+  text-shadow:0 1px 7px rgba(0,0,0,.70), 0 0 2px rgba(0,0,0,.55);
+}
+body.dark-mode .bottom-nav .nav-btn.active svg{ filter:drop-shadow(0 1px 4px rgba(0,0,0,.65)); }
+.bottom-nav .nav-btn:focus-visible{ outline:2px solid var(--primary); outline-offset:-3px; border-radius:26px; }
+/* Que la barra no tape el final del contenido (zona segura Samsung) */
+@media (max-width: 879px){
+  body{ padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+}
+
+/* --- Ruedas 3D de fecha y hora (cilindro inclinado) en la tarea --- */
+.dw-wrap{
+  margin:2px 0 10px; padding:10px 11px 8px;
+  border-radius:18px;
+  background:linear-gradient(160deg,
+    color-mix(in srgb, var(--primary) 7%, var(--surface-solid)),
+    color-mix(in srgb, var(--primary-2) 4%, var(--surface-solid)));
+  border:1px solid color-mix(in srgb, var(--primary) 22%, var(--border));
+  box-shadow:0 6px 18px rgba(24,16,40,.08);
+}
+body.dark-mode .dw-wrap{ box-shadow:0 8px 22px rgba(0,0,0,.38); }
+.dw-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.dw-head > span{ font-size:12px; font-weight:800; color:var(--text); }
+.dw-toggle{
+  border:1px solid color-mix(in srgb, var(--primary) 34%, var(--border));
+  background:color-mix(in srgb, var(--primary) 10%, var(--surface-solid));
+  color:var(--primary); font:inherit; font-size:11px; font-weight:800;
+  min-height:30px; padding:5px 11px; border-radius:999px; cursor:pointer;
+  box-shadow:0 4px 12px rgba(24,16,40,.10);
+  transition:transform .28s cubic-bezier(.34,1.56,.64,1), background-color .18s ease, color .18s ease;
+}
+.dw-toggle:active{ transform:translateY(1px) scale(.96); }
+.dw-toggle[aria-pressed="false"]{ color:var(--text-muted); background:var(--surface-solid); }
+.dw-result{
+  text-align:center; margin:6px 2px 1px;
+  font-size:17.5px; font-weight:900; letter-spacing:-.01em; line-height:1.2;
+  color:var(--text); text-wrap:balance;
+}
+.dw-result small{ display:block; font-size:11.5px; font-weight:700; color:var(--text-muted); margin-top:1px; letter-spacing:0; }
+.dw-result .due-chip{ font-size:10.5px; margin-left:0; }
+.dw-view-tabs{
+  display:grid; grid-template-columns:1fr 1fr; gap:4px;
+  margin-top:7px; padding:3px; border-radius:999px;
+  background:color-mix(in srgb, var(--primary) 8%, var(--surface-solid));
+  border:1px solid color-mix(in srgb, var(--primary) 16%, var(--border));
+}
+.dw-view-tab{
+  border:0; background:transparent; color:var(--text-muted);
+  font:inherit; font-size:12px; font-weight:800;
+  min-height:32px; padding:5px 8px; border-radius:999px; cursor:pointer;
+  transition:transform .22s cubic-bezier(.34,1.56,.64,1), background-color .18s ease, color .18s ease;
+}
+.dw-view-tab:active{ transform:scale(.96); }
+.dw-view-tab[aria-pressed="true"]{
+  color:#fff;
+  background:linear-gradient(125deg, var(--primary), var(--primary-2));
+  box-shadow:0 5px 14px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.dw-panel[hidden]{ display:none !important; }
+.dw-wheels{
+  position:relative; display:grid; grid-template-columns:.82fr 1.18fr 1fr;
+  margin-top:5px; border-radius:14px; overflow:hidden;
+  background:color-mix(in srgb, var(--surface-solid) 72%, transparent);
+  border:1px solid color-mix(in srgb, var(--primary) 14%, var(--border));
+  transition:opacity .25s ease, filter .25s ease;
+}
+/* Banda central: ahí vive el valor elegido */
+.dw-wheels::before{
+  content:""; position:absolute; left:7px; right:7px; top:50%; height:38px;
+  transform:translateY(-50%); border-radius:12px; pointer-events:none; z-index:1;
+  background:linear-gradient(180deg,
+    color-mix(in srgb, var(--primary) 13%, transparent),
+    color-mix(in srgb, var(--primary-2) 9%, transparent));
+  border:1px solid color-mix(in srgb, var(--primary) 26%, transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55);
+}
+/* Desvanecido arriba/abajo del cilindro */
+.dw-wheels::after{
+  content:""; position:absolute; inset:0; pointer-events:none; z-index:2;
+  background:linear-gradient(to bottom,
+    var(--surface-solid) 0%, transparent 22%,
+    transparent 78%, var(--surface-solid) 100%);
+  opacity:.5;
+}
+.dw-wrap.is-off .dw-wheels{ opacity:.38; filter:grayscale(.7); }
+.dw-wheel{
+  position:relative; height:132px; overflow:hidden;
+  perspective:460px; cursor:grab;
+  touch-action:none; user-select:none; -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.dw-wheel:active{ cursor:grabbing; }
+.dw-wheel:focus-visible{ outline:2px solid var(--primary); outline-offset:-2px; border-radius:12px; }
+.dw-wheel + .dw-wheel{ border-left:1px solid color-mix(in srgb, var(--primary) 10%, var(--border)); }
+.dw-item{
+  position:absolute; left:0; right:0; top:50%; height:32px; margin-top:-16px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:17px; font-weight:700; color:var(--text-muted);
+  font-variant-numeric:tabular-nums; white-space:nowrap;
+  transform-style:preserve-3d; will-change:transform, opacity;
+  pointer-events:none;
+}
+.dw-item.is-sel{ color:var(--text); font-weight:900; }
+.dw-wheel[data-dw-part="month"] .dw-item{ font-size:16px; }
+.dw-wheels-time{ grid-template-columns:1fr 1fr .78fr; }
+.dw-wheel[data-dw-part="ampm"] .dw-item{ font-size:15px; text-transform:lowercase; }
+.dw-colon{
+  position:absolute; left:36%; top:50%; z-index:3; pointer-events:none;
+  transform:translate(-50%,-54%); font-size:20px; font-weight:900; color:var(--text);
+}
+/* Respaldo nativo discreto: plegado, solo si Leo lo abre a propósito */
+.dw-fallback{ margin-top:5px; }
+.dw-fallback summary{
+  font-size:11px; font-weight:700; color:var(--text-muted);
+  cursor:pointer; padding:4px 2px; list-style:none;
+}
+.dw-fallback summary::-webkit-details-marker{ display:none; }
+.dw-fallback-row{ display:flex; align-items:center; gap:10px; margin-top:4px; }
+.dw-fallback label{
+  font-size:11px; font-weight:700; color:var(--text-muted);
+  line-height:1.3; flex:0 0 86px;
+}
+.dw-fallback input{
+  flex:1; min-width:0; margin-bottom:0 !important;
+  min-height:36px; font-size:12.5px; padding:7px 9px;
+}
+/* Guardar/Cancelar pegajosos sobre el teclado (explícito, sin depender de :has) */
+.modal-card > .modal-actions{
+  position:sticky; bottom:calc(-1 * var(--modal-pad)); z-index:3;
+  margin:14px calc(-1 * var(--modal-pad)) calc(-1 * var(--modal-pad));
+  padding:12px var(--modal-pad) calc(12px + env(safe-area-inset-bottom));
+  background:color-mix(in srgb, var(--surface-solid) 92%, transparent);
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  border-top:1px solid var(--border); border-radius:0 0 26px 26px;
+}
+@media (prefers-reduced-motion: reduce){
+  #waterBubbleCanvas, .dw-wheels, .dw-toggle, .dw-view-tab{ transition:none !important; }
+  .dw-toggle:active, .dw-view-tab:active{ transform:none !important; }
+  .bottom-nav .nav-btn.drag-near{ transform:none !important; }
+}
+
+/* ===== Guardar con progreso + palomita con rebote (22 dic 2026) =====
+   El guardado real ya ocurrió antes de animar; esto solo retrasa el
+   cierre/render ~660ms. Acento intacto: el relleno verde marca éxito. */
+.btn-save-fx{ position:relative; overflow:hidden; isolation:isolate; }
+.btn-save-fx:disabled{ filter:none; opacity:1; transform:none; }
+.save-fx-fill{
+  position:absolute; inset:0; z-index:0; pointer-events:none;
+  transform:scaleX(0); transform-origin:left center;
+  background:linear-gradient(90deg, rgba(5,150,105,.52), rgba(16,185,129,.78) 60%, rgba(52,211,153,.88));
+  transition:transform .34s cubic-bezier(.22,1,.36,1);
+}
+.btn-save-fx.is-saving .save-fx-fill{ transform:scaleX(1); }
+.save-fx-label{
+  position:relative; z-index:1; display:inline-block;
+  transition:opacity .16s ease, transform .16s ease;
+}
+.btn-save-fx.is-done .save-fx-label{ opacity:0; transform:translateY(3px) scale(.96); }
+.save-fx-check{
+  position:absolute; inset:0; z-index:2; display:flex;
+  align-items:center; justify-content:center;
+  opacity:0; pointer-events:none;
+}
+.save-fx-check svg{ width:25px; height:25px; overflow:visible; }
+.save-fx-check path, .fx-check path, .task-check-box path{
+  fill:none; stroke-linecap:round; stroke-linejoin:round;
+  stroke-dasharray:26; stroke-dashoffset:26;
+}
+.save-fx-check path{ stroke:#fff; stroke-width:3.4; filter:drop-shadow(0 2px 5px rgba(4,80,55,.45)); }
+.btn-save-fx.is-done .save-fx-check{ opacity:1; animation:fxCheckBounce .34s cubic-bezier(.34,1.8,.64,1) both; }
+.btn-save-fx.is-done .save-fx-check path{ animation:fxCheckDraw .28s ease-out both; }
+@keyframes fxCheckDraw{ from{ stroke-dashoffset:26; } to{ stroke-dashoffset:0; } }
+@keyframes fxCheckBounce{
+  0%{ transform:scale(.35) rotate(-12deg); }
+  55%{ transform:scale(1.24) rotate(3deg); }
+  78%{ transform:scale(.93) rotate(-1deg); }
+  100%{ transform:scale(1) rotate(0); }
+}
+/* Palomita SVG reutilizable (materia aprobada) */
+.fx-check{
+  display:inline-flex; width:1.05em; height:1.05em;
+  vertical-align:-.16em; margin-right:.26em; flex:0 0 auto;
+}
+.fx-check svg{ width:100%; height:100%; overflow:visible; }
+.fx-check path{ stroke:currentColor; stroke-width:3.4; stroke-dashoffset:0; }
+/* Al aprobar: se dibuja con rebote tras el barrido verde (sin rebotar
+   también todo el badge/botón, para no encimar dos efectos). */
+.fx-just-approved .badge.b-app, .fx-just-approved .mini-card-btn.is-app{ animation:none; }
+.fx-just-approved .badge.b-app .fx-check,
+.hmap-node.fx-just-approved .fx-check,
+.fx-approved-in-modal .detail-big-btn .fx-check{
+  animation:fxCheckBounce .52s cubic-bezier(.34,1.8,.64,1) .34s both;
+}
+.fx-just-approved .badge.b-app .fx-check path,
+.hmap-node.fx-just-approved .fx-check path,
+.fx-approved-in-modal .detail-big-btn .fx-check path{
+  animation:fxCheckDraw .42s ease-out .34s both;
+}
+.fx-approved-in-modal .detail-big-btn .fx-check,
+.fx-approved-in-modal .detail-big-btn .fx-check path{ animation-delay:.04s; }
+/* Checkbox de tarea con palomita dibujada (input nativo accesible) */
+.task-check{
+  position:relative; flex:0 0 30px; width:30px; height:30px;
+  margin-top:0; cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+.task-check input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.task-check-box{
+  position:absolute; inset:2px; border-radius:9px; pointer-events:none;
+  display:flex; align-items:center; justify-content:center;
+  border:2px solid color-mix(in srgb, var(--primary) 42%, var(--border));
+  background:var(--surface-solid);
+  transition:background-color .2s ease, border-color .2s ease,
+             box-shadow .2s ease, transform .28s cubic-bezier(.34,1.56,.64,1);
+}
+.task-check-box svg{ width:17px; height:17px; overflow:visible; }
+.task-check-box path{ stroke:#fff; stroke-width:3.4; stroke-dashoffset:0; }
+.task-check input:not(:checked) + .task-check-box path{ stroke-dashoffset:26; opacity:0; }
+.task-check input:checked + .task-check-box{
+  background:linear-gradient(145deg, #10b981, #059669);
+  border-color:#059669; box-shadow:0 5px 14px rgba(5,150,105,.34);
+}
+.task-check input:focus-visible + .task-check-box{ outline:2px solid var(--primary); outline-offset:2px; }
+.task-check:active .task-check-box{ transform:scale(.9); }
+.fx-check-bounce .task-check-box{ animation:fxCheckBounce .52s cubic-bezier(.34,1.8,.64,1) .06s both; }
+.fx-check-bounce .task-check-box path{ animation:fxCheckDraw .4s ease-out .06s both; }
+/* Campo faltante: se marca, sin animación de guardado */
+.fx-field-invalid{
+  border-color:var(--red) !important;
+  box-shadow:0 0 0 3px var(--red-bg) !important;
+  animation:fxFieldShake .3s ease;
+}
+@keyframes fxFieldShake{
+  0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-4px); }
+  55%{ transform:translateX(4px); } 80%{ transform:translateX(-2px); }
+}
+@media (prefers-reduced-motion: reduce){
+  .btn-save-fx .save-fx-fill, .btn-save-fx .save-fx-label,
+  .task-check-box{ transition:none !important; }
+  .btn-save-fx.is-done .save-fx-check, .btn-save-fx.is-done .save-fx-check path,
+  .fx-just-approved .fx-check, .fx-just-approved .fx-check path,
+  .fx-approved-in-modal .fx-check, .fx-approved-in-modal .fx-check path,
+  .fx-check-bounce .task-check-box, .fx-check-bounce .task-check-box path,
+  .fx-field-invalid{ animation:none !important; }
+  .save-fx-check path, .fx-check path, .task-check-box path{ stroke-dashoffset:0; }
+}
+
+/* ===== Microinteracciones del tablero (22 dic 2026) =====
+   Selección deslizante, switches elásticos, barras/anillo que crecen
+   con brillo y barrido de color al cambiar de estado. Todo corto. */
+/* --- Selección deslizante (chips/segmentos) --- */
+[data-fx-slide]{ position:relative; }
+[data-fx-slide] > button{ position:relative; z-index:1; }
+.fx-slide-pill{
+  position:absolute; z-index:0; pointer-events:none; border-radius:999px;
+  background:linear-gradient(160deg,
+    color-mix(in srgb, #ffffff 14%, var(--primary)) 0%,
+    var(--primary) 48%,
+    color-mix(in srgb, #000000 10%, var(--primary-2)) 100%);
+  box-shadow:0 8px 19px var(--accent-glow), 0 2px 7px rgba(24,16,40,.18);
+}
+[data-fx-slide].fx-sliding > button.active,
+[data-fx-slide].fx-sliding > button[aria-pressed="true"]{
+  background:transparent !important; background-image:none !important;
+  box-shadow:none !important; border-color:transparent !important; color:#fff !important;
+}
+/* --- Switches con rebote elástico --- */
+.fx-switch{ position:relative; display:inline-flex; flex:0 0 auto; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.fx-switch input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.fx-switch-track{
+  width:52px; height:30px; border-radius:999px; pointer-events:none;
+  display:inline-flex; align-items:center; padding:3px; box-sizing:border-box;
+  background:color-mix(in srgb, var(--text) 18%, var(--surface-solid));
+  border:1px solid var(--border);
+  box-shadow:inset 0 2px 5px rgba(24,16,40,.18);
+  transition:background-color .25s ease, box-shadow .25s ease;
+}
+.fx-switch-thumb{
+  width:22px; height:22px; border-radius:999px; background:#fff;
+  box-shadow:0 3px 9px rgba(24,16,40,.32);
+  transition:transform .42s cubic-bezier(.34,1.8,.64,1), width .18s ease;
+}
+.fx-switch input:checked + .fx-switch-track{
+  background:linear-gradient(125deg, var(--primary), var(--primary-2));
+  box-shadow:0 6px 16px var(--accent-glow), inset 0 1px 3px rgba(24,16,40,.2);
+}
+.fx-switch input:checked + .fx-switch-track .fx-switch-thumb{ transform:translateX(22px); }
+.fx-switch:active .fx-switch-thumb{ width:27px; }
+.fx-switch:active input:checked + .fx-switch-track .fx-switch-thumb{ transform:translateX(17px); }
+.fx-switch input:focus-visible + .fx-switch-track{ outline:2px solid var(--primary); outline-offset:2px; }
+@keyframes fxSwitchArriveOn{ 0%{ transform:translateX(0); } 60%{ transform:translateX(26px); } 82%{ transform:translateX(20px); } 100%{ transform:translateX(22px); } }
+@keyframes fxSwitchArriveOff{ 0%{ transform:translateX(22px); } 60%{ transform:translateX(-4px); } 82%{ transform:translateX(2px); } 100%{ transform:translateX(0); } }
+.fx-switch-arrive-on .fx-switch-thumb{ animation:fxSwitchArriveOn .42s cubic-bezier(.34,1.56,.64,1) both; }
+.fx-switch-arrive-off .fx-switch-thumb{ animation:fxSwitchArriveOff .42s cubic-bezier(.34,1.56,.64,1) both; }
+.dw-toggle{ transition:transform .38s cubic-bezier(.34,1.8,.64,1), background-color .18s ease, color .18s ease; }
+/* --- Barras y anillo que crecen; brillo solo al entrar/cambiar --- */
+.ov-bar-fill, .pro-progress > div, .hours-bar > div, .fx-daybar > div{
+  transition:width .78s cubic-bezier(.22,1,.36,1) !important;
+}
+.progress-ring .ring-value{ transition:stroke-dashoffset .85s cubic-bezier(.22,1,.36,1) !important; }
+.ov-bar-fill::after, .pro-progress > div::before, .hours-bar > div::after,
+.fx-daybar > div::after, .seg-meter-bar.filled::after, .seg-meter-bar.filled-green::after{
+  animation:none;
+}
+.ov-bar-fill.fx-bar-changed::after, .pro-progress > div.fx-bar-changed::before,
+.hours-bar > div.fx-bar-changed::after, .fx-daybar > div.fx-bar-changed::after{
+  animation:fxShineSweep .75s ease-out .18s 1 both;
+}
+/* --- Barrido de color al cambiar de estado en tarjeta --- */
+.task-item.fx-sweep-green, .task-item.fx-sweep-slate,
+.course-card.fx-sweep-blue, .course-card.fx-sweep-amber, .course-card.fx-sweep-slate,
+.hmap-node.fx-sweep-blue, .hmap-node.fx-sweep-amber, .hmap-node.fx-sweep-slate{
+  position:relative; overflow:hidden; isolation:isolate;
+}
+.task-item.fx-sweep-green > *, .task-item.fx-sweep-slate > *,
+.course-card.fx-sweep-blue > *, .course-card.fx-sweep-amber > *, .course-card.fx-sweep-slate > *,
+.hmap-node.fx-sweep-blue > *, .hmap-node.fx-sweep-amber > *, .hmap-node.fx-sweep-slate > *{
+  position:relative; z-index:1;
+}
+.task-item.fx-sweep-green::before, .task-item.fx-sweep-slate::before,
+.course-card.fx-sweep-blue::before, .course-card.fx-sweep-amber::before, .course-card.fx-sweep-slate::before,
+.hmap-node.fx-sweep-blue::before, .hmap-node.fx-sweep-amber::before, .hmap-node.fx-sweep-slate::before{
+  content:""; position:absolute; inset:0; z-index:0; border-radius:inherit;
+  pointer-events:none; transform-origin:left center;
+  animation:fxStateSweep .55s cubic-bezier(.22,1,.36,1) both;
+}
+.task-item.fx-sweep-green::before{ background:linear-gradient(100deg, rgba(5,150,105,.34), rgba(52,211,153,.20)); }
+.course-card.fx-sweep-blue::before, .hmap-node.fx-sweep-blue::before{ background:linear-gradient(100deg, rgba(37,99,235,.30), rgba(56,189,248,.18)); }
+.course-card.fx-sweep-amber::before, .hmap-node.fx-sweep-amber::before{ background:linear-gradient(100deg, rgba(217,119,6,.30), rgba(251,191,36,.18)); }
+.task-item.fx-sweep-slate::before, .course-card.fx-sweep-slate::before, .hmap-node.fx-sweep-slate::before{
+  background:linear-gradient(100deg, rgba(100,116,139,.26), rgba(148,163,184,.14));
+  transform-origin:right center; animation-name:fxStateUnsweep;
+}
+@keyframes fxStateSweep{ 0%{ transform:scaleX(0); opacity:1; } 70%{ transform:scaleX(1); opacity:1; } 100%{ transform:scaleX(1); opacity:.45; } }
+@keyframes fxStateUnsweep{ 0%{ transform:scaleX(1); opacity:.9; } 100%{ transform:scaleX(0); opacity:.9; } }
+@media (prefers-reduced-motion: reduce){
+  .fx-slide-pill{ display:none !important; }
+  .fx-switch-track, .fx-switch-thumb, .dw-toggle{ transition:none !important; }
+  .fx-switch-arrive-on .fx-switch-thumb, .fx-switch-arrive-off .fx-switch-thumb{ animation:none !important; }
+  .ov-bar-fill, .pro-progress > div, .hours-bar > div, .fx-daybar > div,
+  .progress-ring .ring-value{ transition:none !important; }
+  .task-item::before, .course-card::before, .hmap-node::before{ animation:none !important; }
+}
+</style>
+
+<style>
+/* ===== Rendimiento + animaciones disfrutables (22 dic 2026, ajuste Leo) =====
+   Causas de lentitud atacadas sin quitar funciones ni tocar datos:
+   - 2 auroras de 54-62vmax con blur(34-65px) animadas en loop infinito y
+     will-change: repintaban/componían sin parar y encarecían cada
+     backdrop-filter que pasaba encima. Quedan manchas estáticas suaves
+     (el degradado radial ya es difuso, no necesita filter).
+   - background-attachment:fixed repinta el fondo en cada scroll móvil.
+   - backdrop-filter SOLO en flotantes: barra inferior, header, modal/
+     drawer (backdrop + barra de acciones), toast y barra de acción
+     horizontal. Tarjetas/tareas/nodos/listas: sólido, sin blur.
+   - Loops infinitos caros fuera: pulso con box-shadow, flechas con
+     drop-shadow animado y shimmer permanente.
+   - Sombras de tarjetas a una sola suave; transiciones solo
+     transform/opacity/color (nada de box-shadow/filter animados).
+   Tiempos nuevos: contadores 1100ms al entrar / 950ms al cambiar (JS),
+   barras y anillo 950ms, cascada 560ms con 45ms entre tarjetas,
+   Guardar cierra a ~780ms con palomita visible. */
+body{ background-attachment:scroll; }
+body::before, body::after{
+  animation:none !important; filter:none !important; will-change:auto;
+  opacity:.34;
+}
+body.dark-mode::before, body.dark-mode::after{ opacity:.22; }
+
+/* Contenido sólido legible: cero backdrop-filter, una sombra suave */
+.card, .ov-card, .task-item, .course-card, .hmap-node, .hmap-outer,
+.hmap-level-box, .hmap-legend-bar, .month-day-row, .cal-grid-wrap,
+.hours-chip, .month-reading, .conflict-box, .ok-box, .search-input,
+.input-field, select, textarea, .hero-banner, .dw-wrap, .seg-meter-bar{
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+}
+.card, .ov-card{ box-shadow:0 6px 18px rgba(24,16,40,.07); }
+body.dark-mode .card, body.dark-mode .ov-card{ box-shadow:0 8px 20px rgba(0,0,0,.42); }
+.course-card, .task-item, .hmap-node{ box-shadow:0 3px 10px rgba(24,16,40,.06); }
+body.dark-mode .course-card, body.dark-mode .task-item,
+body.dark-mode .hmap-node{ box-shadow:0 4px 12px rgba(0,0,0,.38); }
+
+/* Vidrio solo flotante, con blur más barato (14-16px, saturación menor) */
+.bottom-nav{
+  -webkit-backdrop-filter:blur(16px) saturate(180%) brightness(1.04);
+  backdrop-filter:blur(16px) saturate(180%) brightness(1.04);
+}
+header, .desktop-nav, .hamburger-btn, .hdr-stat-pill, .hmap-action-bar, .toast{
+  -webkit-backdrop-filter:blur(14px) saturate(170%);
+  backdrop-filter:blur(14px) saturate(170%);
+}
+.modal-backdrop, .drawer-backdrop{
+  -webkit-backdrop-filter:blur(10px) saturate(140%);
+  backdrop-filter:blur(10px) saturate(140%);
+}
+.modal-card > .modal-actions{
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+}
+.bottom-nav .nav-btn svg, .bottom-nav .nav-btn.active svg,
+body.dark-mode .bottom-nav .nav-btn svg,
+body.dark-mode .bottom-nav .nav-btn.active svg{ filter:none; }
+.progress-ring{ filter:none; }
+.save-fx-check path{ filter:none; }
+
+/* Loops infinitos fuera; el aviso queda visible sin repintar */
+.fx-next-class{ animation:none; box-shadow:0 0 0 3px var(--primary-soft); }
+.hmap-arrow-path{ animation:none; filter:none; }
+.ov-bar-fill::after{ animation:none; }
+
+/* Transiciones baratas: transform/opacity/color, sin sombra ni filter */
+button, .chip, .sem-pill, .mini-card-btn, .day-pill-btn, .mode-switch-btn,
+.course-card, .hmap-node, .task-item{
+  transition:transform .28s cubic-bezier(.34,1.56,.64,1),
+             opacity .2s ease, background-color .18s ease,
+             border-color .18s ease, color .18s ease;
+}
+
+/* Entrada de pestaña: la vista entra suave y las tarjetas en cascada leve.
+   Solo transform/opacity; el JS limita a ~14 tarjetas visibles. */
+.tab-view-enter{ animation:tabSlideFade .38s cubic-bezier(.22,1,.36,1) both; }
+@keyframes fxCascadeIn{
+  from{ opacity:0; transform:translateY(14px) scale(.985); }
+  to{ opacity:1; transform:translateY(0) scale(1); }
+}
+.fx-cascade-item{
+  animation:fxCascadeIn .56s cubic-bezier(.22,1,.36,1) both;
+  animation-delay:calc(var(--fx-i,0) * 45ms);
+}
+/* En el mismo lugar (aprobar/guardar/buscar) nada de cascada ni re-entrada */
+#appMain.no-enter-animations .fx-cascade-item{ animation:none !important; }
+
+/* Barras y anillo: 950ms para que se vea subir, brillo un solo barrido */
+.ov-bar-fill, .pro-progress > div, .hours-bar > div, .fx-daybar > div{
+  transition:width .95s cubic-bezier(.45,0,.2,1) !important;
+}
+.progress-ring .ring-value{
+  transition:stroke-dashoffset .95s cubic-bezier(.45,0,.2,1) !important;
+}
+.ov-bar-fill.fx-bar-changed::after, .pro-progress > div.fx-bar-changed::before,
+.hours-bar > div.fx-bar-changed::after, .fx-daybar > div.fx-bar-changed::after{
+  animation:fxShineSweep .9s ease-out .3s 1 both;
+}
+#appMain.no-enter-animations .ov-bar-fill,
+#appMain.no-enter-animations .pro-progress > div,
+#appMain.no-enter-animations .hours-bar > div,
+#appMain.no-enter-animations .fx-daybar > div{
+  transition:width .95s cubic-bezier(.45,0,.2,1) !important;
+}
+#appMain.no-enter-animations .progress-ring .ring-value{
+  transition:stroke-dashoffset .95s cubic-bezier(.45,0,.2,1) !important;
+}
+
+/* Guardar -> progreso -> palomita: se alcanza a ver, cierra ~780ms (JS) */
+.save-fx-fill{ transition:transform .46s cubic-bezier(.45,0,.2,1); }
+.btn-save-fx.is-done .save-fx-check{
+  animation:fxCheckBounce .5s cubic-bezier(.34,1.8,.64,1) both;
+}
+.btn-save-fx.is-done .save-fx-check path{ animation:fxCheckDraw .38s ease-out both; }
+.fx-just-approved .badge.b-app .fx-check,
+.hmap-node.fx-just-approved .fx-check,
+.fx-approved-in-modal .detail-big-btn .fx-check{
+  animation:fxCheckBounce .6s cubic-bezier(.34,1.8,.64,1) .42s both;
+}
+.fx-just-approved .badge.b-app .fx-check path,
+.hmap-node.fx-just-approved .fx-check path,
+.fx-approved-in-modal .detail-big-btn .fx-check path{
+  animation:fxCheckDraw .48s ease-out .42s both;
+}
+.fx-check-bounce .task-check-box{
+  animation:fxCheckBounce .6s cubic-bezier(.34,1.8,.64,1) .08s both;
+}
+.fx-check-bounce .task-check-box path{ animation:fxCheckDraw .46s ease-out .08s both; }
+
+@media (prefers-reduced-motion: reduce){
+  .tab-view-enter, .fx-cascade-item{ animation:none !important; }
+  body::before, body::after{ animation:none !important; }
+  .ov-bar-fill, .pro-progress > div, .hours-bar > div, .fx-daybar > div,
+  .progress-ring .ring-value, .save-fx-fill{ transition:none !important; }
+}
+</style>
+
+<style>
+/* ===== Fondo entero sin corte (22 dic 2026) =====
+   Causa del fondo partido en dos: las manchas vivían en el background
+   del body (var(--bg-gradient), centros en % y radios de 250-330px) con
+   background-attachment:scroll (capa de rendimiento), así que los % se
+   medían sobre el alto COMPLETO del documento: solo la parte de arriba
+   traía color y al hacer scroll el resto quedaba plano #05030a, con la
+   línea donde se acababa la mancha. Las auroras fijas eran dos círculos
+   de esquina (40/36vmax) y dejaban la franja del medio sin color.
+   Además html no tenía color de fondo (overscroll/zona fuera del body).
+   Arreglo: base sólida entera en html+body y manchas suaves en UNA capa
+   fija que cubre todo el viewport, repartidas de arriba a abajo con
+   radios grandes que se desvanecen sin borde: continuo en pantalla y al
+   hacer scroll, y la barrita/header siempre tienen color que refractar.
+   Estático y barato: sin filter blur, sin animación, sin loops. */
+html{ background-color:#f4effa; color-scheme:light; }
+html:has(> body.dark-mode){ background-color:#05030a; color-scheme:dark; }
+body{
+  background:var(--bg);
+  min-height:100lvh;
+  color-scheme:light;
+}
+body.dark-mode{ color-scheme:dark; }
+body::before{
+  inset:0; width:auto; height:auto; left:0; top:0;
+  border-radius:0; opacity:1;
+  background:
+    radial-gradient(62vmax circle at 0% 0%, color-mix(in srgb, var(--primary) 30%, transparent) 0, transparent 70%),
+    radial-gradient(56vmax circle at 100% 28%, color-mix(in srgb, var(--primary-2) 24%, transparent) 0, transparent 70%),
+    radial-gradient(52vmax circle at 88% 72%, rgba(59,130,246,.18) 0, transparent 70%),
+    radial-gradient(58vmax circle at 8% 100%, color-mix(in srgb, var(--primary) 24%, transparent) 0, transparent 70%);
+}
+body.dark-mode::before{
+  opacity:1;
+  background:
+    radial-gradient(62vmax circle at 0% 0%, color-mix(in srgb, var(--primary) 34%, transparent) 0, transparent 70%),
+    radial-gradient(56vmax circle at 100% 28%, color-mix(in srgb, var(--primary-2) 28%, transparent) 0, transparent 70%),
+    radial-gradient(52vmax circle at 88% 72%, rgba(59,130,246,.22) 0, transparent 70%),
+    radial-gradient(58vmax circle at 8% 100%, color-mix(in srgb, var(--primary) 28%, transparent) 0, transparent 70%);
+}
+/* body::after se queda como brillo suave de la esquina inferior
+   (detrás de la barrita); ya es radial con desvanecido, sin borde. */
+@media print{
+  html{ background-color:#fff; }
+  body{ background:#fff !important; min-height:0; }
+}
+</style>
 </head>
 <body>
 
@@ -2680,24 +3301,24 @@ body.dark-mode .mode-switch-wrap{ box-shadow: 0 3px 10px rgba(0,0,0,.30); }
 
 <div class="bottom-nav-wrap">
   <nav class="bottom-nav" id="liquidBottomNav">
-    <div class="liquid-pill-indicator" id="liquidPillIndicator"></div>
-    <button class="nav-btn" id="nav-today" onclick="switchTab('today')">
+    <canvas id="waterBubbleCanvas" aria-hidden="true"></canvas>
+    <button type="button" class="nav-btn" id="nav-today" onclick="switchTab('today')">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
       <span>Hoy</span>
     </button>
-    <button class="nav-btn active" id="nav-map" onclick="switchTab('map')">
+    <button type="button" class="nav-btn active" id="nav-map" aria-current="page" onclick="switchTab('map')">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
       <span>Mapa</span>
     </button>
-    <button class="nav-btn" id="nav-planner" onclick="switchTab('planner')">
+    <button type="button" class="nav-btn" id="nav-planner" onclick="switchTab('planner')">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
       <span>Planeador</span>
     </button>
-    <button class="nav-btn" id="nav-current" onclick="switchTab('current')">
+    <button type="button" class="nav-btn" id="nav-current" onclick="switchTab('current')">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
       <span>Actual</span>
     </button>
-    <button class="nav-btn" id="nav-tasks" onclick="switchTab('tasks')">
+    <button type="button" class="nav-btn" id="nav-tasks" onclick="switchTab('tasks')">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
       <span>Tareas</span>
       <span id="navTaskCount" class="nav-pill-count" style="display:none;">0</span>
@@ -2757,6 +3378,9 @@ body.dark-mode .mode-switch-wrap{ box-shadow: 0 3px 10px rgba(0,0,0,.30); }
 </div>
 <div class="modal-backdrop" id="monthDayModal" onclick="if(event.target===this) closeModal('monthDayModal')">
   <div class="modal-card" id="monthDayModalBody"></div>
+</div>
+<div class="modal-backdrop" id="studentInfoModal" onclick="if(event.target===this) skipStudentInfoPrompt()">
+  <div class="modal-card" id="studentInfoModalBody"></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -2877,7 +3501,7 @@ function getModalityMeta(modality) {
 
 function defaultState() {
   return {
-    studentInfo: { matricula: "", email: "", prompted: false },
+    studentInfo: { name: "", matricula: "", email: "", prompted: false, promptedAt: 0, skippedAt: 0 },
     semesterPeriod: { label: "", startDate: "", endDate: "" },
     approvedIds: [],
     currentIds: [],
@@ -3245,6 +3869,7 @@ function restoreFromIndexedDBIfNeeded() {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             applyAppearance();
             render();
+            if (studentInfoComplete()) closeModal("studentInfoModal");
             showToast("Progreso restaurado desde el respaldo local");
           } catch (e) {}
         };
@@ -3256,13 +3881,148 @@ function restoreFromIndexedDBIfNeeded() {
 
 /* === Animaciones con vida: helpers (no tocan datos) === */
 let fxLastTap=null, fxPending=null, fxCountPrev={}, fxTabDir=1;
+let fxSlidePending=null, fxDayPillLabel=null, fxBarPrev={}, fxRingPrev={}, fxSwitchArrive=null, fxLastFxTab=null;
+let fxEnterPending=true; /* primera apertura: animar como entrada de pestaña */
 document.addEventListener("click",e=>{
   const card=e.target.closest(".course-card,.hmap-node,.task-item,.card,.badge");
   const el=card||e.target.closest("button");
   if(el){const r=el.getBoundingClientRect();fxLastTap={rect:{left:r.left,top:r.top,width:r.width,height:r.height},at:Date.now()};}
+  const slideBtn=e.target.closest("[data-fx-slide] > button");
+  if(slideBtn){
+    const wrap=slideBtn.closest("[data-fx-slide]");
+    const prev=wrap.querySelector("button.active, button[aria-pressed='true']");
+    if(prev&&prev!==slideBtn)fxSlidePending={key:wrap.getAttribute("data-fx-slide"),
+      from:{left:prev.offsetLeft,top:prev.offsetTop,width:prev.offsetWidth,height:prev.offsetHeight},at:Date.now()};
+  }
+  const dayPill=e.target.closest(".days-pill-grid .day-pill-btn");
+  if(dayPill)fxDayPillLabel={label:dayPill.textContent.trim(),at:Date.now()};
 },true);
+function fxSlideAnimate(wrap,from,active){
+  if(!wrap||!from||!active||fxReduced()||!active.animate)return;
+  const to={left:active.offsetLeft,top:active.offsetTop,width:active.offsetWidth,height:active.offsetHeight};
+  if(Math.abs(to.left-from.left)<4&&Math.abs(to.top-from.top)<4)return;
+  wrap.querySelectorAll(".fx-slide-pill").forEach(n=>n.remove());
+  const pill=document.createElement("span");pill.className="fx-slide-pill";pill.setAttribute("aria-hidden","true");
+  pill.style.left=from.left+"px";pill.style.top=from.top+"px";
+  pill.style.width=from.width+"px";pill.style.height=from.height+"px";
+  pill.style.borderRadius=getComputedStyle(active).borderRadius;
+  wrap.appendChild(pill);wrap.classList.add("fx-sliding");
+  const sameRow=Math.abs(to.top-from.top)<4;
+  const midLeft=sameRow?Math.min(from.left,to.left):to.left;
+  const midWidth=sameRow?Math.abs(to.left-from.left)+Math.max(from.width,to.width)*0.94:to.width;
+  const anim=pill.animate([
+    {left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px"},
+    {left:midLeft+"px",top:to.top+"px",width:midWidth+"px",height:(to.height*0.92)+"px",offset:0.45},
+    {left:to.left+"px",top:to.top+"px",width:to.width+"px",height:to.height+"px"}
+  ],{duration:340,easing:"cubic-bezier(.34,1.4,.64,1)"});
+  const clean=()=>{pill.remove();wrap.classList.remove("fx-sliding");};
+  anim.onfinish=clean;setTimeout(clean,420);
+}
+function fxSlideScan(){
+  if(!fxSlidePending)return;
+  const pending=fxSlidePending;fxSlidePending=null;
+  if(Date.now()-pending.at>1800)return;
+  const wrap=document.querySelector(`[data-fx-slide="${pending.key}"]`);
+  if(!wrap)return;
+  fxSlideAnimate(wrap,pending.from,wrap.querySelector("button.active, button[aria-pressed='true']"));
+}
+let fxBarObserver=null;
+function fxBarsAndRing(entering){
+  /* Barras/anillo con Web Animations, no solo transition CSS: las de
+     Progreso nacían con width final inline y el cambio 0->valor en el
+     mismo frame del innerHTML se coalescía sin verse (quedaban tiesas).
+     Al entrar a la pestaña llenan desde 0 (950ms + brillo); las que
+     quedan bajo el fold esperan a ser visibles para llenarse frente a
+     Leo en vez de terminar antes de que haga scroll. En el mismo lugar
+     animan desde el valor anterior solo si cambió. */
+  if(fxBarObserver){fxBarObserver.disconnect();fxBarObserver=null;}
+  const schedule=(el,run,delay)=>{
+    const go=()=>{if(el.isConnected)run();};
+    if(!entering||!("IntersectionObserver" in window)){setTimeout(go,delay);return;}
+    const r=el.getBoundingClientRect();
+    if(r.bottom>0&&r.top<window.innerHeight*0.94){setTimeout(go,delay);return;}
+    if(!fxBarObserver){
+      fxBarObserver=new IntersectionObserver(entries=>{
+        entries.forEach(en=>{
+          if(en.isIntersecting&&en.target._fxBarRun){
+            const fn=en.target._fxBarRun;en.target._fxBarRun=null;
+            fxBarObserver.unobserve(en.target);fn();
+          }
+        });
+      },{threshold:0.35,rootMargin:"0px 0px -6% 0px"});
+    }
+    el._fxBarRun=go;fxBarObserver.observe(el);
+  };
+  document.querySelectorAll("[data-fx-bar]").forEach((el,i)=>{
+    const key=el.getAttribute("data-fx-bar"),val=parseFloat(el.getAttribute("data-fx-width"))||0;
+    const prev=fxBarPrev[key];fxBarPrev[key]=val;
+    const start=entering?0:(prev===undefined?0:prev);
+    if(fxReduced()||start===val){el.style.width=val+"%";return;}
+    el.style.width=start+"%";
+    schedule(el,()=>{
+      el.classList.remove("fx-bar-changed");void el.offsetWidth;
+      el.classList.add("fx-bar-changed");
+      if(el.animate){
+        const anim=el.animate(
+          [{width:start+"%"},{width:val+"%"}],
+          {duration:950,easing:"cubic-bezier(.45,0,.2,1)",fill:"forwards"});
+        anim.onfinish=()=>{el.style.width=val+"%";anim.cancel();};
+      }else{
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.width=val+"%";}));
+      }
+      setTimeout(()=>el.classList.remove("fx-bar-changed"),1500);
+    },entering?Math.min(i,6)*80:0);
+  });
+  document.querySelectorAll("[data-fx-ring]").forEach(el=>{
+    const key=el.getAttribute("data-fx-ring"),pct=Math.max(0,Math.min(100,parseFloat(el.getAttribute("data-fx-pct"))||0));
+    const circ=parseFloat(el.getAttribute("stroke-dasharray"))||201.06;
+    const prev=fxRingPrev[key];fxRingPrev[key]=pct;
+    const start=entering?0:(prev===undefined?0:prev);
+    const off=v=>(circ*(1-v/100)).toFixed(2);
+    if(fxReduced()||start===pct){el.setAttribute("stroke-dashoffset",off(pct));return;}
+    el.setAttribute("stroke-dashoffset",off(start));
+    schedule(el,()=>{
+      if(el.animate){
+        const anim=el.animate(
+          [{strokeDashoffset:off(start)},{strokeDashoffset:off(pct)}],
+          {duration:950,easing:"cubic-bezier(.45,0,.2,1)",fill:"forwards"});
+        anim.onfinish=()=>{el.setAttribute("stroke-dashoffset",off(pct));anim.cancel();};
+      }else{
+        requestAnimationFrame(()=>requestAnimationFrame(()=>el.setAttribute("stroke-dashoffset",off(pct))));
+      }
+    },0);
+  });
+}
 function fxReduced(){return window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;}
 function fxPop(el){if(!el||fxReduced())return;el.classList.remove("fx-pop");void el.offsetWidth;el.classList.add("fx-pop");setTimeout(()=>el.classList.remove("fx-pop"),420);}
+function fxCheckHtml(){return `<span class="fx-check" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4.5 12.5l4.8 4.8L19.5 6.8"/></svg></span>`;}
+let fxApprovedModalId=null, fxApprovedModalAt=0;
+function fxSaveBusy(btn){return !!(btn&&btn.dataset&&btn.dataset.fxSaving);}
+function fxMarkInvalid(el){
+  if(!el)return;
+  el.classList.remove("fx-field-invalid");void el.offsetWidth;
+  el.classList.add("fx-field-invalid");el.setAttribute("aria-invalid","true");
+  el.addEventListener("input",()=>{el.classList.remove("fx-field-invalid");el.removeAttribute("aria-invalid");},{once:true});
+  try{el.focus();}catch(e){}
+}
+/* Botón Guardar -> progreso -> palomita -> done() (cerrar/render/toast).
+   Quien llama ya validó y ya guardó (saveState) ANTES de invocar esto:
+   la animación nunca es requisito para que el dato quede guardado.
+   Doble toque: el botón se deshabilita y fxSaveBusy frena reentradas.
+   Reduced-motion o sin botón: done() directo, sin espera. */
+function fxSaveButton(btn,done){
+  if(!btn||!btn.isConnected||fxReduced()){if(done)done();return;}
+  if(btn.dataset.fxSaving)return;
+  btn.dataset.fxSaving="1";btn.disabled=true;btn.setAttribute("aria-busy","true");
+  const modalCard=btn.closest(".modal-card");
+  if(modalCard)modalCard.querySelectorAll("button").forEach(b=>{b.disabled=true;});
+  const label=(btn.textContent||"").trim();
+  btn.classList.add("btn-save-fx");
+  btn.innerHTML=`<span class="save-fx-fill" aria-hidden="true"></span><span class="save-fx-label">${escapeHtml(label)}</span><span class="save-fx-check" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4.5 12.5l4.8 4.8L19.5 6.8"/></svg></span>`;
+  requestAnimationFrame(()=>btn.classList.add("is-saving"));
+  setTimeout(()=>btn.classList.add("is-done"),460);
+  setTimeout(()=>{if(done&&btn.isConnected)done();},780);
+}
 let fxDeferredApproved=null;
 function fxRunApproved(fx){
   const cls=fx.type==="approved"?"fx-just-approved":"fx-just-unapproved";
@@ -3300,25 +4060,90 @@ function fxFly(label,fromRect,targetEl,dirDown=true){
     {transform:`translate(${dx}px,${dy}px) scale(.16) rotate(3deg)`,opacity:.25}
   ],{duration:620,easing:"cubic-bezier(.22,.9,.32,1)"}).onfinish=()=>{g.remove();fxPop(targetEl);};
 }
+function fxCascade(){
+  /* Cascada leve solo al entrar (apertura o cambio de pestaña): máximo
+     ~14 tarjetas/secciones visibles, transform/opacity. Si Leo entra y
+     sale rapidísimo, el innerHTML nuevo reemplaza y no se acumula nada. */
+  if(fxReduced())return;
+  const root=document.querySelector("#appMain .tab-view-enter");
+  if(!root)return;
+  const cand=[...root.children,
+    ...Array.from(root.querySelectorAll(".card,.ov-card,.course-card,.task-item,.hmap-node")).slice(0,40)];
+  const leaf=cand.filter(el=>!cand.some(o=>o!==el&&el.contains(o)));
+  let i=0;
+  leaf.forEach(el=>{
+    if(i>=14)return;
+    if(el.classList.contains("fx-just-approved")||el.classList.contains("fx-just-unapproved"))return;
+    const r=el.getBoundingClientRect();
+    if(r.top>window.innerHeight*1.15||r.bottom<-40)return;
+    el.style.setProperty("--fx-i",i++);el.classList.add("fx-cascade-item");
+  });
+}
 function fxAfterRender(){
-  // números que cuentan solo si cambió el valor
+  /* Al entrar a una pestaña (o al abrir la app) barras/anillo/contadores
+     se llenan desde 0 y las tarjetas entran en cascada, CADA entrada.
+     En el mismo lugar (aprobar/guardar) solo animan si el valor cambió. */
+  const entering=fxEnterPending||fxLastFxTab!==currentTab;
+  fxEnterPending=false;
+  if(entering){
+    fxLastFxTab=currentTab;fxBarPrev={};fxRingPrev={};
+    document.querySelectorAll("[data-fx-count]").forEach(el=>{
+      fxCountPrev[el.getAttribute("data-fx-count")]=0;
+    });
+    fxCascade();
+  }
+  // números que cuentan bonito: 1100ms al entrar, 950ms si cambió el valor.
+  // Easing cúbico in-out: a mitad de camino va a la mitad, se ve subir
+  // (el ease-out anterior llegaba al 87% en la mitad y ni se notaba).
   document.querySelectorAll("[data-fx-count]").forEach(el=>{
     const key=el.getAttribute("data-fx-count"),val=parseFloat(el.getAttribute("data-fx-value"))||0;
     const dec=parseInt(el.getAttribute("data-fx-dec")||"0",10);
-    const prev=fxCountPrev[key];fxCountPrev[key]=val;
-    if(prev===undefined||prev===val||fxReduced()){el.textContent=val.toFixed(dec);return;}
-    const t0=performance.now(),dur=540;
-    const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=(prev+(val-prev)*e).toFixed(dec);if(k<1)requestAnimationFrame(step);};
+    let prev=fxCountPrev[key];fxCountPrev[key]=val;
+    const suffix=el.getAttribute("data-fx-suffix")||"";
+    if(prev===undefined)prev=0; /* elemento nuevo en pantalla: cuenta desde 0 */
+    if(prev===val||fxReduced()){el.textContent=val.toFixed(dec)+suffix;return;}
+    const token=(el._fxCountToken=(el._fxCountToken||0)+1);
+    const t0=performance.now(),dur=entering?1100:950;
+    el.textContent=prev.toFixed(dec)+suffix;
+    const step=t=>{
+      if(el._fxCountToken!==token||!el.isConnected)return; /* entrada nueva manda */
+      const k=Math.min(1,(t-t0)/dur);
+      const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+      el.textContent=(prev+(val-prev)*e).toFixed(dec)+suffix;
+      if(k<1)requestAnimationFrame(step);
+    };
     requestAnimationFrame(step);
   });
-  document.querySelectorAll(".fx-daybar>div[data-fx-width]").forEach(el=>{requestAnimationFrame(()=>{el.style.width=el.getAttribute("data-fx-width")+"%";});});
+  fxBarsAndRing(entering);
+  fxSlideScan();
+  if(fxDayPillLabel&&Date.now()-fxDayPillLabel.at<1800){
+    document.querySelectorAll(".days-pill-grid .day-pill-btn").forEach(b=>{
+      if(b.textContent.trim()===fxDayPillLabel.label)fxPop(b);
+    });
+  }
+  fxDayPillLabel=null;
+  if(fxSwitchArrive){
+    const sw=document.querySelector(`[data-fx-switch="${fxSwitchArrive}"]`);
+    if(sw&&!fxReduced()){
+      const on=sw.querySelector("input")?.checked;
+      sw.classList.add(on?"fx-switch-arrive-on":"fx-switch-arrive-off");
+      setTimeout(()=>sw.classList.remove("fx-switch-arrive-on","fx-switch-arrive-off"),480);
+    }
+    fxSwitchArrive=null;
+  }
   if(!fxPending)return;const fx=fxPending;fxPending=null;
   requestAnimationFrame(()=>{
-    if(fx.type==="planned-add"){
-      const target=document.getElementById("nav-planner")||document.querySelector(".badge.b-plan");
-      fxFly(fx.label,fx.rect,target,true);
-    }else if(fx.type==="planned-remove"){
-      fxFly(fx.label,fx.rect,document.getElementById("nav-map"),false);
+    if(fx.type==="planned-add"||fx.type==="planned-remove"||fx.type==="current-add"||fx.type==="current-remove"){
+      const sweepCls=fx.type==="planned-add"?"fx-sweep-blue":(fx.type==="current-add"?"fx-sweep-amber":"fx-sweep-slate");
+      if(fx.cid&&!fxReduced())document.querySelectorAll(`[data-course-id="${fx.cid}"],[data-node-id="${fx.cid}"]`).forEach(el=>{
+        el.classList.add(sweepCls);setTimeout(()=>el.classList.remove(sweepCls),750);
+      });
+      if(fx.type==="planned-add"){
+        const target=document.getElementById("nav-planner")||document.querySelector(".badge.b-plan");
+        fxFly(fx.label,fx.rect,target,true);
+      }else if(fx.type==="planned-remove"){
+        fxFly(fx.label,fx.rect,document.getElementById("nav-map"),false);
+      }
     }else if(fx.type==="group-add"){
       const target=document.querySelector(".sticky-col .card")||document.getElementById("nav-planner");
       fxFly(fx.label,fx.rect,target,true);
@@ -3327,7 +4152,14 @@ function fxAfterRender(){
       if(modal&&modal.classList.contains("open")){fxDeferredApproved=fx;return;}
       fxRunApproved(fx);
     }else if(fx.type==="task"){
-      document.querySelectorAll(`[data-task-id="${fx.tid}"]`).forEach(el=>el.classList.add("fx-task-in"));
+      document.querySelectorAll(`[data-task-id="${fx.tid}"]`).forEach(el=>{
+        el.classList.add("fx-task-in");
+        if(!fxReduced()&&fx.animateAfter!==false){
+          el.classList.add(fx.completing?"fx-check-bounce":"fx-sweep-slate");
+          if(fx.completing)el.classList.add("fx-sweep-green");
+          setTimeout(()=>el.classList.remove("fx-sweep-green","fx-sweep-slate"),800);
+        }
+      });
     }
   });
 }
@@ -3380,23 +4212,510 @@ function handleSearchInput(el) {
 
 function switchTab(tab) {
   fxTabDir = TAB_ORDER.indexOf(tab) >= TAB_ORDER.indexOf(currentTab) ? 1 : -1;
+  fxEnterPending = true; /* cada entrada anima, aunque sea la misma pestaña */
   currentTab = tab;
   document.querySelectorAll(".d-nav-btn").forEach(b => b.classList.toggle("active", b.id === "dnav-" + tab));
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.id === "nav-" + tab));
+  window.scrollTo(0, 0);
   render();
-  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function updateLiquidDockIndicator(tab) {
-  const idx = TAB_ORDER.indexOf(tab);
-  const pill = document.getElementById("liquidPillIndicator");
-  if (!pill) return;
-  if (idx < 0) {
-    pill.style.opacity = "0";
-  } else {
-    pill.style.opacity = "1";
-    pill.style.transform = `translateX(${idx * 100}%)`;
+/* ===== Burbuja de agua arrastrable bajo liquid glass =====
+   Canvas 2D ligero, sin librerías: gota transparente del color de acento
+   (sigue el tema y el tono personalizable), puente líquido que se
+   adelgaza, tentáculos suaves de agua y gotitas que se reabsorben.
+   Arrastrar la burbuja entre las 5 pestañas la mueve con el dedo y al
+   soltar hace snap en la más cercana (con el impulso del flick); el tap
+   normal sigue cambiando de pestaña como siempre. touch-action: pan-y
+   en la barra deja pasar el scroll vertical: solo el gesto horizontal
+   claro se convierte en arrastre. Se duerme en reposo y con
+   prefers-reduced-motion cambia directo, sin tentáculos ni gotitas. */
+const bubble = {
+  canvas: null, ctx: null, nav: null, btns: [], centers: [], W: 0, H: 0, blobY: 0,
+  active: -1, head: { x: 0, vx: 0 }, tail: { x: 0, vx: 0 },
+  pulse: 0, droplets: [], pointer: null, reach: 0,
+  settled: true, prevSign: 0, raf: 0, last: 0, wakeUntil: 0, ready: false,
+  colors: null, drag: null, suppressClickUntil: 0
+};
+const BUBBLE_VISC = 0.45; /* agua: más suelta y responsiva que el líquido espeso */
+
+/* Lógica pura de arrastre/snap (probable en Node) */
+function bubbleClampX(x, centers) {
+  if (!centers || !centers.length) return x;
+  return Math.max(centers[0].x, Math.min(centers[centers.length - 1].x, x));
+}
+function bubbleNearestIndex(centers, x) {
+  let best = 0, bestD = Infinity;
+  (centers || []).forEach((c, i) => {
+    const d = Math.abs(c.x - x);
+    if (d < bestD) { bestD = d; best = i; }
+  });
+  return best;
+}
+function bubbleSnapIndex(centers, x, vx) {
+  const flick = Math.max(-900, Math.min(900, vx || 0)) * 0.12;
+  return bubbleNearestIndex(centers, bubbleClampX(x + flick, centers));
+}
+function bubbleDragIntent(dx, dy) {
+  return Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.15;
+}
+/* Color de acento para el canvas: acepta #hex, hsl() del tono custom y rgb() */
+function bubbleParseColor(str, fallback) {
+  const s = String(str || "").trim();
+  let m = s.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (m) {
+    let h = m[1];
+    if (h.length === 3) h = h.split("").map(ch => ch + ch).join("");
+    return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) };
   }
+  m = s.match(/^hsla?\(\s*([\d.]+)(?:deg)?[,\s]+([\d.]+)%[,\s]+([\d.]+)%/i);
+  if (m) {
+    const h = ((+m[1]) % 360) / 360, sat = +m[2] / 100, li = +m[3] / 100;
+    const f = (n) => {
+      const k = (n + h * 12) % 12;
+      return Math.round(255 * (li - sat * Math.min(li, 1 - li) * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+    };
+    return { r: f(0), g: f(8), b: f(4) };
+  }
+  m = s.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);
+  if (m) return { r: +m[1], g: +m[2], b: +m[3] };
+  return fallback;
+}
+function bubbleRgba(c, a) { return `rgba(${c.r},${c.g},${c.b},${a})`; }
+function bubbleRefreshColors() {
+  const cs = getComputedStyle(document.body);
+  bubble.colors = {
+    primary: bubbleParseColor(cs.getPropertyValue("--primary"), { r: 107, g: 33, b: 168 }),
+    primary2: bubbleParseColor(cs.getPropertyValue("--primary-2"), { r: 147, g: 51, b: 234 }),
+    dark: document.body.classList.contains("dark-mode")
+  };
+  if (bubble.canvas && bubble.active >= 0 && bubble.centers.length) bubbleDraw(0);
+}
+
+function bubbleReduced() {
+  return typeof fxReduced === "function" ? fxReduced()
+    : !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+function bubbleVisible() {
+  return bubble.canvas && !document.hidden &&
+    window.matchMedia("(max-width: 879px)").matches;
+}
+function bubbleMeasure(snap) {
+  const v = bubble;
+  if (!v.canvas) return;
+  const cr = v.canvas.getBoundingClientRect();
+  if (!cr.width) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+  v.W = cr.width; v.H = cr.height;
+  v.canvas.width = Math.round(v.W * dpr);
+  v.canvas.height = Math.round(v.H * dpr);
+  v.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  v.centers = v.btns.map(b => {
+    const r = b.getBoundingClientRect();
+    return { x: r.left + r.width / 2 - cr.left, y: r.top + r.height / 2 - cr.top };
+  });
+  if (v.centers.length) v.blobY = v.centers[0].y;
+  if (snap && !v.drag && v.active >= 0 && v.centers[v.active]) {
+    v.head.x = v.tail.x = v.centers[v.active].x;
+    v.head.vx = v.tail.vx = 0;
+    v.droplets.length = 0;
+    v.settled = true;
+  }
+}
+function bubbleSpawn(n, fromX, spread, power) {
+  const v = bubble;
+  if (bubbleReduced()) return;
+  for (let i = 0; i < n; i++) {
+    v.droplets.push({
+      x: fromX + (Math.random() - .5) * spread,
+      y: v.blobY + (Math.random() - .5) * 16,
+      vx: (Math.random() - .5) * power,
+      vy: -(24 + Math.random() * power * .8),
+      r: 1.6 + Math.random() * 3.4, age: 0
+    });
+  }
+  if (v.droplets.length > 36) v.droplets.splice(0, v.droplets.length - 36);
+}
+function bubbleWake(ms) {
+  const v = bubble;
+  v.wakeUntil = Math.max(v.wakeUntil, performance.now() + (ms || 420));
+  if (!v.raf && bubbleVisible()) {
+    v.last = performance.now();
+    v.raf = requestAnimationFrame(bubbleFrame);
+  }
+}
+function bubbleStep(dt) {
+  const v = bubble;
+  if (v.active < 0 || !v.centers[v.active]) return;
+  const dragging = !!(v.drag && v.drag.active);
+  const target = dragging ? v.drag.x : v.centers[v.active].x;
+  /* Resorte de agua: firme y rápido; arrastrando, casi pegado al dedo */
+  const k = dragging ? 560 : 265 - BUBBLE_VISC * 95;
+  const c = 2 * Math.sqrt(k) * (dragging ? .94 : (.58 + BUBBLE_VISC * .3));
+  v.head.vx += (k * (target - v.head.x) - c * v.head.vx) * dt;
+  v.head.x += v.head.vx * dt;
+  /* La cola persigue con retraso: eso estira el puente de agua */
+  const k2 = k * (.36 - BUBBLE_VISC * .12);
+  const c2 = 2 * Math.sqrt(k2) * .82;
+  v.tail.vx += (k2 * (v.head.x - v.tail.x) - c2 * v.tail.vx) * dt;
+  v.tail.x += v.tail.vx * dt;
+
+  const sign = Math.sign(target - v.head.x);
+  if (!dragging && !v.settled && v.prevSign !== 0 && sign !== 0 && sign !== v.prevSign && Math.abs(v.head.vx) > 60) {
+    v.pulse = 1;
+    bubbleSpawn(4, v.head.x, 30, 70);
+  }
+  if (sign !== 0) v.prevSign = sign;
+  if (!dragging && !v.settled && Math.abs(target - v.head.x) < .6 && Math.abs(v.head.vx) < 8 && Math.abs(v.head.x - v.tail.x) < 3) {
+    v.settled = true;
+  }
+  v.pulse = Math.max(0, v.pulse - dt * 3.4);
+
+  /* Alcance suave hacia el dedo apoyado (sin arrastre todavía) */
+  let want = 0;
+  if (v.pointer && !dragging) {
+    const d = Math.hypot(v.pointer.x - v.head.x, v.pointer.y - v.blobY);
+    if (d < 125) want = Math.min(1, (125 - d) / 80);
+  }
+  v.reach += (want - v.reach) * Math.min(1, dt * 10);
+
+  /* Gotitas: escapan tantito y el agua se las traga de vuelta */
+  for (let i = v.droplets.length - 1; i >= 0; i--) {
+    const p = v.droplets[i];
+    p.age += dt;
+    const ax = v.head.x - p.x, ay = v.blobY - p.y;
+    const dist = Math.hypot(ax, ay) || 1;
+    const pull = p.age < .22 ? 55 : 600 + p.age * 850;
+    p.vx += (ax / dist) * pull * dt;
+    p.vy += (ay / dist) * pull * dt + 120 * dt;
+    const damp = Math.pow(.12, dt);
+    p.vx *= damp; p.vy *= damp;
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    if (dist < 25 && p.age > .3) {
+      v.droplets.splice(i, 1);
+      v.pulse = Math.min(1, v.pulse + .12);
+    } else if (p.age > 2.4) v.droplets.splice(i, 1);
+  }
+}
+function bubbleDraw(t) {
+  const v = bubble, ctx = v.ctx;
+  if (!ctx || !v.centers.length || v.active < 0) return;
+  if (!v.colors) bubbleRefreshColors();
+  const col = v.colors, dark = col.dark;
+  ctx.clearRect(0, 0, v.W, v.H);
+  const reduced = bubbleReduced();
+  const circle = (x, y, r) => { if (r > .4) { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); } };
+  const ellipse = (x, y, rx, ry, rot) => {
+    ctx.beginPath(); ctx.ellipse(x, y, Math.max(rx, .1), Math.max(ry, .1), rot || 0, 0, 6.2832); ctx.fill();
+  };
+  const dragging = !!(v.drag && v.drag.active);
+  const breathe = reduced ? 0 : Math.sin(t * 1.7) * .8;
+  const speed = Math.abs(v.head.vx);
+  const stretch = Math.min(15, speed * .018) + (dragging ? 3 : 0);
+  const squash = Math.min(4, speed * .005) + v.pulse * 2;
+  const headRx = 30 + stretch + v.pulse * 3;
+  const headRy = 23 - squash + breathe * .4;
+  const hy = v.blobY + breathe * .35;
+
+  /* Sombra suave del color de acento dentro del vidrio */
+  const sh = ctx.createRadialGradient(v.head.x, v.blobY + 19, 2, v.head.x, v.blobY + 19, headRx + 14);
+  sh.addColorStop(0, bubbleRgba(col.primary, dark ? .42 : .30));
+  sh.addColorStop(1, bubbleRgba(col.primary, 0));
+  ctx.fillStyle = sh;
+  ellipse(v.head.x, v.blobY + 19, headRx + 14, 12);
+
+  /* Agua transparente de acento: se ve el fondo a través de la burbuja */
+  const grad = ctx.createLinearGradient(0, v.blobY - 29, 0, v.blobY + 29);
+  grad.addColorStop(0, bubbleRgba(col.primary2, dark ? .46 : .34));
+  grad.addColorStop(.42, bubbleRgba(col.primary, dark ? .38 : .27));
+  grad.addColorStop(.78, bubbleRgba(col.primary2, dark ? .30 : .20));
+  grad.addColorStop(1, bubbleRgba(col.primary, dark ? .42 : .30));
+  ctx.fillStyle = grad;
+
+  const dist = v.head.x - v.tail.x;
+  const adist = Math.abs(dist);
+
+  /* Puente líquido: se adelgaza en el centro y se rompe */
+  if (adist > 5) {
+    const thin = Math.max(.1, 1 - Math.max(0, adist - 66) / (215 + BUBBLE_VISC * 130));
+    const n = Math.min(42, Math.max(8, Math.round(adist / 5)));
+    for (let i = 0; i <= n; i++) {
+      const u = i / n;
+      const x = v.tail.x + dist * u;
+      const sag = Math.sin(u * Math.PI) * Math.min(6, adist * .03);
+      const wig = reduced ? 0 : Math.sin(t * 9 + u * 7) * 1.4 * Math.min(1, adist / 90);
+      const prof = .52 + .48 * Math.pow(Math.abs(2 * u - 1), 1.6);
+      const r = 21 * prof * (1 - (1 - thin) * Math.sin(u * Math.PI));
+      if (r > 2.1) circle(x, hy + sag + wig, r);
+    }
+    /* Tentáculos suaves de agua que se arrastran detrás */
+    if (adist > 52 && !reduced) {
+      ctx.fillStyle = bubbleRgba(col.primary2, dark ? .34 : .26);
+      for (let s = -1; s <= 1; s += 2) {
+        const steps = 16;
+        for (let j = 0; j <= steps; j++) {
+          const w = j / steps;
+          const tx = v.tail.x + dist * .62 * w;
+          const ty = hy + s * (9 + Math.sin(t * 7 + w * 6 + s) * 3.5) * (1 - w * .55);
+          circle(tx, ty, 3.1 * (1 - w) + .7);
+        }
+      }
+      ctx.fillStyle = grad;
+    }
+  }
+
+  /* Cola: gota que se separa y luego se reabsorbe */
+  const tailScale = Math.max(.42, 1 - adist / 320);
+  ellipse(v.tail.x, hy, 24 * tailScale + stretch * .3, 20.5 * tailScale, 0);
+
+  /* Alcance hacia el dedo apoyado: un hilo de agua fino y corto */
+  let tip = null;
+  if (v.reach > .02 && v.pointer && !reduced && !dragging) {
+    const dx = v.pointer.x - v.head.x, dy = v.pointer.y - hy;
+    const pd = Math.hypot(dx, dy) || 1;
+    const ux = dx / pd, uy = dy / pd;
+    ctx.fillStyle = bubbleRgba(col.primary, dark ? .36 : .28);
+    const len = Math.min(pd * .72, 62) * v.reach;
+    const steps2 = 13;
+    for (let m = 0; m <= steps2; m++) {
+      const w2 = m / steps2;
+      const wob = Math.sin(t * 8 - w2 * 5) * 4 * w2 * v.reach;
+      const px = v.head.x + ux * len * w2 - uy * wob;
+      const py = hy + uy * len * w2 + ux * wob;
+      circle(px, py, 7.5 * (1 - w2 * .62) * Math.min(1, v.reach * 1.6));
+      if (m === steps2) tip = { x: px, y: py };
+    }
+    if (tip) circle(tip.x, tip.y, (4.6 + Math.sin(t * 6) * .9) * Math.min(1, v.reach * 1.8));
+    ctx.fillStyle = grad;
+  }
+
+  /* Cabeza: la burbuja principal sobre la pestaña activa / bajo el dedo */
+  ellipse(v.head.x, hy, headRx, headRy, 0);
+
+  /* Gotitas sueltas */
+  ctx.fillStyle = bubbleRgba(col.primary2, dark ? .50 : .42);
+  v.droplets.forEach(p => circle(p.x, p.y, p.r));
+
+  /* Brillo especular: agua mojada, no mancha plana */
+  const hl = ctx.createRadialGradient(
+    v.head.x - headRx * .38, hy - headRy * .52, 1,
+    v.head.x - headRx * .38, hy - headRy * .52, headRx * .62);
+  hl.addColorStop(0, "rgba(255,255,255,.62)");
+  hl.addColorStop(.45, "rgba(255,255,255,.16)");
+  hl.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = hl;
+  ellipse(v.head.x - headRx * .34, hy - headRy * .46, headRx * .52, headRy * .4, -.35);
+  ctx.fillStyle = "rgba(255,255,255,.90)";
+  ellipse(v.head.x - headRx * .46, hy - headRy * .58, 4.6, 2.4, -.5);
+
+  /* Refracción: canto superior blanco, inferior de acento, cáustica interna */
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "rgba(255,255,255,.30)";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(v.head.x, hy, headRx * .82, headRy * .8, -.18, Math.PI * 1.12, Math.PI * 1.55);
+  ctx.stroke();
+  ctx.strokeStyle = dark ? "rgba(255,255,255,.55)" : "rgba(255,255,255,.85)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.ellipse(v.head.x, hy, headRx - 1, headRy - 1, 0, Math.PI * 1.08, Math.PI * 1.92);
+  ctx.stroke();
+  ctx.strokeStyle = bubbleRgba(col.primary2, dark ? .65 : .55);
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.ellipse(v.head.x, hy, headRx - 1.5, headRy - 1.5, 0, Math.PI * .18, Math.PI * .82);
+  ctx.stroke();
+  ctx.strokeStyle = bubbleRgba(col.primary, dark ? .40 : .30);
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.ellipse(v.head.x, hy, headRx - 3.5, headRy - 3.5, 0, Math.PI * .3, Math.PI * .7);
+  ctx.stroke();
+
+  if (adist > 44) {
+    ctx.strokeStyle = "rgba(255,255,255,.22)";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(v.tail.x, hy - 12);
+    ctx.quadraticCurveTo((v.tail.x + v.head.x) / 2, hy - 5, v.head.x, hy - 14);
+    ctx.stroke();
+  }
+  if (tip && v.reach > .1) {
+    ctx.fillStyle = "rgba(255,255,255,.80)";
+    circle(tip.x - 1.6, tip.y - 2, 1.6);
+  }
+  ctx.fillStyle = "rgba(255,255,255,.55)";
+  v.droplets.forEach(p => { if (p.r > 3.2) circle(p.x - p.r * .35, p.y - p.r * .4, p.r * .28); });
+}
+function bubbleFrame(now) {
+  const v = bubble;
+  v.raf = 0;
+  if (!bubbleVisible() || v.active < 0) return;
+  const dt = Math.min(.033, Math.max(.001, (now - v.last) / 1000));
+  v.last = now;
+  if (!bubbleReduced() || (v.drag && v.drag.active)) bubbleStep(dt);
+  bubbleDraw(now / 1000);
+  const busy = !v.settled || v.droplets.length > 0 || v.reach > .01 || v.pulse > .01 ||
+    !!(v.drag && v.drag.active);
+  if (busy || now < v.wakeUntil) {
+    v.raf = requestAnimationFrame(bubbleFrame);
+  } else {
+    bubbleDraw(0); /* cuadro final quieto, sin gastar batería */
+  }
+}
+function bubbleClearDragPreview() {
+  bubble.btns.forEach(b => b.classList.remove("drag-near"));
+  if (bubble.nav) bubble.nav.classList.remove("is-dragging");
+}
+function bubbleInit() {
+  const v = bubble;
+  if (v.ready) return;
+  v.canvas = document.getElementById("waterBubbleCanvas");
+  if (!v.canvas) return;
+  v.ctx = v.canvas.getContext("2d");
+  v.nav = document.getElementById("liquidBottomNav");
+  v.btns = Array.prototype.slice.call(document.querySelectorAll(".bottom-nav .nav-btn"));
+  v.ready = true;
+  bubbleRefreshColors();
+
+  const canvasPoint = (e) => {
+    const cr = v.canvas.getBoundingClientRect();
+    return { x: e.clientX - cr.left, y: e.clientY - cr.top };
+  };
+
+  if (v.nav) {
+    /* Respuesta inmediata al tacto: pulso y alcance, sin cambiar aún */
+    v.nav.addEventListener("pointerdown", (e) => {
+      if (!bubbleVisible() || v.active < 0 || v.drag) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (!v.centers.length) bubbleMeasure(true);
+      const p = canvasPoint(e);
+      v.drag = {
+        id: e.pointerId, active: false,
+        startClientX: e.clientX, startClientY: e.clientY,
+        offset: Math.abs(p.x - v.head.x) <= 48 ? v.head.x - p.x : 0,
+        x: v.head.x, vx: 0, lastT: performance.now()
+      };
+      v.pointer = p;
+      if (!bubbleReduced()) v.pulse = Math.max(v.pulse, .35);
+      bubbleWake(800);
+      bubbleDraw(performance.now() / 1000);
+    });
+    v.nav.addEventListener("pointermove", (e) => {
+      const d = v.drag;
+      if (!d || d.id !== e.pointerId) return;
+      const dx = e.clientX - d.startClientX;
+      const dy = e.clientY - d.startClientY;
+      if (!d.active) {
+        /* Solo el gesto horizontal claro arrastra; el vertical es scroll */
+        if (!bubbleDragIntent(dx, dy)) { v.pointer = canvasPoint(e); return; }
+        d.active = true;
+        v.settled = false;
+        v.nav.classList.add("is-dragging");
+        try { v.nav.setPointerCapture(e.pointerId); } catch (err) {}
+        if (navigator.vibrate && !bubbleReduced()) { try { navigator.vibrate(3); } catch (err) {} }
+      }
+      e.preventDefault();
+      const p = canvasPoint(e);
+      v.pointer = p;
+      const rawX = p.x + d.offset;
+      const clamped = bubbleClampX(rawX, v.centers);
+      /* Rebote de goma leve más allá de la primera/última pestaña */
+      d.x = clamped + (rawX - clamped) * .18;
+      const now = performance.now();
+      const dt = Math.max(1, now - d.lastT) / 1000;
+      const prevX = v.head.x;
+      v.head.x += (d.x - v.head.x) * .72; /* pegada al dedo, sin lag */
+      const instVx = Math.max(-1400, Math.min(1400, (v.head.x - prevX) / dt));
+      d.vx = d.vx * .55 + instVx * .45;
+      v.head.vx = d.vx;
+      d.lastT = now;
+      const near = bubbleNearestIndex(v.centers, bubbleClampX(v.head.x, v.centers));
+      v.btns.forEach((b, j) => b.classList.toggle("drag-near", j === near));
+      bubbleWake(900);
+      bubbleDraw(now / 1000);
+    });
+    const finishDrag = (e, cancelled) => {
+      const d = v.drag;
+      if (!d || d.id !== e.pointerId) return;
+      const wasActive = d.active;
+      const vx = (cancelled || performance.now() - d.lastT > 90) ? 0 : d.vx; /* sin flick si se quedó quieto */
+      const x = v.head.x;
+      v.drag = null;
+      v.pointer = null;
+      bubbleClearDragPreview();
+      if (!wasActive) { bubbleWake(500); return; } /* tap normal: el click manda */
+      v.suppressClickUntil = Date.now() + 450;
+      const idx = bubbleSnapIndex(v.centers, x, vx);
+      if (!bubbleReduced()) v.pulse = Math.max(v.pulse, .6);
+      if (idx !== v.active && TAB_ORDER[idx]) {
+        switchTab(TAB_ORDER[idx]); /* el resorte acomoda la burbuja (snap) */
+      } else if (bubbleReduced()) {
+        if (v.centers[v.active]) v.head.x = v.tail.x = v.centers[v.active].x;
+        v.head.vx = v.tail.vx = 0; v.settled = true;
+        bubbleDraw(0);
+      } else {
+        v.settled = false;
+        v.prevSign = Math.sign((v.centers[v.active] ? v.centers[v.active].x : x) - x);
+        bubbleWake(1800);
+      }
+    };
+    v.nav.addEventListener("pointerup", (e) => finishDrag(e, false));
+    v.nav.addEventListener("pointercancel", (e) => finishDrag(e, true));
+    /* Tras arrastrar, el click que sigue no debe cambiar de pestaña otra vez */
+    v.nav.addEventListener("click", (e) => {
+      if (Date.now() < v.suppressClickUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+  }
+
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      v.drag = null; v.pointer = null; bubbleClearDragPreview();
+      bubbleMeasure(true); bubbleDraw(0);
+    }, 90);
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) { bubbleMeasure(false); bubbleWake(600); }
+  });
+}
+function updateLiquidDockIndicator(tab) {
+  bubbleInit();
+  const v = bubble;
+  if (!v.canvas) return;
+  const idx = TAB_ORDER.indexOf(tab);
+  v.btns.forEach((b, j) => {
+    if (j === idx) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
+  if (idx < 0) {
+    /* Progreso/Ajustes no viven en la barrita: la burbuja se esconde */
+    v.canvas.style.opacity = "0";
+    bubbleClearDragPreview();
+    return;
+  }
+  v.canvas.style.opacity = "1";
+  const first = v.active < 0;
+  const changed = idx !== v.active;
+  v.active = idx;
+  if (!v.centers.length) bubbleMeasure(true);
+  if (first) { bubbleMeasure(true); bubbleDraw(0); return; }
+  if (!changed) { if (v.settled && !v.raf) bubbleDraw(0); return; }
+  if (bubbleReduced()) {
+    /* Cambio directo, sin tentáculos ni gotitas */
+    if (v.centers[idx]) { v.head.x = v.tail.x = v.centers[idx].x; }
+    v.head.vx = v.tail.vx = 0;
+    v.droplets.length = 0; v.reach = 0; v.pulse = 0; v.settled = true;
+    bubbleDraw(0);
+    return;
+  }
+  v.settled = false;
+  v.prevSign = Math.sign((v.centers[idx] ? v.centers[idx].x : v.head.x) - v.head.x);
+  bubbleSpawn(5, v.tail.x, 24, 62);
+  bubbleWake(3000);
 }
 
 /* Tarjeta flotante: el backdrop sigue al visualViewport para que el teclado
@@ -3452,6 +4771,8 @@ function closeModal(id) {
 
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
+  const siModal = document.getElementById("studentInfoModal");
+  if (siModal && siModal.classList.contains("open")) { skipStudentInfoPrompt(); return; }
   document.querySelectorAll(".modal-backdrop.open").forEach(el => el.classList.remove("open"));
   if (typeof closeDrawer === "function") closeDrawer();
 });
@@ -3474,6 +4795,7 @@ function applyAppearance() {
   } else if (s.theme && s.theme !== "default") {
     document.body.classList.add("theme-" + s.theme);
   }
+  if (typeof bubbleRefreshColors === "function" && bubble.ready) bubbleRefreshColors();
   const meta = document.getElementById("metaThemeColor");
   if (meta) meta.setAttribute("content", s.darkMode ? "#05030a" : "#6b21a8");
 }
@@ -3667,11 +4989,13 @@ function toggleApproved(cid) {
   const idx = state.approvedIds.indexOf(cid);
   if (idx >= 0) {
     state.approvedIds.splice(idx, 1);
+    fxApprovedModalId=null;
     fxPending={type:"unapproved",cid,label:getCourse(cid)?.name||"",rect:fxLastTap&&Date.now()-fxLastTap.at<1500?fxLastTap.rect:null,unlockIds:[]};
     showToast("Materia desmarcada", true);
   } else {
     const beforeUnlocked = new Set(COURSES.filter(c=>isCourseUnlocked(c)).map(c=>c.id));
     state.approvedIds.push(cid);
+    fxApprovedModalId=cid;fxApprovedModalAt=Date.now();
     fxPending={type:"approved",cid,label:getCourse(cid)?.name||"",rect:fxLastTap&&Date.now()-fxLastTap.at<1500?fxLastTap.rect:null,unlockIds:COURSES.filter(c=>!beforeUnlocked.has(c.id)&&isCourseUnlocked(c)&&!state.approvedIds.includes(c.id)).map(c=>c.id)};
     state.currentIds = state.currentIds.filter(x => x !== cid);
     state.plannedIds = state.plannedIds.filter(x => x !== cid);
@@ -3688,11 +5012,11 @@ function togglePlanned(cid) {
   const idx = state.plannedIds.indexOf(cid);
   if (idx >= 0) {
     state.plannedIds.splice(idx, 1);
-    fxPending={type:"planned-remove",label:getCourse(cid)?.name||"Materia",rect:fxLastTap&&Date.now()-fxLastTap.at<1500?fxLastTap.rect:null};
+    fxPending={type:"planned-remove",cid,label:getCourse(cid)?.name||"Materia",rect:fxLastTap&&Date.now()-fxLastTap.at<1500?fxLastTap.rect:null};
     showToast("Quitada del planeador", true);
   } else {
     state.plannedIds.push(cid);
-    fxPending={type:"planned-add",label:getCourse(cid)?.name||"Materia",rect:fxLastTap&&Date.now()-fxLastTap.at<1500?fxLastTap.rect:null};
+    fxPending={type:"planned-add",cid,label:getCourse(cid)?.name||"Materia",rect:fxLastTap&&Date.now()-fxLastTap.at<1500?fxLastTap.rect:null};
     state.currentIds = state.currentIds.filter(x => x !== cid);
     showToast("Agregada al planeador", true);
   }
@@ -3707,10 +5031,12 @@ function toggleCurrent(cid) {
   if (idx >= 0) {
     state.currentIds.splice(idx, 1);
     state.currentSchedule = state.currentSchedule.filter(s => s.courseId !== cid);
+    fxPending={type:"current-remove",cid};
     showToast("Quitada de semestre actual", true);
   } else {
     state.currentIds.push(cid);
     state.plannedIds = state.plannedIds.filter(x => x !== cid);
+    fxPending={type:"current-add",cid};
     showToast("Marcada como cursando ahora", true);
   }
   saveState();
@@ -3796,6 +5122,95 @@ function getBestRecommendedCourse() {
   return candidates[0];
 }
 
+/* ===== Perfil del estudiante: nombre, matrícula y correo =====
+   El campo studentInfo existía en el estado y en respaldo/importación,
+   pero ninguna pantalla lo pedía ni lo mostraba. Al abrir, si falta
+   nombre, matrícula o correo, se pide en tarjeta flotante; omitir o
+   guardar incompleto no vuelve a preguntar hasta pasados 7 días.
+   Sin nombre guardado el saludo es genérico ("Bienvenido"): la app no
+   trae ningún nombre fijo, por si se pasa a otra persona. Un nombre ya
+   guardado en el dispositivo se respeta tal cual. */
+const STUDENT_INFO_REASK_MS = 7 * 24 * 60 * 60 * 1000;
+function getStudentName() {
+  return String(state.studentInfo?.name || "").trim();
+}
+function getWelcomeGreeting() {
+  const n = getStudentName();
+  return n ? "Bienvenido, " + n : "Bienvenido";
+}
+function studentInfoComplete() {
+  const i = state.studentInfo || {};
+  return !!(String(i.name || "").trim() && String(i.matricula || "").trim() && String(i.email || "").trim());
+}
+function maybeStudentInfoPrompt() {
+  if (studentInfoComplete()) return;
+  const i = state.studentInfo || {};
+  const last = Math.max(Number(i.skippedAt) || 0, Number(i.promptedAt) || 0);
+  if (last && Date.now() - last < STUDENT_INFO_REASK_MS) return;
+  if (i.prompted && !last) return; /* ya se le preguntó en una versión anterior */
+  if (document.querySelector(".modal-backdrop.open")) return;
+  openStudentInfoModal();
+}
+function openStudentInfoModal() {
+  const i = state.studentInfo || {};
+  const body = document.getElementById("studentInfoModalBody");
+  if (!body) return;
+  body.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px;">
+      <div>
+        <div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--primary);">Psicología UACJ</div>
+        <h3 style="margin:3px 0 4px;font-size:20px;font-weight:800;">${escapeHtml(getWelcomeGreeting())}</h3>
+        <p style="font-size:12.5px;color:var(--text-muted);margin:0;">Guarda tu nombre, tu matrícula y tu correo para tenerlos a la mano en tu calendario. Quedan solo en tu dispositivo y en tu respaldo.</p>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="skipStudentInfoPrompt()" aria-label="Omitir por ahora">✕</button>
+    </div>
+    <label style="font-size:12px;font-weight:700;display:block;margin:12px 0 4px;">Nombre</label>
+    <input type="text" id="studentNameInput" class="input-field" autocomplete="name" placeholder="Tu nombre" value="${escapeHtml(i.name || "")}">
+    <label style="font-size:12px;font-weight:700;display:block;margin:10px 0 4px;">Matrícula</label>
+    <input type="text" id="studentMatriculaInput" class="input-field" inputmode="numeric" autocomplete="off" placeholder="Ej. 254389" value="${escapeHtml(i.matricula || "")}">
+    <label style="font-size:12px;font-weight:700;display:block;margin:10px 0 4px;">Correo</label>
+    <input type="email" id="studentEmailInput" class="input-field" autocomplete="email" placeholder="tu.correo@uacj.mx" value="${escapeHtml(i.email || "")}">
+    <div class="modal-actions" style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-outline" onclick="skipStudentInfoPrompt()">Omitir por ahora</button>
+      <button type="button" class="btn btn-primary" onclick="saveStudentInfoFromPrompt(this)">Guardar</button>
+    </div>`;
+  openModal("studentInfoModal");
+}
+function saveStudentInfoFromPrompt(btn) {
+  const name = document.getElementById("studentNameInput")?.value.trim() || "";
+  const matricula = document.getElementById("studentMatriculaInput")?.value.trim() || "";
+  const email = document.getElementById("studentEmailInput")?.value.trim() || "";
+  if (!name && !matricula && !email) { showToast("Escribe tu nombre, tu matrícula o tu correo, o elige Omitir por ahora"); return; }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showToast("Revisa el correo, parece incompleto");
+    if (typeof fxMarkInvalid === "function") fxMarkInvalid(document.getElementById("studentEmailInput"));
+    return;
+  }
+  state.studentInfo = { ...(state.studentInfo || {}), name, matricula, email, prompted: true, promptedAt: Date.now(), skippedAt: 0 };
+  saveState();
+  const done = () => { closeModal("studentInfoModal"); showToast("Perfil guardado"); render(true); };
+  if (typeof fxSaveButton === "function" && btn) fxSaveButton(btn, done); else done();
+}
+function skipStudentInfoPrompt() {
+  state.studentInfo = { ...(state.studentInfo || {}), prompted: true, skippedAt: Date.now() };
+  saveState();
+  closeModal("studentInfoModal");
+}
+function saveStudentProfile(btn) {
+  const name = document.getElementById("profileNameInput")?.value.trim() || "";
+  const matricula = document.getElementById("profileMatriculaInput")?.value.trim() || "";
+  const email = document.getElementById("profileEmailInput")?.value.trim() || "";
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showToast("Revisa el correo, parece incompleto");
+    if (typeof fxMarkInvalid === "function") fxMarkInvalid(document.getElementById("profileEmailInput"));
+    return;
+  }
+  state.studentInfo = { ...(state.studentInfo || {}), name, matricula, email, prompted: true, promptedAt: Date.now(), skippedAt: 0 };
+  saveState();
+  const done = () => { showToast("Perfil guardado"); render(true); };
+  if (typeof fxSaveButton === "function" && btn) fxSaveButton(btn, done); else done();
+}
+
 function renderTodayTab() {
   const now = new Date();
   const jsDay = now.getDay();
@@ -3841,7 +5256,7 @@ function renderTodayTab() {
       <div class="hero-banner">
         <div>
           <div style="font-size:12px;font-weight:700;opacity:0.86;text-transform:capitalize;">${escapeHtml(dateStr)}</div>
-          <h2 style="margin:3px 0 4px;font-size:20px;font-weight:800;">Hola, Psicología UACJ</h2>
+          <h2 style="margin:3px 0 4px;font-size:20px;font-weight:800;">${escapeHtml(getWelcomeGreeting())}</h2>
           <div style="font-size:12px;opacity:0.92;max-width:560px;">${escapeHtml(quote)}</div>
         </div>
         <div class="row-flex">
@@ -3876,7 +5291,7 @@ function renderTodayTab() {
               <button class="btn btn-outline btn-sm" onclick="switchTab('current')">Horario</button>
             </span>
           </div>
-          ${todayClasses.length ? `<div class="fx-daybar" role="img" aria-label="Avance del día ${dayPct} por ciento"><div data-fx-width="${dayPct}"></div></div>` + todayClasses.map(item => {
+          ${todayClasses.length ? `<div class="fx-daybar" role="img" aria-label="Avance del día ${dayPct} por ciento"><div data-fx-bar="day" data-fx-width="${dayPct}" style="width:${dayPct}%;"></div></div>` + todayClasses.map(item => {
             const mod = getModalityMeta(item.modality);
             return `
               <div class="${nextClass&&item.course.id===nextClass.course.id&&item.slot.start===nextClass.slot.start?'fx-next-class':''}" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:8px;">
@@ -3901,7 +5316,7 @@ function renderTodayTab() {
 
         <div class="card">
           <div class="section-title">
-            <span>Próximas Entregas (${pendingTasks.length})</span>
+            <span>Próximas Entregas (<span class="fx-count" data-fx-count="todayPending" data-fx-value="${pendingTasks.length}">${pendingTasks.length}</span>)</span>
             <button class="btn btn-outline btn-sm" onclick="switchTab('tasks')">Ver todas</button>
           </div>
           ${pendingTasks.length ? pendingTasks.map(t => {
@@ -3935,7 +5350,7 @@ function renderCourseCard(c) {
 
   let cls = "course-card";
   let badgeHtml = `<span class="badge b-avail">Disponible</span>`;
-  if (isApp) { cls += " approved"; badgeHtml = `<span class="badge b-app">✓ Aprobada</span>`; }
+  if (isApp) { cls += " approved"; badgeHtml = `<span class="badge b-app">${fxCheckHtml()}Aprobada</span>`; }
   else if (isCurr) { cls += " current"; badgeHtml = `<span class="badge b-curr">Cursando</span>`; }
   else if (isPlan) { cls += " planned"; badgeHtml = `<span class="badge b-plan">Planeada</span>`; }
   else if (isFail) { cls += " failed"; badgeHtml = `<span class="badge b-fail">Recursar</span>`; }
@@ -3961,7 +5376,7 @@ function renderCourseCard(c) {
         </div>
         <div class="course-actions-bar" onclick="event.stopPropagation()">
           <div class="row-flex" style="gap:5px;">
-            <button class="mini-card-btn ${isApp ? 'is-app' : ''}" onclick="toggleApproved('${c.id}')">${isApp ? '✓ Aprobada' : 'Aprobar'}</button>
+            <button class="mini-card-btn ${isApp ? 'is-app' : ''}" onclick="toggleApproved('${c.id}')">${isApp ? fxCheckHtml() + 'Aprobada' : 'Aprobar'}</button>
             ${!isApp ? `<button class="mini-card-btn ${isPlan ? 'is-plan' : ''}" onclick="togglePlanned('${c.id}')">${isPlan ? '✓ Planeada' : '+ Planear'}</button>` : ""}
           </div>
           <button class="mini-card-btn is-route" onclick="openCourseDetail('${c.id}')">Ver ruta ›</button>
@@ -4019,7 +5434,7 @@ function renderMapTab() {
         <div class="ov-card">
           <div class="ov-top"><span>Progreso Total</span><span class="badge b-app">${pct}%</span></div>
           <div class="ov-big"><span class="fx-count" data-fx-count="approvedCredits" data-fx-value="${appCreds}">${appCreds}</span> <span class="muted-unit">/ ${TOTAL_CREDITS_PLAN} cr.</span></div>
-          <div class="ov-bar-track"><div class="ov-bar-fill" style="width:${pct}%;"></div></div>
+          <div class="ov-bar-track"><div class="ov-bar-fill" data-fx-bar="credits" data-fx-width="${pct}" style="width:${pct}%;"></div></div>
         </div>
         <div class="ov-card">
           <div class="ov-top"><span>Nivel Curricular</span></div>
@@ -4031,7 +5446,7 @@ function renderMapTab() {
       <div class="card">
         <div class="section-title">
           <span>Mapa Curricular (${filtered.length} materias)</span>
-          <div class="mode-switch-wrap" style="margin-bottom:0;width:220px;">
+          <div class="mode-switch-wrap" data-fx-slide="map-orientation" style="margin-bottom:0;width:220px;">
             <button type="button" class="mode-switch-btn ${mapOrientation === 'horizontal' ? 'active' : ''}" onclick="mapOrientation='horizontal'; render();">⇄ Horizontal</button>
             <button type="button" class="mode-switch-btn ${mapOrientation === 'vertical' ? 'active' : ''}" onclick="mapOrientation='vertical'; render();">☰ Lista Vertical</button>
           </div>
@@ -4048,7 +5463,7 @@ function renderMapTab() {
           </select>
         </div>
 
-        <div class="sem-pills-strip" style="margin-bottom:4px;padding-bottom:6px;">
+        <div class="sem-pills-strip" data-fx-slide="map-level" style="margin-bottom:4px;padding-bottom:6px;">
           ${["Todos", "Principiante", "Intermedio", "Avanzado"].map(lvl => `
             <button type="button" class="sem-pill ${selectedLevel === lvl ? 'active' : ''}" onclick="selectedLevel='${lvl}'; render();">
               ${lvl}
@@ -4118,7 +5533,7 @@ function renderMapTab() {
                                   <div style="font-size:10.5px;font-weight:800;line-height:1.18;">${escapeHtml(c.name)}</div>
                                   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:9.5px;color:var(--text-muted);font-weight:700;">
                                     <span>${c.credits} cr.</span>
-                                    <span>${isApp ? '✓' : (isCurr ? 'Cursando' : (isPlan ? 'Plan' : (!unlocked ? '🔒' : 'Disp.')))}</span>
+                                    <span>${isApp ? fxCheckHtml() : (isCurr ? 'Cursando' : (isPlan ? 'Plan' : (!unlocked ? '🔒' : 'Disp.')))}</span>
                                   </div>
 
                                 </div>
@@ -4286,11 +5701,13 @@ function openCourseDetail(cid, focusTree = false, readOnly = false) {
   const unlockCourses = COURSES.filter(x => (x.prereqs || []).includes(c.id));
 
   let statusPill = `<span class="detail-status-pill is-avail">Disponible para cursar</span>`;
-  if (isApp) statusPill = `<span class="detail-status-pill is-app">✓ Materia Aprobada</span>`;
+  if (isApp) statusPill = `<span class="detail-status-pill is-app">${fxCheckHtml()}Materia Aprobada</span>`;
   else if (isCurr) statusPill = `<span class="detail-status-pill">Cursando este semestre</span>`;
   else if (isPlan) statusPill = `<span class="detail-status-pill">En tu planeador</span>`;
   else if (!unlocked) statusPill = `<span class="detail-status-pill">🔒 Bloqueada por prerrequisitos</span>`;
 
+  document.getElementById("detailModalBody").classList.toggle("fx-approved-in-modal",
+    isApp && fxApprovedModalId === c.id && Date.now() - fxApprovedModalAt < 4000);
   document.getElementById("detailModalBody").innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
       <div>
@@ -4310,7 +5727,7 @@ function openCourseDetail(cid, focusTree = false, readOnly = false) {
     ${!readOnly ? `
       <div class="detail-action-row">
         <button class="detail-big-btn btn-soft-green ${isApp ? 'active' : ''}" onclick="toggleApproved('${c.id}'); openCourseDetail('${c.id}', false, false);">
-          ${isApp ? '✓ Aprobada' : 'Marcar Aprobada'}
+          ${isApp ? fxCheckHtml() + 'Aprobada' : 'Marcar Aprobada'}
         </button>
         <button class="detail-big-btn btn-soft-blue ${isPlan ? 'active' : ''}" ${isApp ? 'disabled' : ''} onclick="togglePlanned('${c.id}'); openCourseDetail('${c.id}', false, false);">
           ${isPlan ? '✓ Planeada' : '+ Planear'}
@@ -4394,15 +5811,16 @@ function openNewCourseModal() {
     </div>
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
       <button class="btn btn-outline" onclick="closeModal('editCourseModal')">Cancelar</button>
-      <button class="btn btn-primary" onclick="saveNewCustomCourse()">Agregar al mapa</button>
+      <button class="btn btn-primary" onclick="saveNewCustomCourse(this)">Agregar al mapa</button>
     </div>
   `;
   openModal("editCourseModal");
 }
 
-function saveNewCustomCourse() {
+function saveNewCustomCourse(btn) {
+  if (fxSaveBusy(btn)) return;
   const name = (document.getElementById("ncName")?.value || "").trim();
-  if (!name) { showToast("Escribe el nombre de la materia"); return; }
+  if (!name) { showToast("Escribe el nombre de la materia"); fxMarkInvalid(document.getElementById("ncName")); return; }
   const code = (document.getElementById("ncCode")?.value || "").trim() || "OPT-EXT";
   const credits = Math.max(1, parseInt(document.getElementById("ncCredits")?.value, 10) || 8);
   const level = document.getElementById("ncLevel")?.value || "Avanzado";
@@ -4421,9 +5839,7 @@ function saveNewCustomCourse() {
   });
   rebuildCoursesCatalog();
   saveState();
-  closeModal("editCourseModal");
-  showToast("Materia agregada al mapa");
-  render();
+  fxSaveButton(btn, () => { closeModal("editCourseModal"); showToast("Materia agregada al mapa"); render(); });
 }
 
 function openEditCourseModal(cid) {
@@ -4448,15 +5864,16 @@ function openEditCourseModal(cid) {
     </div>
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
       <button class="btn btn-outline" onclick="closeModal('editCourseModal')">Cancelar</button>
-      <button class="btn btn-primary" onclick="saveCourseEdit('${c.id}')">Guardar cambios</button>
+      <button class="btn btn-primary" onclick="saveCourseEdit('${c.id}', this)">Guardar cambios</button>
     </div>
   `;
   openModal("editCourseModal");
 }
 
-function saveCourseEdit(cid) {
+function saveCourseEdit(cid, btn) {
+  if (fxSaveBusy(btn)) return;
   const name = (document.getElementById("ecName")?.value || "").trim();
-  if (!name) return;
+  if (!name) { showToast("Escribe el nombre de la materia"); fxMarkInvalid(document.getElementById("ecName")); return; }
   const code = (document.getElementById("ecCode")?.value || "").trim() || "PSI";
   const credits = Math.max(1, parseInt(document.getElementById("ecCredits")?.value, 10) || 8);
 
@@ -4469,9 +5886,7 @@ function saveCourseEdit(cid) {
   }
   rebuildCoursesCatalog();
   saveState();
-  closeModal("editCourseModal");
-  showToast("Materia actualizada");
-  render();
+  fxSaveButton(btn, () => { closeModal("editCourseModal"); showToast("Materia actualizada"); render(); });
 }
 
 function getActiveScheduleOption() {
@@ -4949,8 +6364,8 @@ function cancelEditCandidateGroup() {
   render(true);
 }
 
-function addCandidateGroup() {
-  if (!plannerCourseId) return;
+function addCandidateGroup(btn) {
+  if (!plannerCourseId || fxSaveBusy(btn)) return;
   const modality = plannerGroupDraft.modality || "presencial";
   let slots = [];
 
@@ -4977,6 +6392,7 @@ function addCandidateGroup() {
     }
   }
 
+  let groupToast = "Horario guardado";
   if (!state.candidateGroups[plannerCourseId]) state.candidateGroups[plannerCourseId] = [];
   const list = state.candidateGroups[plannerCourseId];
 
@@ -4990,7 +6406,7 @@ function addCandidateGroup() {
         room: modality === "presencial" ? (plannerGroupDraft.room || "").trim() : "",
         slots
       };
-      showToast("Horario actualizado");
+      groupToast = "Horario actualizado";
     }
     plannerGroupDraft.editingGroupId = null;
   } else {
@@ -5006,7 +6422,7 @@ function addCandidateGroup() {
     if (!activeOpt.selections[plannerCourseId]) {
       activeOpt.selections[plannerCourseId] = newId;
     }
-    showToast("Opción de horario agregada");
+    groupToast = "Opción de horario agregada";
   }
 
   fxPending={type:"group-add",label:getCourse(plannerCourseId)?.name||"Grupo",rect:fxLastTap&&Date.now()-fxLastTap.at<1500?fxLastTap.rect:null};
@@ -5014,7 +6430,7 @@ function addCandidateGroup() {
   plannerGroupDraft.room = "";
   plannerFormOpen = false;
   saveState();
-  render(true);
+  fxSaveButton(btn, () => { showToast(groupToast); render(true); });
 }
 
 function deleteCandidateGroup(cid, gid) {
@@ -5251,7 +6667,7 @@ function renderPlannerTab() {
                 </div>
 
                 <label style="font-size:11.5px;font-weight:800;color:var(--text-muted);display:block;margin-bottom:4px;">MODALIDAD DE CLASE</label>
-                <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:6px;margin-bottom:10px;">
+                <div data-fx-slide="planner-modality" style="display:grid;grid-template-columns:repeat(3, 1fr);gap:6px;margin-bottom:10px;">
                   <button type="button" class="day-pill-btn ${draftMod === 'presencial' ? 'active' : ''}" onclick="setGroupDraftField('modality','presencial')">🏫 Presencial</button>
                   <button type="button" class="day-pill-btn ${draftMod === 'teams' ? 'active' : ''}" onclick="setGroupDraftField('modality','teams')">💻 Teams</button>
                   <button type="button" class="day-pill-btn ${draftMod === 'virtual' ? 'active' : ''}" onclick="setGroupDraftField('modality','virtual')">🌐 Campus Virtual</button>
@@ -5275,7 +6691,7 @@ function renderPlannerTab() {
                     `).join("")}
                   </div>
 
-                  <div class="mode-switch-wrap">
+                  <div class="mode-switch-wrap" data-fx-slide="planner-schedmode">
                     <button type="button" class="mode-switch-btn ${plannerGroupDraft.scheduleMode === 'same' ? 'active' : ''}" onclick="setGroupDraftField('scheduleMode','same')">Misma hora</button>
                     <button type="button" class="mode-switch-btn ${plannerGroupDraft.scheduleMode === 'custom' ? 'active' : ''}" onclick="setGroupDraftField('scheduleMode','custom')">Hora distinta por día</button>
                   </div>
@@ -5307,7 +6723,7 @@ function renderPlannerTab() {
                   `}
                 `}
 
-                <button type="button" class="btn ${isEditing ? 'btn-amber' : 'btn-primary'} btn-sm" style="width:100%;" onclick="addCandidateGroup()">
+                <button type="button" class="btn ${isEditing ? 'btn-amber' : 'btn-primary'} btn-sm" style="width:100%;" onclick="addCandidateGroup(this)">
                   ${isEditing ? '✓ Guardar cambios' : '+ Guardar opción de horario'}
                 </button>
               </div>
@@ -5431,7 +6847,7 @@ function renderPlannerTab() {
                 </div>
               </div>
 
-              <div class="sem-pills-strip" style="margin-bottom:8px;">
+              <div class="sem-pills-strip" data-fx-slide="planner-option" style="margin-bottom:8px;">
                 ${state.scheduleOptions.map(opt => `
                   <button type="button" class="sem-pill ${opt.id === activeOpt.id ? 'active' : ''}" onclick="state.activeOptionId='${opt.id}'; saveState(); render(true);">
                     ${escapeHtml(opt.name)}
@@ -5703,8 +7119,8 @@ function renderCurrentTab() {
     <div class="tab-view-enter">
       <div class="card">
         <div class="section-title">
-          <span>Semestre Actual (${state.currentIds.length} materias)</span>
-          <span class="badge b-curr">${currCreds} créd.</span>
+          <span>Semestre Actual (<span class="fx-count" data-fx-count="currentCount" data-fx-value="${state.currentIds.length}">${state.currentIds.length}</span> materias)</span>
+          <span class="badge b-curr"><span class="fx-count" data-fx-count="currentCredits" data-fx-value="${currCreds}">${currCreds}</span> créd.</span>
         </div>
 
         ${countdown ? `
@@ -5716,7 +7132,7 @@ function renderCurrentTab() {
 
         <button type="button" class="btn btn-primary btn-sm" style="width:100%;margin-bottom:10px;" onclick="shareScheduleImage()">Compartir mi horario como imagen</button>
 
-        <div class="mode-switch-wrap" style="grid-template-columns:repeat(3, 1fr);margin-bottom:12px;">
+        <div class="mode-switch-wrap" data-fx-slide="current-mode" style="grid-template-columns:repeat(3, 1fr);margin-bottom:12px;">
           <button type="button" class="mode-switch-btn ${currentCalMode === 'agenda' ? 'active' : ''}" onclick="setCurrentCalMode('agenda')">📋 Por Día</button>
           <button type="button" class="mode-switch-btn ${currentCalMode === 'week' ? 'active' : ''}" onclick="setCurrentCalMode('week')">🗓 Semana</button>
           <button type="button" class="mode-switch-btn ${currentCalMode === 'month' ? 'active' : ''}" onclick="setCurrentCalMode('month')">📅 Mes</button>
@@ -5780,7 +7196,7 @@ function renderCurrentTab() {
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid var(--border);">
                 <button class="btn btn-outline btn-sm" onclick="openEditCurrentScheduleModal('${cid}')">✎ Editar día, hora y salón</button>
                 <div style="display:flex;gap:6px;">
-                  <button class="btn btn-green btn-sm" onclick="toggleApproved('${cid}')">✓ Aprobar</button>
+                  <button class="btn btn-green btn-sm" onclick="toggleApproved('${cid}')">${fxCheckHtml()}Aprobar</button>
                   <button class="btn btn-outline btn-sm" style="color:var(--red);" onclick="toggleCurrent('${cid}')">Quitar</button>
                 </div>
               </div>
@@ -5827,7 +7243,7 @@ function renderCurrentScheduleModalBody() {
     </div>
 
     <label style="font-size:11.5px;font-weight:800;color:var(--text-muted);display:block;margin-bottom:4px;">MODALIDAD</label>
-    <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:6px;margin-bottom:10px;">
+    <div data-fx-slide="current-modality" style="display:grid;grid-template-columns:repeat(3, 1fr);gap:6px;margin-bottom:10px;">
       <button type="button" class="day-pill-btn ${modKey === 'presencial' ? 'active' : ''}" onclick="currentScheduleDraft.modality='presencial'; renderCurrentScheduleModalBody();">🏫 Presencial</button>
       <button type="button" class="day-pill-btn ${modKey === 'teams' ? 'active' : ''}" onclick="currentScheduleDraft.modality='teams'; renderCurrentScheduleModalBody();">💻 Teams</button>
       <button type="button" class="day-pill-btn ${modKey === 'virtual' ? 'active' : ''}" onclick="currentScheduleDraft.modality='virtual'; renderCurrentScheduleModalBody();">🌐 Campus Virtual</button>
@@ -5870,10 +7286,11 @@ function renderCurrentScheduleModalBody() {
       <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('currentScheduleModal'); openEditCourseModal('${c.id}');">Editar nombre/créd.</button>
       <div style="display:flex;gap:8px;">
         <button type="button" class="btn btn-outline" onclick="closeModal('currentScheduleModal')">Cancelar</button>
-        <button type="button" class="btn btn-primary" onclick="saveCurrentScheduleEdit()">Guardar</button>
+        <button type="button" class="btn btn-primary" onclick="saveCurrentScheduleEdit(this)">Guardar</button>
       </div>
     </div>
   `;
+  fxSlideScan();
 }
 
 function addCurrentDraftSlot() {
@@ -5888,8 +7305,8 @@ function removeCurrentDraftSlot(idx) {
   renderCurrentScheduleModalBody();
 }
 
-function saveCurrentScheduleEdit() {
-  if (!currentScheduleDraft) return;
+function saveCurrentScheduleEdit(btn) {
+  if (!currentScheduleDraft || fxSaveBusy(btn)) return;
   const modality = currentScheduleDraft.modality || "presencial";
   if (modality !== "virtual") {
     for (const sl of currentScheduleDraft.slots) {
@@ -5914,9 +7331,7 @@ function saveCurrentScheduleEdit() {
 
   currentScheduleDraft = null;
   saveState();
-  closeModal("currentScheduleModal");
-  showToast("Horario y datos actualizados");
-  render();
+  fxSaveButton(btn, () => { closeModal("currentScheduleModal"); showToast("Horario y datos actualizados"); render(); });
 }
 
 function taskDueLabel(t,now){
@@ -5944,11 +7359,12 @@ function toggleTask(tid) {
   const completing = !t.done;
   t.done = !t.done;
   saveState();
-  fxPending={type:"task",tid};
   const row=document.querySelector(`[data-task-id="${tid}"]`);
-  if(completing&&row&&!fxReduced()&&currentTab==="tasks"){
-    row.classList.add("fx-striking");
-    setTimeout(()=>render(true),300);
+  const inPlace=!!(completing&&row&&!fxReduced()&&currentTab==="tasks");
+  fxPending={type:"task",tid,completing,animateAfter:!inPlace};
+  if(inPlace){
+    row.classList.add("fx-striking","fx-check-bounce","fx-sweep-green");
+    setTimeout(()=>render(true),460);
   }else render();
 }
 
@@ -5971,7 +7387,7 @@ function openTaskDetailModal(tid) {
 
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
       <span class="badge ${t.done ? 'b-app' : (overdue ? 'b-fail' : 'b-avail')}">
-        ${t.done ? '✓ Completada' : (overdue ? '⚠ Vencida' : 'Pendiente')}
+        ${t.done ? fxCheckHtml() + 'Completada' : (overdue ? '⚠ Vencida' : 'Pendiente')}
       </span>
       <span class="badge ${prioBadge}">Prioridad ${prioLabels[t.priority] || "Media"}</span>
       ${t.remind ? `<span class="badge b-plan">🔔 Con aviso</span>` : ""}
@@ -5990,7 +7406,7 @@ function openTaskDetailModal(tid) {
 
     <div style="display:grid;grid-template-columns:1fr auto auto;gap:8px;">
       <button type="button" class="btn ${t.done ? 'btn-outline' : 'btn-green'}" onclick="toggleTask('${t.id}'); closeModal('newTaskModal');">
-        ${t.done ? '↩ Pendiente' : '✓ Terminar'}
+        ${t.done ? '↩ Pendiente' : fxCheckHtml() + 'Terminar'}
       </button>
       <button type="button" class="btn btn-outline" onclick="openEditTaskModal('${t.id}')">✎ Editar</button>
       <button type="button" class="btn btn-red" onclick="deleteTask('${t.id}'); closeModal('newTaskModal');">Eliminar</button>
@@ -6017,6 +7433,451 @@ function getTaskSelectableCourses(extraCourseId = "") {
   return COURSES.filter(c => !state.approvedIds.includes(c.id));
 }
 
+/* ===== Ruedas 3D de fecha y hora para tareas (cilindro inclinado) =====
+   Misma tarjeta flotante, dos vistas con pestañitas Fecha | Hora: día,
+   mes y año en una; hora, minutos y am/pm en la otra (formato 12 h de la
+   app, format12h). El valor elegido va en grande, derecho y oscuro; los
+   vecinos se inclinan (rotateX), se achican, se desvanecen y se
+   desenfocan según su distancia al centro. Arrastre + inercia + snap,
+   tocar un valor lo centra, flechas del teclado y rueda del mouse también.
+   Se sigue guardando IGUAL que antes: el input datetime-local de respaldo
+   discreto (ntDue/etDue, plegado) es la fuente que leen
+   saveNewTaskFromModal y saveEditedTask, con el mismo formato
+   "YYYY-MM-DDTHH:MM" o "" sin fecha. La tarea nueva nace sin fecha y la
+   hora existente se conserva al editar (23:59 si no traía hora).
+   Sin librerías. */
+const DW_ITEM_H = 31; /* paso compacto entre renglones de la rueda */
+const DW_MONTHS_SHORT = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+const DW_PARTS = ["day", "month", "year", "hour", "minute", "ampm"];
+const dwStates = {};
+
+function dwPad(n) { return String(n).padStart(2, "0"); }
+function dwDaysInMonth(year, month0) { return new Date(year, month0 + 1, 0).getDate(); }
+function dwReduced() {
+  return typeof fxReduced === "function" ? fxReduced()
+    : !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+/* Conversión 12 h <-> 24 h (pura, probable en Node). ampm: 0 = am, 1 = pm */
+function dwClamp(n, lo, hi) { return Math.max(lo, Math.min(hi, Math.round(Number(n) || 0))); }
+function dwHour24(hour12, ampm) {
+  const h = dwClamp(hour12, 1, 12) % 12;
+  return h + (ampm ? 12 : 0);
+}
+function dwParts12(h24, minute) {
+  const h = dwClamp(h24, 0, 23);
+  return { hour12: h % 12 || 12, minute: dwClamp(minute, 0, 59), ampm: h >= 12 ? 1 : 0 };
+}
+function dwTimeString(hour12, minute, ampm) {
+  return dwPad(dwHour24(hour12, ampm)) + ":" + dwPad(dwClamp(minute, 0, 59));
+}
+function dwParseDue(due) {
+  const m = String(due || "").match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
+  if (!m) return null;
+  const y = +m[1], mo = +m[2] - 1, d = +m[3];
+  if (mo < 0 || mo > 11 || d < 1 || d > dwDaysInMonth(y, mo)) return null;
+  const time = m[4] ? dwPad(dwClamp(+m[4], 0, 23)) + ":" + dwPad(dwClamp(+m[5], 0, 59)) : "23:59";
+  return { y, mo, d, time };
+}
+
+function taskDateWheelHtml(prefix, dueValue) {
+  const has = !!dwParseDue(dueValue);
+  const wheel = (part, label) =>
+    `<div class="dw-wheel" data-dw-part="${part}" role="spinbutton" tabindex="0" aria-label="${label}" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></div>`;
+  return `
+    <div class="dw-wrap${has ? "" : " is-off"}" id="${prefix}DwWrap">
+      <div class="dw-head">
+        <span>Fecha y hora límite</span>
+        <button type="button" class="dw-toggle" id="${prefix}DwToggle" aria-pressed="${has}">${has ? "Con fecha" : "Sin fecha"}</button>
+      </div>
+      <div class="dw-result" id="${prefix}DwResult" aria-live="polite"></div>
+      <div class="dw-view-tabs" data-fx-slide="dw-view" role="group" aria-label="Fecha u hora">
+        <button type="button" class="dw-view-tab" data-dw-view="date" aria-pressed="true">Fecha</button>
+        <button type="button" class="dw-view-tab" data-dw-view="time" aria-pressed="false">Hora</button>
+      </div>
+      <div class="dw-panel" data-dw-panel="date">
+        <div class="dw-wheels">
+          ${wheel("day", "Día")}
+          ${wheel("month", "Mes")}
+          ${wheel("year", "Año")}
+        </div>
+      </div>
+      <div class="dw-panel" data-dw-panel="time" hidden>
+        <div class="dw-wheels dw-wheels-time">
+          ${wheel("hour", "Hora")}
+          ${wheel("minute", "Minutos")}
+          ${wheel("ampm", "am o pm")}
+          <span class="dw-colon" aria-hidden="true">:</span>
+        </div>
+      </div>
+      <details class="dw-fallback">
+        <summary>Respaldo nativo (solo si lo necesitas)</summary>
+        <div class="dw-fallback-row">
+          <label for="${prefix}Due">Fecha y hora</label>
+          <input type="datetime-local" id="${prefix}Due" class="input-field" value="${escapeHtml(dueValue || "")}">
+        </div>
+      </details>
+    </div>`;
+}
+
+function dwWheelValues(part, state) {
+  if (part === "day") {
+    const y = state.wheels.year.values[Math.round(state.wheels.year.pos)].v;
+    const mo = state.wheels.month.values[Math.round(state.wheels.month.pos)].v;
+    const dim = dwDaysInMonth(y, mo);
+    return Array.from({ length: dim }, (_, i) => ({ v: i + 1, label: String(i + 1) }));
+  }
+  if (part === "month") return DW_MONTHS_SHORT.map((label, i) => ({ v: i, label }));
+  if (part === "hour") return Array.from({ length: 12 }, (_, i) => ({ v: i + 1, label: String(i + 1) }));
+  if (part === "minute") return Array.from({ length: 60 }, (_, i) => ({ v: i, label: dwPad(i) }));
+  if (part === "ampm") return [{ v: 0, label: "am" }, { v: 1, label: "pm" }];
+  const nowY = new Date().getFullYear();
+  let lo = nowY - 2, hi = nowY + 8;
+  if (state.dueYear) { lo = Math.min(lo, state.dueYear); hi = Math.max(hi, state.dueYear); }
+  const out = [];
+  for (let y = lo; y <= hi; y++) out.push({ v: y, label: String(y) });
+  return out;
+}
+function dwIndexOfValue(wheel, value) {
+  const i = wheel.values.findIndex(x => x.v === value);
+  return i >= 0 ? i : 0;
+}
+function dwSelected(state, part) {
+  const w = state.wheels[part];
+  const i = Math.max(0, Math.min(w.values.length - 1, Math.round(w.pos)));
+  return w.values[i].v;
+}
+function dwTimeFromWheels(state) {
+  if (!state.wheels.hour) return state.time;
+  return dwTimeString(dwSelected(state, "hour"), dwSelected(state, "minute"), dwSelected(state, "ampm"));
+}
+function dwIso(state) {
+  const y = dwSelected(state, "year");
+  const mo = dwSelected(state, "month");
+  const d = Math.min(dwSelected(state, "day"), dwDaysInMonth(y, mo));
+  return `${y}-${dwPad(mo + 1)}-${dwPad(d)}T${dwTimeFromWheels(state)}`;
+}
+function dwRenderWheel(state, part) {
+  const w = state.wheels[part];
+  const base = Math.floor(w.pos);
+  w.pool.forEach((el, k) => {
+    const idx = base + k - 4;
+    if (idx < 0 || idx >= w.values.length) { el.style.display = "none"; return; }
+    const off = idx - w.pos;
+    const ao = Math.abs(off);
+    if (ao > 4.2) { el.style.display = "none"; return; }
+    el.style.display = "flex";
+    el.textContent = w.values[idx].label;
+    const rot = Math.max(-72, Math.min(72, -off * 29));
+    const scale = 1.24 / (1 + ao * .32);
+    const blur = ao > 1 ? Math.min(2, (ao - 1) * 1) : 0;
+    el.style.transform = `translateY(${(off * DW_ITEM_H).toFixed(1)}px) rotateX(${rot.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+    el.style.opacity = (1 / (1 + ao * .88)).toFixed(3);
+    el.style.filter = blur ? `blur(${blur.toFixed(2)}px)` : "none";
+    el.style.zIndex = String(20 - Math.round(ao * 2));
+    el.classList.toggle("is-sel", ao < .5);
+  });
+  const sel = w.values[Math.max(0, Math.min(w.values.length - 1, Math.round(w.pos)))];
+  const nowVal = part === "month" ? sel.v + 1 : sel.v;
+  w.el.setAttribute("aria-valuenow", String(nowVal));
+  w.el.setAttribute("aria-valuemin", String(part === "month" ? 1 : w.values[0].v));
+  w.el.setAttribute("aria-valuemax", String(part === "month" ? 12 : w.values[w.values.length - 1].v));
+  w.el.setAttribute("aria-valuetext", part === "month"
+    ? new Date(2026, sel.v, 1).toLocaleDateString("es-MX", { month: "long" })
+    : (part === "ampm" ? (sel.v ? "p. m." : "a. m.") : sel.label));
+}
+function dwRenderResult(state) {
+  const el = state.resultEl;
+  if (!state.enabled) {
+    el.innerHTML = `Sin fecha límite<small>Gira la rueda o toca «Sin fecha» para poner una</small>`;
+    return;
+  }
+  const iso = dwIso(state);
+  const p = dwParseDue(iso);
+  const date = new Date(p.y, p.mo, p.d);
+  let big = date.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  big = big.charAt(0).toUpperCase() + big.slice(1);
+  const due = typeof taskDueLabel === "function" ? taskDueLabel({ due: iso, done: false }) : null;
+  const hora = typeof format12h === "function" ? format12h(dwTimeFromWheels(state)) : dwTimeFromWheels(state);
+  const chip = due ? ` · <span class="due-chip ${due.cls}">${escapeHtml(due.text)}</span>` : "";
+  el.innerHTML = state.view === "time"
+    ? `${escapeHtml(hora)}<small>${escapeHtml(big)}${chip}</small>`
+    : `${escapeHtml(big)}<small>${escapeHtml(hora)}${chip}</small>`;
+}
+function dwSync(state) {
+  state.time = dwTimeFromWheels(state);
+  /* Si cambió mes/año, el día se ajusta al mes real (31 ene -> 28/29 feb) */
+  const dayW = state.wheels.day;
+  const prevDay = dwSelected(state, "day");
+  const fresh = dwWheelValues("day", state);
+  if (fresh.length !== dayW.values.length) {
+    dayW.values = fresh;
+    dayW.pos = Math.min(dayW.pos, fresh.length - 1);
+    if (prevDay > fresh.length) dayW.pos = fresh.length - 1;
+    dwRenderWheel(state, "day");
+  }
+  const key = state.enabled ? dwIso(state) : "";
+  if (state._syncKey === key) return;
+  state._syncKey = key;
+  state.input.value = key;
+  state.wrap.classList.toggle("is-off", !state.enabled);
+  state.toggleBtn.textContent = state.enabled ? "Con fecha" : "Sin fecha";
+  state.toggleBtn.setAttribute("aria-pressed", String(state.enabled));
+  dwRenderResult(state);
+}
+function dwEnable(state, on) {
+  state.enabled = on;
+  dwSync(state);
+}
+function dwAnimateTo(state, part, targetIdx) {
+  const w = state.wheels[part];
+  const target = Math.max(0, Math.min(w.values.length - 1, targetIdx));
+  if (dwReduced()) {
+    w.pos = target; w.vel = 0; w.target = null;
+    dwRenderWheel(state, part);
+    dwSync(state);
+    return;
+  }
+  w.target = target;
+  w.vel = 0;
+  dwRun(state);
+}
+function dwRun(state) {
+  if (state.raf) return;
+  state.last = performance.now();
+  const frame = (now) => {
+    state.raf = 0;
+    const dt = Math.min(.033, Math.max(.001, (now - state.last) / 1000));
+    state.last = now;
+    let busy = false;
+    DW_PARTS.forEach(part => {
+      const w = state.wheels[part];
+      const max = w.values.length - 1;
+      if (w.dragging) { busy = true; return; }
+      if (w.target !== null && w.target !== undefined) {
+        const diff = w.target - w.pos;
+        w.pos += diff * (1 - Math.exp(-11 * dt));
+        if (Math.abs(diff) < .002) { w.pos = w.target; w.target = null; }
+        else busy = true;
+        dwRenderWheel(state, part);
+        dwSync(state);
+      } else if (Math.abs(w.vel) > .01) {
+        w.pos += w.vel * dt;
+        w.vel *= Math.exp(-2.4 * dt);
+        if (w.pos < 0) { w.pos = 0; w.vel = Math.abs(w.vel) * .25; }
+        if (w.pos > max) { w.pos = max; w.vel = -Math.abs(w.vel) * .25; }
+        if (Math.abs(w.vel) < .55) {
+          w.vel = 0;
+          w.target = Math.max(0, Math.min(max, Math.round(w.pos)));
+        }
+        busy = true;
+        dwRenderWheel(state, part);
+        dwSync(state);
+      }
+    });
+    if (busy) state.raf = requestAnimationFrame(frame);
+  };
+  state.raf = requestAnimationFrame(frame);
+}
+function dwSetFromDue(state, due, animate) {
+  const p = dwParseDue(due);
+  if (!p) { dwEnable(state, false); return; }
+  state.time = p.time;
+  state.dueYear = p.y;
+  state.enabled = true;
+  const tp = dwParts12(+p.time.slice(0, 2), +p.time.slice(3, 5));
+  state.wheels.hour.pos = tp.hour12 - 1;
+  state.wheels.minute.pos = tp.minute;
+  state.wheels.ampm.pos = tp.ampm;
+  ["hour", "minute", "ampm"].forEach(part => dwRenderWheel(state, part));
+  /* Año primero (puede ampliar el rango), luego mes y día */
+  state.wheels.year.values = dwWheelValues("year", state);
+  const yi = dwIndexOfValue(state.wheels.year, p.y);
+  const mi = p.mo;
+  if (animate && !dwReduced()) {
+    dwAnimateTo(state, "year", yi);
+    dwAnimateTo(state, "month", mi);
+    /* El día se centra cuando mes/año ya van en camino */
+    setTimeout(() => {
+      state.wheels.day.values = dwWheelValues("day", state);
+      dwAnimateTo(state, "day", Math.min(p.d, state.wheels.day.values.length) - 1);
+    }, 60);
+  } else {
+    state.wheels.year.pos = yi;
+    state.wheels.month.pos = mi;
+    state.wheels.day.values = dwWheelValues("day", state);
+    state.wheels.day.pos = Math.min(p.d, state.wheels.day.values.length) - 1;
+    DW_PARTS.forEach(part => dwRenderWheel(state, part));
+  }
+  dwSync(state);
+}
+function initTaskDateWheel(prefix, dueValue) {
+  const wrap = document.getElementById(prefix + "DwWrap");
+  if (!wrap) return;
+  const parsed = dwParseDue(dueValue);
+  const state = {
+    prefix, wrap,
+    resultEl: document.getElementById(prefix + "DwResult"),
+    toggleBtn: document.getElementById(prefix + "DwToggle"),
+    input: document.getElementById(prefix + "Due"),
+    wheels: {}, enabled: !!parsed, view: "date",
+    time: parsed ? parsed.time : "23:59",
+    dueYear: parsed ? parsed.y : null,
+    raf: 0, last: 0
+  };
+  dwStates[prefix] = state;
+
+  /* Sin fecha: la rueda se precarga en mañana, lista para girar */
+  const seed = parsed || (() => {
+    const t = new Date(); t.setDate(t.getDate() + 1);
+    return { y: t.getFullYear(), mo: t.getMonth(), d: t.getDate() };
+  })();
+  state.dueYear = state.dueYear || seed.y;
+
+  DW_PARTS.forEach(part => {
+    const el = wrap.querySelector(`[data-dw-part="${part}"]`);
+    const w = { part, el, values: [], pos: 0, vel: 0, target: null, dragging: false, pool: [] };
+    state.wheels[part] = w;
+    for (let i = 0; i < 10; i++) {
+      const item = document.createElement("div");
+      item.className = "dw-item";
+      item.setAttribute("aria-hidden", "true");
+      el.appendChild(item);
+      w.pool.push(item);
+    }
+  });
+  state.wheels.year.values = dwWheelValues("year", state);
+  state.wheels.year.pos = dwIndexOfValue(state.wheels.year, seed.y);
+  state.wheels.month.values = dwWheelValues("month", state);
+  state.wheels.month.pos = seed.mo;
+  state.wheels.day.values = dwWheelValues("day", state);
+  state.wheels.day.pos = Math.min(seed.d, state.wheels.day.values.length) - 1;
+  const seedTime = dwParts12(+state.time.slice(0, 2), +state.time.slice(3, 5));
+  ["hour", "minute", "ampm"].forEach(part => { state.wheels[part].values = dwWheelValues(part, state); });
+  state.wheels.hour.pos = seedTime.hour12 - 1;
+  state.wheels.minute.pos = seedTime.minute;
+  state.wheels.ampm.pos = seedTime.ampm;
+  DW_PARTS.forEach(part => dwRenderWheel(state, part));
+  dwSync(state);
+
+  /* Pestañitas Fecha | Hora dentro de la misma tarjeta (sin tarjeta nativa) */
+  wrap.querySelectorAll("[data-dw-view]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const tabsWrap = btn.closest("[data-fx-slide]");
+      const prevTab = tabsWrap ? tabsWrap.querySelector("button[aria-pressed='true']") : null;
+      const fromTab = (prevTab && prevTab !== btn)
+        ? { left: prevTab.offsetLeft, top: prevTab.offsetTop, width: prevTab.offsetWidth, height: prevTab.offsetHeight }
+        : null;
+      state.view = btn.getAttribute("data-dw-view") === "time" ? "time" : "date";
+      wrap.querySelectorAll("[data-dw-view]").forEach(b =>
+        b.setAttribute("aria-pressed", String(b === btn)));
+      if (fromTab && typeof fxSlideAnimate === "function") fxSlideAnimate(tabsWrap, fromTab, btn);
+      wrap.querySelectorAll("[data-dw-panel]").forEach(panel => {
+        panel.hidden = panel.getAttribute("data-dw-panel") !== state.view;
+      });
+      DW_PARTS.forEach(part => dwRenderWheel(state, part));
+      dwRenderResult(state);
+    });
+  });
+
+  state.toggleBtn.addEventListener("click", () => { dwEnable(state, !state.enabled); if (typeof fxPop === "function") fxPop(state.toggleBtn); });
+
+  /* Respaldo nativo: si Leo elige ahí, la rueda se centra en esa fecha */
+  state.input.addEventListener("input", () => {
+    if (dwParseDue(state.input.value)) dwSetFromDue(state, state.input.value, false);
+  });
+  state.input.addEventListener("change", () => {
+    if (!state.input.value) dwEnable(state, false);
+    else if (dwParseDue(state.input.value)) dwSetFromDue(state, state.input.value, false);
+  });
+
+  DW_PARTS.forEach(part => {
+    const w = state.wheels[part];
+    const el = w.el;
+    let startY = 0, startPos = 0, lastY = 0, lastT = 0, startT = 0, moved = 0, lastTick = Math.round(w.pos);
+
+    el.addEventListener("pointerdown", (e) => {
+      if (!state.enabled) dwEnable(state, true);
+      w.dragging = true; w.target = null; w.vel = 0;
+      startY = lastY = e.clientY;
+      startPos = w.pos; moved = 0;
+      startT = lastT = performance.now();
+      lastTick = Math.round(w.pos);
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      try { el.focus({ preventScroll: true }); } catch (err) {}
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (!w.dragging) return;
+      const now = performance.now();
+      const dy = e.clientY - startY;
+      moved = Math.max(moved, Math.abs(dy));
+      let raw = startPos - dy / DW_ITEM_H;
+      const max = w.values.length - 1;
+      if (raw < 0) raw = raw * .35;
+      if (raw > max) raw = max + (raw - max) * .35;
+      const dt = Math.max(1, now - lastT) / 1000;
+      const instVel = -((e.clientY - lastY) / DW_ITEM_H) / dt;
+      w.vel = w.vel * .65 + instVel * .35;
+      lastY = e.clientY; lastT = now;
+      w.pos = raw;
+      dwRenderWheel(state, part);
+      dwSync(state);
+      const tick = Math.round(w.pos);
+      if (tick !== lastTick) {
+        lastTick = tick;
+        if (!dwReduced() && navigator.vibrate) { try { navigator.vibrate(2); } catch (err) {} }
+      }
+    });
+    const release = (e, isTap) => {
+      if (!w.dragging) return;
+      w.dragging = false;
+      const max = w.values.length - 1;
+      if (isTap && moved < 6 && performance.now() - startT < 400) {
+        /* Tocar un valor lo centra */
+        const r = el.getBoundingClientRect();
+        const rows = Math.round((e.clientY - r.top - r.height / 2) / DW_ITEM_H);
+        dwAnimateTo(state, part, Math.round(w.pos) + rows);
+        return;
+      }
+      if (dwReduced() || Math.abs(w.vel) < .55) {
+        w.vel = 0;
+        dwAnimateTo(state, part, Math.round(Math.max(0, Math.min(max, w.pos))));
+      } else {
+        w.vel = Math.max(-14, Math.min(14, w.vel));
+        dwRun(state);
+      }
+    };
+    el.addEventListener("pointerup", (e) => release(e, true));
+    el.addEventListener("pointercancel", (e) => release(e, false));
+
+    el.addEventListener("keydown", (e) => {
+      const max = w.values.length - 1;
+      const cur = Math.round(w.pos);
+      let target = null;
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") target = cur + 1;
+      else if (e.key === "ArrowUp" || e.key === "ArrowLeft") target = cur - 1;
+      else if (e.key === "PageDown") target = cur + 5;
+      else if (e.key === "PageUp") target = cur - 5;
+      else if (e.key === "Home") target = 0;
+      else if (e.key === "End") target = max;
+      if (target === null) return;
+      e.preventDefault();
+      if (!state.enabled) dwEnable(state, true);
+      dwAnimateTo(state, part, target);
+    });
+
+    let wheelAcc = 0;
+    el.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      wheelAcc += e.deltaY;
+      if (Math.abs(wheelAcc) < 40) return;
+      const step = wheelAcc > 0 ? 1 : -1;
+      wheelAcc = 0;
+      if (!state.enabled) dwEnable(state, true);
+      dwAnimateTo(state, part, Math.round(w.pos) + step);
+    }, { passive: false });
+  });
+}
+
 function openNewTaskModal() {
   const selectableCourses = getTaskSelectableCourses();
   document.getElementById("newTaskModalBody").innerHTML = `
@@ -6034,40 +7895,39 @@ function openNewTaskModal() {
       ${selectableCourses.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("")}
     </select>
 
-    <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;">
-      <div>
-        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Fecha y hora límite</label>
-        <input type="datetime-local" id="ntDue" class="input-field">
-      </div>
+    ${taskDateWheelHtml("nt", "")}
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;">
       <div>
         <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Prioridad</label>
-        <select id="ntPriority">
+        <select id="ntPriority" style="margin-bottom:0;">
           <option value="media">Media</option>
           <option value="alta">Alta</option>
           <option value="baja">Baja</option>
         </select>
       </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;min-height:44px;cursor:pointer;">
+        <span class="fx-switch"><input type="checkbox" id="ntRemind" checked aria-label="Recordatorio previo"><span class="fx-switch-track" aria-hidden="true"><span class="fx-switch-thumb"></span></span></span>
+        <span>Recordatorio previo</span>
+      </label>
     </div>
 
-    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Notas y requisitos (opcional)</label>
+    <label style="font-size:12px;font-weight:700;display:block;margin:10px 0 4px;">Notas y requisitos (opcional)</label>
     <textarea id="ntNotes" class="input-field" rows="3" placeholder="Ej. Entrega en físico engargolado, formato APA 7, en parejas..."></textarea>
 
-    <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;margin-bottom:12px;cursor:pointer;">
-      <input type="checkbox" id="ntRemind" checked>
-      <span>Activar recordatorio previo</span>
-    </label>
-
-    <div style="display:flex;justify-content:flex-end;gap:8px;">
+    <div class="modal-actions" style="display:flex;justify-content:flex-end;gap:8px;">
       <button type="button" class="btn btn-outline" onclick="closeModal('newTaskModal')">Cancelar</button>
-      <button type="button" class="btn btn-primary" onclick="saveNewTaskFromModal()">Guardar tarea</button>
+      <button type="button" class="btn btn-primary" onclick="saveNewTaskFromModal(this)">Guardar tarea</button>
     </div>
   `;
   openModal("newTaskModal");
+  initTaskDateWheel("nt", "");
 }
 
-function saveNewTaskFromModal() {
+function saveNewTaskFromModal(btn) {
+  if (fxSaveBusy(btn)) return;
   const title = (document.getElementById("ntTitle")?.value || "").trim();
-  if (!title) { showToast("Escribe un título para la tarea"); return; }
+  if (!title) { showToast("Escribe un título para la tarea"); fxMarkInvalid(document.getElementById("ntTitle")); return; }
   const courseId = document.getElementById("ntCourse")?.value || "";
   const due = document.getElementById("ntDue")?.value || "";
   const priority = document.getElementById("ntPriority")?.value || "media";
@@ -6086,9 +7946,7 @@ function saveNewTaskFromModal() {
     done: false
   });
   saveState();
-  closeModal("newTaskModal");
-  showToast("Tarea agregada");
-  render();
+  fxSaveButton(btn, () => { closeModal("newTaskModal"); showToast("Tarea agregada"); render(); });
 }
 
 function openEditTaskModal(tid) {
@@ -6110,42 +7968,41 @@ function openEditTaskModal(tid) {
       ${selectableCourses.map(c => `<option value="${c.id}" ${t.courseId === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join("")}
     </select>
 
-    <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;">
-      <div>
-        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Fecha y hora límite</label>
-        <input type="datetime-local" id="etDue" class="input-field" value="${escapeHtml(t.due || "")}">
-      </div>
+    ${taskDateWheelHtml("et", t.due || "")}
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;">
       <div>
         <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Prioridad</label>
-        <select id="etPriority">
+        <select id="etPriority" style="margin-bottom:0;">
           <option value="media" ${t.priority === 'media' ? 'selected' : ''}>Media</option>
           <option value="alta" ${t.priority === 'alta' ? 'selected' : ''}>Alta</option>
           <option value="baja" ${t.priority === 'baja' ? 'selected' : ''}>Baja</option>
         </select>
       </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;min-height:44px;cursor:pointer;">
+        <span class="fx-switch"><input type="checkbox" id="etRemind" ${t.remind ? 'checked' : ''} aria-label="Recordatorio previo"><span class="fx-switch-track" aria-hidden="true"><span class="fx-switch-thumb"></span></span></span>
+        <span>Recordatorio previo</span>
+      </label>
     </div>
 
-    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Notas y requisitos</label>
+    <label style="font-size:12px;font-weight:700;display:block;margin:10px 0 4px;">Notas y requisitos</label>
     <textarea id="etNotes" class="input-field" rows="3" placeholder="Ej. Entrega en físico, portada oficial, equipo...">${escapeHtml(t.notes || "")}</textarea>
 
-    <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;margin-bottom:12px;cursor:pointer;">
-      <input type="checkbox" id="etRemind" ${t.remind ? 'checked' : ''}>
-      <span>Activar recordatorio previo</span>
-    </label>
-
-    <div style="display:flex;justify-content:flex-end;gap:8px;">
+    <div class="modal-actions" style="display:flex;justify-content:flex-end;gap:8px;">
       <button type="button" class="btn btn-outline" onclick="closeModal('newTaskModal')">Cancelar</button>
-      <button type="button" class="btn btn-primary" onclick="saveEditedTask('${t.id}')">Guardar cambios</button>
+      <button type="button" class="btn btn-primary" onclick="saveEditedTask('${t.id}', this)">Guardar cambios</button>
     </div>
   `;
   openModal("newTaskModal");
+  initTaskDateWheel("et", t.due || "");
 }
 
-function saveEditedTask(tid) {
+function saveEditedTask(tid, btn) {
+  if (fxSaveBusy(btn)) return;
   const t = state.tasks.find(x => x.id === tid);
   if (!t) return;
   const title = (document.getElementById("etTitle")?.value || "").trim();
-  if (!title) { showToast("Escribe un título para la tarea"); return; }
+  if (!title) { showToast("Escribe un título para la tarea"); fxMarkInvalid(document.getElementById("etTitle")); return; }
   const newDue = document.getElementById("etDue")?.value || "";
   if (newDue !== t.due) t.notified = false;
   t.title = title;
@@ -6156,9 +8013,7 @@ function saveEditedTask(tid) {
   t.remind = !!document.getElementById("etRemind")?.checked;
 
   saveState();
-  closeModal("newTaskModal");
-  showToast("Tarea actualizada");
-  render();
+  fxSaveButton(btn, () => { closeModal("newTaskModal"); showToast("Tarea actualizada"); render(); });
 }
 
 function exportTasksICS() {
@@ -6225,15 +8080,15 @@ function renderTasksTab() {
     <div class="tab-view-enter">
       <div class="card">
         <div class="section-title">
-          <span>Tareas y Entregas (${state.tasks.length})</span>
+          <span>Tareas y Entregas (<span class="fx-count" data-fx-count="tasksTotal" data-fx-value="${state.tasks.length}">${state.tasks.length}</span>)</span>
           <div class="row-flex">
             <button class="btn btn-outline btn-sm" onclick="exportTasksICS()">📅 Exportar .ICS</button>
             <button class="btn btn-primary btn-sm" onclick="openNewTaskModal()">+ Nueva tarea</button>
           </div>
         </div>
 
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
-          <button class="chip ${taskFilter === 'pending' ? 'active' : ''}" onclick="taskFilter='pending'; render();">Pendientes (${pendingCount})</button>
+        <div data-fx-slide="task-filter" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          <button class="chip ${taskFilter === 'pending' ? 'active' : ''}" onclick="taskFilter='pending'; render();">Pendientes (<span class="fx-count" data-fx-count="tasksPending" data-fx-value="${pendingCount}">${pendingCount}</span>)</button>
           <button class="chip ${taskFilter === 'overdue' ? 'active' : ''}" onclick="taskFilter='overdue'; render();">Vencidas (${overdueCount})</button>
           <button class="chip ${taskFilter === 'done' ? 'active' : ''}" onclick="taskFilter='done'; render();">Completadas (${doneCount})</button>
           <button class="chip ${taskFilter === 'all' ? 'active' : ''}" onclick="taskFilter='all'; render();">Todas</button>
@@ -6252,7 +8107,7 @@ function renderTasksTab() {
           return `
             <div data-task-id="${t.id}" class="task-item ${t.done ? 'done' : ''} ${overdue ? 'overdue' : ''}">
               <div style="display:flex;align-items:flex-start;gap:10px;min-width:0;flex:1;">
-                <input type="checkbox" ${t.done ? 'checked' : ''} style="margin-top:3px;cursor:pointer;" onclick="toggleTask('${t.id}')">
+                <label class="task-check"><input type="checkbox" ${t.done ? 'checked' : ''} aria-label="${t.done ? 'Marcar pendiente' : 'Marcar hecha'}: ${escapeHtml(t.title)}" onclick="toggleTask('${t.id}')"><span class="task-check-box" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4.5 12.5l4.8 4.8L19.5 6.8"/></svg></span></label>
                 <div style="min-width:0;flex:1;cursor:pointer;" onclick="openTaskDetailModal('${t.id}')">
                   <div style="font-size:13.5px;font-weight:800;"><span class="task-title-fx">${escapeHtml(t.title)}</span></div>
                   <div style="font-size:11.5px;color:var(--primary);font-weight:700;">${c ? escapeHtml(c.name) : "General"}</div>
@@ -6288,13 +8143,14 @@ function openHoursEditModal(kind) {
     <input type="number" id="heGoal" class="input-field" min="1" value="${curGoal}">
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
       <button class="btn btn-outline" onclick="closeModal('hoursEditModal')">Cancelar</button>
-      <button class="btn btn-primary" onclick="saveHoursModal('${kind}')">Guardar horas</button>
+      <button class="btn btn-primary" onclick="saveHoursModal('${kind}', this)">Guardar horas</button>
     </div>
   `;
   openModal("hoursEditModal");
 }
 
-function saveHoursModal(kind) {
+function saveHoursModal(kind, btn) {
+  if (fxSaveBusy(btn)) return;
   const done = Math.max(0, parseInt(document.getElementById("heDone")?.value, 10) || 0);
   const goal = Math.max(1, parseInt(document.getElementById("heGoal")?.value, 10) || 240);
   if (kind === "practicas") {
@@ -6305,9 +8161,7 @@ function saveHoursModal(kind) {
     state.hours.servicioGoal = goal;
   }
   saveState();
-  closeModal("hoursEditModal");
-  showToast("Horas actualizadas");
-  render();
+  fxSaveButton(btn, () => { closeModal("hoursEditModal"); showToast("Horas actualizadas"); render(); });
 }
 
 function addQuickHours(kind, delta) {
@@ -6342,7 +8196,7 @@ function renderHoursRow(kind, title, done, goal, pct, greenTone) {
         <span class="hours-numbers"><strong class="fx-count" data-fx-count="hours-${kind}" data-fx-value="${done}" data-fx-dec="${Number.isInteger(done)?0:1}">${done}</strong> / ${goal} h</span>
       </div>
       <div class="hours-bar ${greenTone ? "green" : ""}" role="img" aria-label="${title}: ${done} de ${goal} horas, ${pct} por ciento">
-        <div style="width:${pct}%;"></div>
+        <div data-fx-bar="hours-${kind}" data-fx-width="${pct}" style="width:${pct}%;"></div>
       </div>
       <div class="hours-meta">
         <span>${pct}% completado</span>
@@ -6350,7 +8204,7 @@ function renderHoursRow(kind, title, done, goal, pct, greenTone) {
       </div>
       <div class="hours-controls">
         <input type="number" inputmode="decimal" min="0" step="0.5" class="input-field hours-input" id="hoursInput-${kind}" placeholder="Horas que te firmaron" aria-label="Horas que te firmaron en ${title}">
-        <button type="button" class="hours-add" onclick="addSignedHoursFromInput('${kind}')">Sumar</button>
+        <button type="button" class="hours-add" onclick="addSignedHoursFromInput('${kind}', this)">Sumar</button>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
         <span style="font-size:11px;color:var(--text-muted);">Se suma sola a tu acumulado</span>
@@ -6359,10 +8213,11 @@ function renderHoursRow(kind, title, done, goal, pct, greenTone) {
     </div>`;
 }
 
-function addSignedHoursFromInput(kind) {
+function addSignedHoursFromInput(kind, btn) {
+  if (fxSaveBusy(btn)) return;
   const input = document.getElementById("hoursInput-" + kind);
   const value = parseFloat(input?.value);
-  if (!value || value <= 0) { showToast("Escribe las horas que te firmaron"); input?.focus(); return; }
+  if (!value || value <= 0) { showToast("Escribe las horas que te firmaron"); fxMarkInvalid(input); return; }
   captureUndoSnapshot();
   const clean = Math.round(value * 10) / 10;
   if (kind === "practicas") {
@@ -6372,8 +8227,7 @@ function addSignedHoursFromInput(kind) {
   }
   saveState();
   const total = kind === "practicas" ? state.hours.practicasDone : state.hours.servicioDone;
-  showToast(`+${clean} h · Acumulado: ${total} h`, true);
-  render(true);
+  fxSaveButton(btn, () => { showToast(`+${clean} h · Acumulado: ${total} h`, true); render(true); });
 }
 
 function renderProgressTab() {
@@ -6428,9 +8282,9 @@ function renderProgressTab() {
               </linearGradient>
             </defs>
             <circle class="ring-track" cx="38" cy="38" r="32" fill="none" stroke-width="9"></circle>
-            <circle class="ring-value" cx="38" cy="38" r="32" fill="none" stroke="url(#ringGrad)" stroke-width="9" stroke-linecap="round"
+            <circle class="ring-value" data-fx-ring="credits" data-fx-pct="${pct}" cx="38" cy="38" r="32" fill="none" stroke="url(#ringGrad)" stroke-width="9" stroke-linecap="round"
               stroke-dasharray="201.06" stroke-dashoffset="${(201.06 * (1 - pct / 100)).toFixed(2)}" transform="rotate(-90 38 38)"></circle>
-            <text x="38" y="43" text-anchor="middle" font-size="17" font-weight="900" fill="var(--text)">${pct}%</text>
+            <text x="38" y="43" text-anchor="middle" font-size="17" font-weight="900" fill="var(--text)" class="fx-count" data-fx-count="creditsPct" data-fx-value="${pct}" data-fx-suffix="%">${pct}%</text>
           </svg>
           <div style="min-width:0;">
             ${(currCreds > 0 || planCreds > 0) ? `<div style="font-size:15px;font-weight:800;color:var(--primary);">→ ${projectedPct}% proyectado</div>` : ""}
@@ -6443,9 +8297,9 @@ function renderProgressTab() {
 
         <div class="pro-progress-wrap" role="img" aria-label="Aprobados ${appCreds}, cursando ${currCreds}, planeados ${planCreds} de ${TOTAL_CREDITS_PLAN} créditos">
           <div class="pro-progress">
-            <div class="pro-seg-approved" style="width:${pct}%;" title="Aprobados: ${appCreds} cr."></div>
-            ${currCreds > 0 ? `<div class="pro-seg-current" style="width:${currWidthPct}%;" title="Cursando: +${currCreds} cr."></div>` : ""}
-            ${planCreds > 0 ? `<div class="pro-seg-planned" style="width:${planWidthPct}%;" title="Planeados: +${planCreds} cr."></div>` : ""}
+            <div class="pro-seg-approved" data-fx-bar="pro-approved" data-fx-width="${pct}" style="width:${pct}%;" title="Aprobados: ${appCreds} cr."></div>
+            ${currCreds > 0 ? `<div class="pro-seg-current" data-fx-bar="pro-current" data-fx-width="${currWidthPct}" style="width:${currWidthPct}%;" title="Cursando: +${currCreds} cr."></div>` : ""}
+            ${planCreds > 0 ? `<div class="pro-seg-planned" data-fx-bar="pro-planned" data-fx-width="${planWidthPct}" style="width:${planWidthPct}%;" title="Planeados: +${planCreds} cr."></div>` : ""}
           </div>
           <span class="pro-tick" style="left:35.4%;"></span>
           <span class="pro-tick-label" style="left:35.4%;">Intermedio · 135</span>
@@ -6502,7 +8356,7 @@ function renderProgressTab() {
               <span>Progreso del semestre</span>
               <span>${countdown.pct}%</span>
             </div>
-            <div class="ov-bar-track" style="margin-top:0;"><div class="ov-bar-fill" style="width:${countdown.pct}%;"></div></div>
+            <div class="ov-bar-track" style="margin-top:0;"><div class="ov-bar-fill" data-fx-bar="semester" data-fx-width="${countdown.pct}" style="width:${countdown.pct}%;"></div></div>
           </div>
         ` : ""}
       </div>
@@ -6580,6 +8434,7 @@ function setThemeColor(themeId) {
 function toggleDarkMode() {
   if (!state.settings) state.settings = defaultState().settings;
   state.settings.darkMode = !state.settings.darkMode;
+  fxSwitchArrive = "dark";
   applyAppearance();
   saveState();
   render();
@@ -6637,15 +8492,29 @@ function renderSettingsTab() {
 
       <div class="split-layout">
         <div class="card">
+          <div class="section-title"><span>Tu perfil</span></div>
+          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Nombre</label>
+          <input type="text" id="profileNameInput" class="input-field" autocomplete="name" placeholder="Tu nombre" value="${escapeHtml(state.studentInfo?.name || "")}">
+          <label style="font-size:12px;font-weight:700;display:block;margin:10px 0 4px;">Matrícula</label>
+          <input type="text" id="profileMatriculaInput" class="input-field" inputmode="numeric" autocomplete="off" placeholder="Ej. 254389" value="${escapeHtml(state.studentInfo?.matricula || "")}">
+          <label style="font-size:12px;font-weight:700;display:block;margin:10px 0 4px;">Correo</label>
+          <input type="email" id="profileEmailInput" class="input-field" autocomplete="email" placeholder="tu.correo@uacj.mx" value="${escapeHtml(state.studentInfo?.email || "")}">
+          <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="saveStudentProfile(this)">Guardar perfil</button>
+          </div>
+        </div>
+
+        <div class="card">
           <div class="section-title"><span>Apariencia y Tema</span></div>
           <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:12px;">
             <div>
               <strong style="font-size:13.5px;">Modo Oscuro OLED</strong>
               <div style="font-size:12px;color:var(--text-muted);">Alto contraste para pantallas OLED</div>
             </div>
-            <button class="btn ${s.darkMode ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="toggleDarkMode()">
-              ${s.darkMode ? 'Activado' : 'Desactivado'}
-            </button>
+            <label class="fx-switch" data-fx-switch="dark" aria-label="Modo Oscuro OLED">
+              <input type="checkbox" ${s.darkMode ? 'checked' : ''} onchange="toggleDarkMode()">
+              <span class="fx-switch-track" aria-hidden="true"><span class="fx-switch-thumb"></span></span>
+            </label>
           </div>
 
           <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;">Color principal</div>
@@ -6679,7 +8548,7 @@ function renderSettingsTab() {
               }
             </div>
             <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;cursor:pointer;">
-              <input type="checkbox" ${s.notifyNextClass !== false ? "checked" : ""} onchange="toggleNextClassNotify(this.checked)">
+              <span class="fx-switch"><input type="checkbox" ${s.notifyNextClass !== false ? "checked" : ""} onchange="toggleNextClassNotify(this.checked)" aria-label="Avisarme 15 min antes de mi siguiente clase"><span class="fx-switch-track" aria-hidden="true"><span class="fx-switch-thumb"></span></span></span>
               <span>Avisarme 15 min antes de mi siguiente clase (con salón y hora)</span>
             </label>
           </div>
@@ -7036,18 +8905,14 @@ window.addEventListener("resize", () => {
   }
 });
 
-document.addEventListener("pointermove", e => {
-  const el = e.target.closest(".card, .ov-card, .task-item");
-  if (!el) return;
-  const r = el.getBoundingClientRect();
-  el.style.setProperty("--mx", (e.clientX - r.left) + "px");
-  el.style.setProperty("--my", (e.clientY - r.top) + "px");
-}, { passive: true });
+/* Sin pointermove global: fijar --mx/--my repintaba el degradado de la
+   tarjeta en cada movimiento del dedo, también haciendo scroll. */
 
 applyAppearance();
 setupStaticPWA();
 restoreFromIndexedDBIfNeeded();
 render();
+setTimeout(maybeStudentInfoPrompt, 900);
 setTimeout(checkDueTasksAndClassesNotifications, 1500);
 setInterval(checkDueTasksAndClassesNotifications, 30000);
 </script>
