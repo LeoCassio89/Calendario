@@ -3166,25 +3166,29 @@ button, .chip, .sem-pill, .mini-card-btn, .day-pill-btn, .mode-switch-btn,
 /* En el mismo lugar (aprobar/guardar/buscar) nada de cascada ni re-entrada */
 #appMain.no-enter-animations .fx-cascade-item{ animation:none !important; }
 
-/* Barras y anillo: 950ms para que se vea subir, brillo un solo barrido */
+/* Barras y anillo: UN solo mecanismo anima (Web Animations en
+   fxBarsAndRing, 950ms + brillo de un barrido). Sin transition CSS:
+   con ella, al entrar a Progreso la barra nacía con ancho final, el JS
+   la pasaba a 0 y eso disparaba la transición; luego corría el llenado
+   WAAPI y al fijar el ancho final se disparaba otra transición: se
+   llenaba dos veces. La clase fx-bar-fallback solo la pone el JS si el
+   navegador no trae el.animate, y ahí sí anima la transición. */
 .ov-bar-fill, .pro-progress > div, .hours-bar > div, .fx-daybar > div{
-  transition:width .95s cubic-bezier(.45,0,.2,1) !important;
+  transition:none !important;
 }
 .progress-ring .ring-value{
+  transition:none !important;
+}
+.ov-bar-fill.fx-bar-fallback, .pro-progress > div.fx-bar-fallback,
+.hours-bar > div.fx-bar-fallback, .fx-daybar > div.fx-bar-fallback{
+  transition:width .95s cubic-bezier(.45,0,.2,1) !important;
+}
+.progress-ring .ring-value.fx-bar-fallback{
   transition:stroke-dashoffset .95s cubic-bezier(.45,0,.2,1) !important;
 }
 .ov-bar-fill.fx-bar-changed::after, .pro-progress > div.fx-bar-changed::before,
 .hours-bar > div.fx-bar-changed::after, .fx-daybar > div.fx-bar-changed::after{
   animation:fxShineSweep .9s ease-out .3s 1 both;
-}
-#appMain.no-enter-animations .ov-bar-fill,
-#appMain.no-enter-animations .pro-progress > div,
-#appMain.no-enter-animations .hours-bar > div,
-#appMain.no-enter-animations .fx-daybar > div{
-  transition:width .95s cubic-bezier(.45,0,.2,1) !important;
-}
-#appMain.no-enter-animations .progress-ring .ring-value{
-  transition:stroke-dashoffset .95s cubic-bezier(.45,0,.2,1) !important;
 }
 
 /* Guardar -> progreso -> palomita: se alcanza a ver, cierra ~780ms (JS) */
@@ -3937,7 +3941,9 @@ function fxBarsAndRing(entering){
      animan desde el valor anterior solo si cambió. */
   if(fxBarObserver){fxBarObserver.disconnect();fxBarObserver=null;}
   const schedule=(el,run,delay)=>{
-    const go=()=>{if(el.isConnected)run();};
+    /* Una sola vez por elemento/entrada: ni el timeout de las visibles
+       ni el IntersectionObserver de las de abajo pueden repetirla. */
+    const go=()=>{if(el._fxBarStarted)return;el._fxBarStarted=true;if(el.isConnected)run();};
     if(!entering||!("IntersectionObserver" in window)){setTimeout(go,delay);return;}
     const r=el.getBoundingClientRect();
     if(r.bottom>0&&r.top<window.innerHeight*0.94){setTimeout(go,delay);return;}
@@ -3968,7 +3974,10 @@ function fxBarsAndRing(entering){
           {duration:950,easing:"cubic-bezier(.45,0,.2,1)",fill:"forwards"});
         anim.onfinish=()=>{el.style.width=val+"%";anim.cancel();};
       }else{
+        /* Sin WAAPI: la transición CSS anima, solo en este caso. */
+        el.classList.add("fx-bar-fallback");
         requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.width=val+"%";}));
+        setTimeout(()=>el.classList.remove("fx-bar-fallback"),1100);
       }
       setTimeout(()=>el.classList.remove("fx-bar-changed"),1500);
     },entering?Math.min(i,6)*80:0);
@@ -3988,7 +3997,9 @@ function fxBarsAndRing(entering){
           {duration:950,easing:"cubic-bezier(.45,0,.2,1)",fill:"forwards"});
         anim.onfinish=()=>{el.setAttribute("stroke-dashoffset",off(pct));anim.cancel();};
       }else{
+        el.classList.add("fx-bar-fallback");
         requestAnimationFrame(()=>requestAnimationFrame(()=>el.setAttribute("stroke-dashoffset",off(pct))));
+        setTimeout(()=>el.classList.remove("fx-bar-fallback"),1100);
       }
     },0);
   });
