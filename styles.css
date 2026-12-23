@@ -2786,7 +2786,7 @@ body.dark-mode .dw-wrap{ box-shadow:0 8px 22px rgba(0,0,0,.38); }
     transparent 78%, var(--surface-solid) 100%);
   opacity:.5;
 }
-.dw-wrap.is-off .dw-wheels{ opacity:.38; filter:grayscale(.7); }
+.dw-wrap.is-off .dw-wheels{ opacity:.85; filter:saturate(.8); }
 .dw-wheel{
   position:relative; height:132px; overflow:hidden;
   perspective:460px; cursor:grab;
@@ -3256,4 +3256,363 @@ body.dark-mode::before{
   flex-wrap:wrap;
   gap:8px;
   margin-top:10px;
+}
+
+
+/* ===== Pulido de resortes + liquid glass frágil (23 dic 2026) =====
+   Capa final, solo presentación: el JS integra resortes reales y aquí
+   solo se componen transform/opacity. Blur únicamente en flotantes
+   (barra, header, modal/drawer, toast); tarjetas sólidas legibles con
+   degradado sutil, sin bisel. Sin loops infinitos nuevos. */
+
+/* --- Botones al apretar: escala por resorte (--fx-press/--fx-pop) ---
+   Sin transition de transform: el resorte ES la transición, así no hay
+   doble suavizado ni lag. El brillo barre una sola vez al apretar. */
+:is(.btn,.chip,.sem-pill,.mini-card-btn,.detail-big-btn,.day-pill-btn,
+    .mode-switch-btn,.month-nav-btn,.month-today-btn,.dw-toggle,.dw-view-tab,
+    .drawer-menu-item,.hours-chip,.hours-add,.swatch-btn,.d-nav-btn,
+    .hamburger-btn,.toast-undo-btn){
+  transform:scale(calc(var(--fx-press,1) * var(--fx-pop,1)));
+  transition:opacity .18s ease,background-color .18s ease,
+             border-color .18s ease,color .18s ease,box-shadow .2s ease;
+}
+:is(.btn,.chip,.sem-pill,.mini-card-btn,.detail-big-btn,.day-pill-btn,
+    .mode-switch-btn,.month-nav-btn,.month-today-btn,.dw-toggle,.dw-view-tab,
+    .drawer-menu-item,.hours-chip,.hours-add,.swatch-btn,.d-nav-btn,
+    .hamburger-btn):active:not(.fx-pressing){ transform:scale(.955); }
+:is(.btn,.chip,.sem-pill,.mini-card-btn,.detail-big-btn,.day-pill-btn,
+    .mode-switch-btn,.month-nav-btn,.month-today-btn,.dw-toggle,.dw-view-tab,
+    .drawer-menu-item,.hours-chip,.hours-add,.swatch-btn){
+  position:relative; overflow:hidden;
+}
+:is(.btn,.chip,.sem-pill,.mini-card-btn,.detail-big-btn,.day-pill-btn,
+    .mode-switch-btn,.month-nav-btn,.month-today-btn,.dw-toggle,.dw-view-tab,
+    .drawer-menu-item,.hours-chip,.hours-add,.swatch-btn)::after{
+  content:""; position:absolute; top:0; bottom:0; left:0; width:46%;
+  pointer-events:none; opacity:0; z-index:1;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.52),transparent);
+  transform:translateX(-170%) skewX(-18deg);
+}
+:is(.btn,.chip,.sem-pill,.mini-card-btn,.detail-big-btn,.day-pill-btn,
+    .mode-switch-btn,.month-nav-btn,.month-today-btn,.dw-toggle,.dw-view-tab,
+    .drawer-menu-item,.hours-chip,.hours-add,.swatch-btn).fx-pressing::after{
+  animation:fxPressShine .52s ease-out both;
+}
+@keyframes fxPressShine{
+  0%{ transform:translateX(-170%) skewX(-18deg); opacity:0; }
+  22%{ opacity:1; }
+  100%{ transform:translateX(300%) skewX(-18deg); opacity:0; }
+}
+/* Tarjetas tocables: se hunden tantito con el mismo resorte */
+:is(.course-card,.task-item,.relation-card,.hmap-node){
+  transform:scale(calc(var(--fx-press,1) * var(--fx-pop,1)));
+  transition:opacity .2s ease,background-color .18s ease,border-color .18s ease;
+}
+:is(.course-card,.task-item,.relation-card,.hmap-node):active:not(.fx-pressing){
+  transform:scale(.986);
+}
+.badge{ transform:scale(var(--fx-pop,1)); }
+.task-check-box{ transform:scale(var(--fx-press,1)); }
+
+/* --- Palomitas: el rebote lo integra el resorte JS; el trazo se dibuja --- */
+.fx-just-approved .badge.b-app .fx-check,
+.hmap-node.fx-just-approved .fx-check,
+.fx-approved-in-modal .detail-big-btn .fx-check,
+.fx-check-bounce .task-check-box,
+.btn-save-fx.is-done .save-fx-check{ animation:none; }
+.btn-save-fx.is-done .save-fx-check{ opacity:1; }
+
+/* --- Switch: thumb por resorte, se estira al apretarlo --- */
+.fx-switch-thumb{ transition:none; will-change:auto; }
+.fx-switch:active .fx-switch-thumb{ width:22px; }
+.fx-switch:active input:not(:checked) + .fx-switch-track .fx-switch-thumb{
+  transform:scaleX(1.24); transform-origin:left center;
+}
+.fx-switch:active input:checked + .fx-switch-track .fx-switch-thumb{
+  transform:translateX(22px) scaleX(1.24); transform-origin:right center;
+}
+.fx-switch-arrive-on .fx-switch-thumb,
+.fx-switch-arrive-off .fx-switch-thumb{ animation:none; }
+
+/* --- Selección deslizante líquida (transform, con brillo de vidrio) --- */
+.fx-slide-pill{
+  will-change:transform;
+  box-shadow:0 8px 19px var(--accent-glow),0 2px 7px rgba(24,16,40,.18),
+             inset 0 1px 0 rgba(255,255,255,.5);
+}
+
+/* --- Cascada y entrada con rebote leve; fill backwards para que al
+       terminar no bloquee el transform de press/pop/seleccionado --- */
+@keyframes fxCascadeIn{
+  0%{ opacity:0; transform:translateY(13px) scale(.984); }
+  68%{ opacity:1; transform:translateY(-1.5px) scale(1.003); }
+  100%{ opacity:1; transform:translateY(0) scale(1); }
+}
+.fx-cascade-item{
+  animation:fxCascadeIn .54s cubic-bezier(.22,1.15,.36,1) backwards;
+  animation-delay:calc(var(--fx-i,0) * 42ms);
+}
+@keyframes tabSlideFade{
+  0%{ opacity:0; transform:translateY(7px) scale(.996); }
+  100%{ opacity:1; transform:translateY(0) scale(1); }
+}
+.tab-view-enter{ animation:tabSlideFade .36s cubic-bezier(.22,1.1,.36,1) both; }
+
+/* --- Aprobar / tachar / desbloquear: mismos efectos, easings de resorte --- */
+@keyframes fxFillGreen{
+  0%{ transform:scaleX(0); opacity:1; }
+  72%{ transform:scaleX(1.015); opacity:1; }
+  100%{ transform:scaleX(1); opacity:.55; }
+}
+@keyframes fxApprovedStrong{
+  0%{ transform:scale(1); box-shadow:0 0 0 0 rgba(16,185,129,.7); }
+  38%{ transform:scale(1.032); box-shadow:0 0 0 8px rgba(16,185,129,.26),0 14px 32px rgba(16,185,129,.32); }
+  72%{ transform:scale(.997); box-shadow:0 0 0 4px rgba(16,185,129,.16); }
+  100%{ transform:scale(1); box-shadow:0 0 0 0 rgba(16,185,129,0); }
+}
+@keyframes fxUnlockGlow{
+  0%{ box-shadow:0 0 0 0 rgba(6,182,212,.5); transform:scale(1); }
+  48%{ box-shadow:0 0 0 6px rgba(6,182,212,0); transform:scale(1.026); }
+  100%{ box-shadow:none; transform:scale(1); }
+}
+.task-title-fx::after{ transition:width .44s cubic-bezier(.34,1.25,.64,1); }
+
+/* --- Modal / drawer / toast: resorte JS, sin animación CSS encima --- */
+.modal-card{ animation:none; }
+.drawer-panel{
+  transition:transform .32s cubic-bezier(.22,1.12,.36,1),visibility .32s;
+}
+.toast{
+  transform:translateX(-50%) translateY(var(--fx-toast-y,-8px)) scale(var(--fx-toast-s,.96));
+  transition:opacity .18s ease;
+}
+.toast.show{
+  transform:translateX(-50%) translateY(var(--fx-toast-y,0px)) scale(var(--fx-toast-s,1));
+}
+
+/* --- Barra: liquid glass casi invisible, burbuja cápsula frágil --- */
+.bottom-nav{
+  background:linear-gradient(165deg,rgba(255,255,255,.17),rgba(255,255,255,.05) 52%,rgba(255,255,255,.11));
+  -webkit-backdrop-filter:blur(20px) saturate(205%) brightness(1.06);
+  backdrop-filter:blur(20px) saturate(205%) brightness(1.06);
+  border:1px solid rgba(255,255,255,.8);
+  box-shadow:0 22px 44px rgba(24,16,40,.18),
+    inset 0 1.5px 0 rgba(255,255,255,.95),
+    inset 0 -1px 0 rgba(24,16,40,.06),
+    inset 1px 0 0 rgba(255,255,255,.45),
+    inset -1px 0 0 rgba(255,255,255,.24);
+}
+body.dark-mode .bottom-nav{
+  background:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.02) 52%,rgba(255,255,255,.055));
+  border-color:rgba(255,255,255,.34);
+  box-shadow:0 22px 46px rgba(0,0,0,.6),
+    inset 0 1.5px 0 rgba(255,255,255,.5),
+    inset 0 -1px 0 rgba(255,255,255,.08),
+    inset 1px 0 0 rgba(255,255,255,.16);
+}
+.bottom-nav::before{
+  background:
+    linear-gradient(114deg,rgba(255,255,255,.36) 0%,rgba(255,255,255,.09) 27%,transparent 47%),
+    linear-gradient(to bottom,rgba(255,255,255,.24),transparent 42%);
+}
+body.dark-mode .bottom-nav::before{
+  background:
+    linear-gradient(114deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.05) 27%,transparent 47%),
+    linear-gradient(to bottom,rgba(255,255,255,.13),transparent 42%);
+}
+/* Refracción sobria: blanco arriba, acento abajo (sin arcoíris) */
+.bottom-nav::after{
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,.55),
+    inset 0 -1.5px 0 color-mix(in srgb,var(--primary-2) 34%,transparent),
+    inset 1.5px 0 0 rgba(255,255,255,.22),
+    inset -1.5px 0 0 rgba(255,255,255,.16);
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .bottom-nav{ background:rgba(255,255,255,.94); }
+  body.dark-mode .bottom-nav{ background:rgba(16,12,26,.96); }
+}
+/* Lienzo más bajo que antes: la cápsula ya no salpica fuera de la barra */
+#waterBubbleCanvas{
+  bottom:-10px; width:calc(100% + 16px); height:104px;
+}
+.bottom-nav .nav-btn{
+  transform:scale(calc(var(--fx-press,1) * var(--fx-pop,1)));
+  transition:color .18s ease,transform .16s cubic-bezier(.34,1.4,.64,1);
+}
+.bottom-nav .nav-btn.active{
+  transform:scale(calc(var(--fx-press,1) * var(--fx-pop,1)));
+}
+.bottom-nav .nav-btn.drag-near{
+  transform:translateY(-2px) scale(calc(1.06 * var(--fx-press,1)));
+}
+.bottom-nav .nav-btn:active:not(.fx-pressing){ transform:scale(.94); }
+
+/* --- Rueda 3D: cilindro compacto con perspectiva y banda de vidrio --- */
+.dw-wheels{
+  background:linear-gradient(to bottom,
+    color-mix(in srgb,var(--text) 7%,var(--surface-solid)),
+    var(--surface-solid) 30%,var(--surface-solid) 70%,
+    color-mix(in srgb,var(--text) 7%,var(--surface-solid)));
+}
+.dw-wheels::before{
+  background:linear-gradient(180deg,
+    rgba(255,255,255,.42),
+    color-mix(in srgb,var(--primary) 12%,transparent) 55%,
+    color-mix(in srgb,var(--primary-2) 9%,transparent));
+  border:1px solid color-mix(in srgb,var(--primary) 30%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 6px 16px var(--accent-glow);
+}
+body.dark-mode .dw-wheels::before{
+  background:linear-gradient(180deg,
+    rgba(255,255,255,.13),
+    color-mix(in srgb,var(--primary) 18%,transparent) 55%,
+    color-mix(in srgb,var(--primary-2) 12%,transparent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 6px 16px var(--accent-glow);
+}
+.dw-wheels::after{ opacity:.42; }
+.dw-wheel{
+  height:128px; perspective:540px; transform-style:preserve-3d;
+}
+.dw-item{ will-change:auto; backface-visibility:hidden; }
+.dw-wheel.is-moving .dw-item{ will-change:transform,opacity; }
+.dw-wheel::after{
+  content:""; position:absolute; left:6px; right:6px; top:50%; height:38px;
+  transform:translateY(-50%); border-radius:12px; pointer-events:none; z-index:3;
+  border:1px solid color-mix(in srgb,var(--primary) 42%,transparent);
+  background:color-mix(in srgb,var(--primary) 7%,transparent);
+  opacity:0; transition:opacity .12s ease;
+}
+.dw-wheel.is-ticking::after{ opacity:.6; }
+.dw-panel{ transform-origin:center 30%; }
+.dw-result{ font-variant-numeric:tabular-nums; }
+
+/* --- Mes con profundidad leve: slide + scale/rotateY + fade --- */
+.month-stage{ perspective:950px; }
+.month-stage > .month-cal-grid{ transform-origin:center 42%; }
+@keyframes monthStageNext{
+  0%{ opacity:.22; transform:translateX(27px) scale(.964) rotateY(-7deg); }
+  62%{ opacity:1; transform:translateX(-3px) scale(1.004) rotateY(1.1deg); }
+  100%{ opacity:1; transform:translateX(0) scale(1) rotateY(0); }
+}
+@keyframes monthStagePrev{
+  0%{ opacity:.22; transform:translateX(-27px) scale(.964) rotateY(7deg); }
+  62%{ opacity:1; transform:translateX(3px) scale(1.004) rotateY(-1.1deg); }
+  100%{ opacity:1; transform:translateX(0) scale(1) rotateY(0); }
+}
+@keyframes monthStageIn{
+  0%{ opacity:.35; transform:translateY(8px) scale(.972) rotateX(4deg); }
+  100%{ opacity:1; transform:translateY(0) scale(1) rotateX(0); }
+}
+.month-slide-next > .month-cal-grid{ animation:monthStageNext .44s cubic-bezier(.22,1.18,.36,1) both; }
+.month-slide-prev > .month-cal-grid{ animation:monthStagePrev .44s cubic-bezier(.22,1.18,.36,1) both; }
+.month-animate:not(.month-slide-next):not(.month-slide-prev) > .month-cal-grid{
+  animation:monthStageIn .4s cubic-bezier(.22,1.15,.36,1) both;
+}
+/* Cascada leve de días, sin saturar: puntitos y celdas limpias igual */
+@keyframes monthDayIn{
+  0%{ opacity:0; transform:translateY(7px) scale(.92) rotateX(11deg); }
+  66%{ opacity:var(--month-cell-opacity,1); transform:translateY(-1px) scale(1.024) rotateX(0); }
+  100%{ opacity:var(--month-cell-opacity,1); transform:translateY(0) scale(1) rotateX(0); }
+}
+.month-animate .month-cal-cell{
+  animation:monthDayIn .42s cubic-bezier(.22,1.2,.36,1) backwards;
+  animation-delay:calc(var(--mi,0) * 11ms);
+}
+.month-cal-cell{
+  --month-cell-opacity:1;
+  transform:scale(calc(var(--fx-press,1) * var(--fx-pop,1)));
+  transition:border-color .18s ease,box-shadow .2s ease,background-color .18s ease;
+}
+.month-cal-cell.other-month{ --month-cell-opacity:.55; opacity:.55; }
+.month-cal-cell.is-selected{
+  transform:translateY(-2.5px) scale(calc(1.04 * var(--fx-press,1) * var(--fx-pop,1)));
+  z-index:2;
+  box-shadow:0 0 0 2px var(--primary-border),0 10px 22px var(--accent-glow);
+}
+.month-cal-cell:active:not(.fx-pressing){ transform:scale(.95); }
+.month-cal-cell.is-selected:active:not(.fx-pressing){
+  transform:translateY(-1px) scale(.995);
+}
+/* Tarjeta flotante del día: filas en cascada corta tras el pop */
+@keyframes monthRowIn{
+  0%{ opacity:0; transform:translateY(8px) scale(.985); }
+  100%{ opacity:1; transform:translateY(0) scale(1); }
+}
+#monthDayModalBody .month-day-row{
+  animation:monthRowIn .38s cubic-bezier(.22,1.15,.36,1) backwards;
+  animation-delay:70ms;
+}
+#monthDayModalBody .month-day-row ~ .month-day-row{ animation-delay:120ms; }
+#monthDayModalBody .month-day-row ~ .month-day-row ~ .month-day-row{ animation-delay:165ms; }
+#monthDayModalBody .month-day-row ~ .month-day-row ~ .month-day-row ~ .month-day-row{ animation-delay:205ms; }
+
+@media (prefers-reduced-motion:reduce){
+  :is(.btn,.chip,.sem-pill,.mini-card-btn,.detail-big-btn,.day-pill-btn,
+      .mode-switch-btn,.month-nav-btn,.month-today-btn,.dw-toggle,.dw-view-tab,
+      .drawer-menu-item,.hours-chip,.hours-add,.swatch-btn,.d-nav-btn,
+      .hamburger-btn,.course-card,.task-item,.relation-card,.hmap-node,
+      .month-cal-cell,.bottom-nav .nav-btn):active{
+    transform:none !important;
+  }
+  .month-cal-cell.is-selected{ transform:none !important; }
+  .fx-pressing::after{ animation:none !important; }
+  .month-slide-next > .month-cal-grid,
+  .month-slide-prev > .month-cal-grid,
+  .month-animate > .month-cal-grid,
+  .month-animate .month-cal-cell,
+  #monthDayModalBody .month-day-row,
+  .fx-cascade-item,.tab-view-enter{ animation:none !important; }
+  .dw-wheel::after{ transition:none !important; }
+  .drawer-panel,.toast{ transition:none !important; }
+  .bottom-nav .nav-btn.drag-near{ transform:none !important; }
+}
+
+/* La cajita de tarea sigue el resorte de press sin transition propia */
+.task-check-box{
+  transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+
+
+/* --- Selector 3D genérico tipo reloj (planeador, horario actual, semestre) --- */
+.wp-field{
+  width:100%; min-height:42px; margin-bottom:0; padding:8px 11px;
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  border-radius:12px; border:1px solid var(--border);
+  background:var(--surface-solid); color:var(--text);
+  font:inherit; font-size:14px; font-weight:800; cursor:pointer;
+  font-variant-numeric:tabular-nums; text-align:left;
+  box-shadow:0 3px 10px rgba(24,16,40,.06);
+  transform:scale(var(--fx-press,1));
+  transition:border-color .18s ease, box-shadow .18s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.wp-field:hover{ border-color:color-mix(in srgb, var(--primary) 45%, var(--border)); }
+.wp-field:focus-visible{ outline:2px solid var(--primary); outline-offset:2px; }
+.wp-field-compact{ min-height:38px; padding:6px 9px; font-size:13px; border-radius:10px; }
+.wp-field-chev{ color:var(--primary); font-size:12px; flex:0 0 auto; }
+.wp-backdrop{
+  position:fixed; inset:0; z-index:90;
+  display:flex; align-items:center; justify-content:center;
+  padding:max(14px, env(safe-area-inset-top)) 18px max(14px, env(safe-area-inset-bottom));
+  background:rgba(15,10,23,.46);
+  -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+  animation:modalBackdropFade .2s ease-out both;
+}
+.wp-card{
+  width:min(420px, 100%); max-height:calc(100dvh - 40px); overflow-y:auto;
+  padding:14px 14px 12px; border-radius:24px;
+  background:linear-gradient(160deg,
+    color-mix(in srgb, var(--primary) 7%, var(--surface-solid)),
+    color-mix(in srgb, var(--primary-2) 4%, var(--surface-solid)));
+  border:1px solid color-mix(in srgb, var(--primary) 22%, var(--border));
+  box-shadow:0 18px 44px rgba(15,10,23,.28);
+}
+.wp-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.wp-head > span{ font-size:13px; font-weight:900; color:var(--text); }
+.wp-actions{ display:flex; align-items:center; gap:8px; margin-top:12px; }
+.wp-actions-spacer{ flex:1; }
+@media (prefers-reduced-motion: reduce){
+  .wp-backdrop{ animation:none !important; }
+  .wp-field{ transition:none !important; }
 }

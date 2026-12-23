@@ -499,6 +499,171 @@ function restoreFromIndexedDBIfNeeded() {
 let fxLastTap=null, fxPending=null, fxCountPrev={}, fxTabDir=1;
 let fxSlidePending=null, fxDayPillLabel=null, fxBarPrev={}, fxRingPrev={}, fxSwitchArrive=null, fxLastFxTab=null;
 let fxEnterPending=true; /* primera apertura: animar como entrada de pestaña */
+/* ===== Física de resortes real (23 dic 2026) =====
+   Un solo integrador semi-implícito con subpasos (estable a 60/120 Hz)
+   para burbuja, botones, palomitas, switches, modales, selección
+   deslizante y rueda. Cada resorte vive solo mientras se mueve: al
+   asentarse cancela su rAF y limpia su estilo en línea. "Frágil" =
+   amortiguación baja (rebasa tantito y tiembla suave), nunca caricatura.
+   prefers-reduced-motion: salta directo al valor final. */
+const FX_SPRING_PRESETS={
+  press:{stiffness:540,damping:31,mass:1},    /* baja rápido, sin pasarse */
+  release:{stiffness:300,damping:16.5,mass:1},/* suelta: rebasa ~1% y asienta */
+  pop:{stiffness:340,damping:15.5,mass:1},    /* palomita / día elegido */
+  fragile:{stiffness:225,damping:13,mass:1},  /* tarjeta flotante del día */
+  gentle:{stiffness:175,damping:20,mass:1},   /* modal / drawer / toast */
+  snappy:{stiffness:430,damping:28,mass:1},   /* selección deslizante */
+  switch:{stiffness:390,damping:22.5,mass:1},   /* thumb que llega y tiembla */
+  wheel:{stiffness:215,damping:20,mass:1},    /* snap de la rueda 3D */
+  bar:{stiffness:95,damping:15.5,mass:1},     /* barras/anillo ~950 ms */
+  bubble:{stiffness:255,damping:22,mass:1}, /* burbuja entre pestañas */
+  bubbleDrag:{stiffness:580,damping:44,mass:1}/* pegada al dedo */
+};
+function fxSpringStep(state,target,dt,preset){
+  const p=typeof preset==="string"?FX_SPRING_PRESETS[preset]:preset;
+  const steps=Math.max(1,Math.min(10,Math.ceil(dt/(1/240))));
+  const h=dt/steps;
+  for(let i=0;i<steps;i++){
+    const accel=(-p.stiffness*(state.x-target)-p.damping*state.v)/(p.mass||1);
+    state.v+=accel*h;
+    state.x+=state.v*h;
+  }
+  return state;
+}
+const fxSpringJobs=new WeakMap();
+function fxSpringCancel(el,key){
+  const jobs=el&&fxSpringJobs.get(el);
+  if(jobs&&jobs[key]){jobs[key].cancelled=true;delete jobs[key];}
+}
+function fxSpringEl(el,key,opts){
+  if(!el){if(opts.onUpdate)opts.onUpdate(opts.to,0);if(opts.onDone)opts.onDone();return;}
+  fxSpringCancel(el,key);
+  if(fxReduced()||!el.isConnected){
+    if(opts.onUpdate)opts.onUpdate(opts.to,0);
+    if(opts.onDone)opts.onDone();
+    return;
+  }
+  const job={cancelled:false};
+  let jobs=fxSpringJobs.get(el);
+  if(!jobs){jobs={};fxSpringJobs.set(el,jobs);}
+  jobs[key]=job;
+  const state={x:opts.from,v:opts.velocity||0};
+  const eps=opts.epsilon||0.0012, velEps=opts.velocityEpsilon||0.012;
+  const t0=performance.now();let last=t0;
+  if(opts.onUpdate)opts.onUpdate(state.x,state.v);
+  const frame=now=>{
+    if(job.cancelled||!el.isConnected)return;
+    const dt=Math.min(.033,Math.max(.001,(now-last)/1000));last=now;
+    fxSpringStep(state,opts.to,dt,opts.preset||"fragile");
+    const settled=Math.abs(state.x-opts.to)<eps&&Math.abs(state.v)<velEps;
+    if(settled||now-t0>(opts.maxMs||1500)){
+      state.x=opts.to;state.v=0;
+      if(opts.onUpdate)opts.onUpdate(state.x,0);
+      if(jobs[key]===job)delete jobs[key];
+      if(opts.onDone)opts.onDone();
+      return;
+    }
+    if(opts.onUpdate)opts.onUpdate(state.x,state.v);
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+/* Muestra un resorte como keyframes WAAPI (barras/anillo): la física es
+   la misma, pero el navegador compone sin rAF nuestro y sin doble llenado. */
+function fxSpringKeyframes(from,to,preset,durationMs,format){
+  const state={x:from,v:0},frames=[],steps=Math.max(8,Math.round(durationMs/16.7));
+  for(let i=0;i<=steps;i++){
+    const x=i===steps?to:state.x;
+    frames.push(Object.assign({},format(x),{offset:i/steps}));
+    fxSpringStep(state,to,(durationMs/1000)/steps,preset);
+  }
+  return frames;
+}
+const FX_POP_SELECTOR=".btn,.chip,.sem-pill,.mini-card-btn,.detail-big-btn,.day-pill-btn,.mode-switch-btn,.month-nav-btn,.month-today-btn,.month-cal-cell,.nav-btn,.d-nav-btn,.hamburger-btn,.drawer-menu-item,.hours-chip,.hours-add,.swatch-btn,.dw-toggle,.dw-view-tab,.badge,.course-card,.task-item,.relation-card,.hmap-node";
+function fxSpringPop(el,strength){
+  if(!el||fxReduced()||!el.isConnected)return;
+  const amp=strength||0.06;
+  if(!el.matches(FX_POP_SELECTOR)){
+    if(el.animate)el.animate(
+      fxSpringKeyframes(1-amp,1,"pop",560,x=>({transform:`scale(${x.toFixed(4)})`})),
+      {duration:560,easing:"linear"});
+    return;
+  }
+  fxSpringEl(el,"pop",{from:1-amp,to:1,preset:"pop",
+    onUpdate:x=>el.style.setProperty("--fx-pop",x.toFixed(4)),
+    onDone:()=>el.style.removeProperty("--fx-pop")});
+}
+function fxSpringCheck(el,delay){
+  if(!el||fxReduced())return;
+  const run=()=>{
+    if(!el.isConnected)return;
+    fxSpringEl(el,"check",{from:0.32,to:1,velocity:2.6,preset:"pop",
+      epsilon:0.002,velocityEpsilon:0.03,
+      onUpdate:x=>{el.style.transform=`scale(${x.toFixed(3)}) rotate(${((1-x)*-11).toFixed(2)}deg)`;},
+      onDone:()=>{el.style.transform="";}});
+  };
+  if(delay)setTimeout(run,delay);else run();
+}
+function fxSpringSwitch(sw,fromOpposite){
+  if(!sw||fxReduced())return;
+  const input=sw.querySelector("input"),thumb=sw.querySelector(".fx-switch-thumb");
+  if(!input||!thumb)return;
+  const to=input.checked?22:0;
+  const from=fromOpposite?(input.checked?0:22):to;
+  fxSpringEl(thumb,"switch",{from,to,preset:"switch",epsilon:0.08,velocityEpsilon:1.4,
+    onUpdate:(x,v)=>{
+      const stretch=1+Math.min(.22,Math.abs(v)/260);
+      thumb.style.transform=`translateX(${x.toFixed(2)}px) scaleX(${stretch.toFixed(3)}) scaleY(${(2-stretch).toFixed(3)})`;
+    },
+    onDone:()=>{thumb.style.transform="";}});
+}
+/* Botones al apretar: pointerdown responde en el mismo frame (escala a
+   medio camino + brillo que barre vía .fx-pressing), el resorte baja el
+   resto y al soltar rebota con la velocidad que traía. Sin pointermove
+   global: solo down/up/cancel. Si el click re-renderiza, el elemento
+   viejo se desconecta y su resorte se apaga solo. */
+let fxPressState=null;
+function fxPressDepth(el){
+  if(el.matches(".course-card,.task-item,.relation-card,.hmap-node"))return 0.986;
+  if(el.matches(".detail-big-btn,.drawer-menu-item,.month-cal-cell"))return 0.968;
+  if(el.matches(".mini-card-btn,.chip,.sem-pill,.task-check,.hamburger-btn"))return 0.93;
+  if(el.matches(".nav-btn,.d-nav-btn"))return 0.94;
+  return 0.955;
+}
+function fxPressRelease(el){
+  if(!el||!el.isConnected)return;
+  const from=typeof el._fxPressX==="number"?el._fxPressX:1;
+  fxSpringEl(el,"press",{from,to:1,velocity:Math.max(-1.6,Math.min(1.6,el._fxPressVel||0)),
+    preset:"release",
+    onUpdate:(x,v)=>{el._fxPressX=x;el._fxPressVel=v;el.style.setProperty("--fx-press",x.toFixed(4));},
+    onDone:()=>{el.style.removeProperty("--fx-press");el.classList.remove("fx-pressing");delete el._fxPressX;delete el._fxPressVel;}});
+}
+document.addEventListener("pointerdown",e=>{
+  if(fxReduced()||(e.pointerType==="mouse"&&e.button!==0))return;
+  const el=e.target.closest("button:not(:disabled),a.drawer-menu-item,.course-card,.task-item,.relation-card,.hmap-node,.task-check");
+  if(!el||el.closest(".dw-wheel"))return;
+  if(el.matches("button")&&el.dataset&&el.dataset.fxSaving)return;
+  const depth=fxPressDepth(el);
+  const start=1-(1-depth)*0.55; /* respuesta inmediata, sin esperar rAF */
+  el.classList.add("fx-pressing");
+  el._fxPressX=start;el._fxPressVel=0;
+  el.style.setProperty("--fx-press",start.toFixed(4));
+  fxPressState={id:e.pointerId,el};
+  fxSpringEl(el,"press",{from:start,to:depth,preset:"press",
+    onUpdate:(x,v)=>{el._fxPressX=x;el._fxPressVel=v;el.style.setProperty("--fx-press",x.toFixed(4));}});
+},{passive:true});
+["pointerup","pointercancel"].forEach(type=>{
+  document.addEventListener(type,e=>{
+    if(!fxPressState||fxPressState.id!==e.pointerId)return;
+    const el=fxPressState.el;fxPressState=null;
+    fxPressRelease(el);
+  },{passive:true});
+});
+document.addEventListener("change",e=>{
+  const sw=e.target.closest&&e.target.closest(".fx-switch");
+  if(sw)fxSpringSwitch(sw,true);
+});
+
 document.addEventListener("click",e=>{
   const card=e.target.closest(".course-card,.hmap-node,.task-item,.card,.badge");
   const el=card||e.target.closest("button");
@@ -523,16 +688,26 @@ function fxSlideAnimate(wrap,from,active){
   pill.style.width=from.width+"px";pill.style.height=from.height+"px";
   pill.style.borderRadius=getComputedStyle(active).borderRadius;
   wrap.appendChild(pill);wrap.classList.add("fx-sliding");
-  const sameRow=Math.abs(to.top-from.top)<4;
-  const midLeft=sameRow?Math.min(from.left,to.left):to.left;
-  const midWidth=sameRow?Math.abs(to.left-from.left)+Math.max(from.width,to.width)*0.94:to.width;
-  const anim=pill.animate([
-    {left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px"},
-    {left:midLeft+"px",top:to.top+"px",width:midWidth+"px",height:(to.height*0.92)+"px",offset:0.45},
-    {left:to.left+"px",top:to.top+"px",width:to.width+"px",height:to.height+"px"}
-  ],{duration:340,easing:"cubic-bezier(.34,1.4,.64,1)"});
-  const clean=()=>{pill.remove();wrap.classList.remove("fx-sliding");};
-  anim.onfinish=clean;setTimeout(clean,420);
+  /* Líquida: la píldora viaja con resorte y su ancho persigue con otro
+     resorte más suave, así se estira en el camino y se aplasta tantito
+     al llegar. Solo transform (translate + scale), nada de left/width. */
+  pill.style.transformOrigin="left center";
+  const dx=to.left-from.left, dy=to.top-from.top;
+  const targetScaleX=from.width?to.width/from.width:1;
+  const targetScaleY=from.height?to.height/from.height:1;
+  let curX=0,curY=0,curSX=1,curSY=1,doneCount=0;
+  const draw=()=>{pill.style.transform=
+    `translate(${curX.toFixed(2)}px,${curY.toFixed(2)}px) scale(${curSX.toFixed(4)},${curSY.toFixed(4)})`;};
+  const clean=()=>{if(++doneCount>=3){pill.remove();wrap.classList.remove("fx-sliding");}};
+  fxSpringEl(pill,"slideX",{from:0,to:dx,preset:"snappy",epsilon:.25,velocityEpsilon:4,
+    onUpdate:x=>{curX=x;draw();},onDone:clean});
+  fxSpringEl(pill,"slideY",{from:0,to:dy,preset:"snappy",epsilon:.25,velocityEpsilon:4,
+    onUpdate:y=>{curY=y;draw();},onDone:clean});
+  fxSpringEl(pill,"slideW",{from:1,to:targetScaleX,velocity:1.15,
+    preset:"fragile",epsilon:.002,velocityEpsilon:.03,
+    onUpdate:(x,v)=>{curSX=x;curSY=targetScaleY*(1-Math.min(.07,Math.abs(v)*.035));draw();},
+    onDone:()=>{curSY=targetScaleY;draw();clean();}});
+  setTimeout(()=>{pill.remove();wrap.classList.remove("fx-sliding");},900);
 }
 function fxSlideScan(){
   if(!fxSlidePending)return;
@@ -582,8 +757,8 @@ function fxBarsAndRing(entering){
       el.classList.add("fx-bar-changed");
       if(el.animate){
         const anim=el.animate(
-          [{width:start+"%"},{width:val+"%"}],
-          {duration:950,easing:"cubic-bezier(.45,0,.2,1)",fill:"forwards"});
+          fxSpringKeyframes(start,val,"bar",950,x=>({width:Math.max(0,Math.min(100,x)).toFixed(2)+"%"}) ),
+          {duration:950,easing:"linear",fill:"forwards"});
         anim.onfinish=()=>{el.style.width=val+"%";anim.cancel();};
       }else{
         /* Sin WAAPI: la transición CSS anima, solo en este caso. */
@@ -605,8 +780,8 @@ function fxBarsAndRing(entering){
     schedule(el,()=>{
       if(el.animate){
         const anim=el.animate(
-          [{strokeDashoffset:off(start)},{strokeDashoffset:off(pct)}],
-          {duration:950,easing:"cubic-bezier(.45,0,.2,1)",fill:"forwards"});
+          fxSpringKeyframes(start,pct,"bar",950,x=>({strokeDashoffset:off(Math.max(0,Math.min(100,x)))})),
+          {duration:950,easing:"linear",fill:"forwards"});
         anim.onfinish=()=>{el.setAttribute("stroke-dashoffset",off(pct));anim.cancel();};
       }else{
         el.classList.add("fx-bar-fallback");
@@ -617,7 +792,7 @@ function fxBarsAndRing(entering){
   });
 }
 function fxReduced(){return window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;}
-function fxPop(el){if(!el||fxReduced())return;el.classList.remove("fx-pop");void el.offsetWidth;el.classList.add("fx-pop");setTimeout(()=>el.classList.remove("fx-pop"),420);}
+function fxPop(el){fxSpringPop(el,0.065);}
 function fxCheckHtml(){return `<span class="fx-check" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4.5 12.5l4.8 4.8L19.5 6.8"/></svg></span>`;}
 let fxApprovedModalId=null, fxApprovedModalAt=0;
 function fxSaveBusy(btn){return !!(btn&&btn.dataset&&btn.dataset.fxSaving);}
@@ -643,7 +818,7 @@ function fxSaveButton(btn,done){
   btn.classList.add("btn-save-fx");
   btn.innerHTML=`<span class="save-fx-fill" aria-hidden="true"></span><span class="save-fx-label">${escapeHtml(label)}</span><span class="save-fx-check" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4.5 12.5l4.8 4.8L19.5 6.8"/></svg></span>`;
   requestAnimationFrame(()=>btn.classList.add("is-saving"));
-  setTimeout(()=>btn.classList.add("is-done"),460);
+  setTimeout(()=>{btn.classList.add("is-done");fxSpringCheck(btn.querySelector(".save-fx-check"),0);},460);
   setTimeout(()=>{if(done&&btn.isConnected)done();},780);
 }
 let fxDeferredApproved=null;
@@ -656,6 +831,7 @@ function fxRunApproved(fx){
     const r=el.getBoundingClientRect();
     if(r.bottom<70||r.top>innerHeight-90)el.scrollIntoView({block:"center",behavior:fxReduced()?"auto":"smooth"});
     el.classList.remove("fx-just-approved","fx-just-unapproved");void el.offsetWidth;el.classList.add(cls);
+    if(fx.type==="approved")el.querySelectorAll(".fx-check").forEach(ch=>fxSpringCheck(ch,340));
     setTimeout(()=>el.classList.remove(cls),1400);
   });
   (fx.unlockIds||[]).slice(0,10).forEach((id,i)=>{
@@ -715,7 +891,7 @@ function fxAfterRender(){
     });
     fxCascade();
   }
-  // números que cuentan bonito: 1100ms al entrar, 950ms si cambió el valor.
+  // números que cuentan bonito: ~950ms, sincronizados con barras/anillo.
   // Easing cúbico in-out: a mitad de camino va a la mitad, se ve subir
   // (el ease-out anterior llegaba al 87% en la mitad y ni se notaba).
   document.querySelectorAll("[data-fx-count]").forEach(el=>{
@@ -726,7 +902,7 @@ function fxAfterRender(){
     if(prev===undefined)prev=0; /* elemento nuevo en pantalla: cuenta desde 0 */
     if(prev===val||fxReduced()){el.textContent=val.toFixed(dec)+suffix;return;}
     const token=(el._fxCountToken=(el._fxCountToken||0)+1);
-    const t0=performance.now(),dur=entering?1100:950;
+    const t0=performance.now(),dur=950; /* a la par de barras/anillo, una sola vez */
     el.textContent=prev.toFixed(dec)+suffix;
     const step=t=>{
       if(el._fxCountToken!==token||!el.isConnected)return; /* entrada nueva manda */
@@ -747,11 +923,7 @@ function fxAfterRender(){
   fxDayPillLabel=null;
   if(fxSwitchArrive){
     const sw=document.querySelector(`[data-fx-switch="${fxSwitchArrive}"]`);
-    if(sw&&!fxReduced()){
-      const on=sw.querySelector("input")?.checked;
-      sw.classList.add(on?"fx-switch-arrive-on":"fx-switch-arrive-off");
-      setTimeout(()=>sw.classList.remove("fx-switch-arrive-on","fx-switch-arrive-off"),480);
-    }
+    if(sw&&!fxReduced())fxSpringSwitch(sw,true);
     fxSwitchArrive=null;
   }
   if(!fxPending)return;const fx=fxPending;fxPending=null;
@@ -779,7 +951,7 @@ function fxAfterRender(){
         el.classList.add("fx-task-in");
         if(!fxReduced()&&fx.animateAfter!==false){
           el.classList.add(fx.completing?"fx-check-bounce":"fx-sweep-slate");
-          if(fx.completing)el.classList.add("fx-sweep-green");
+          if(fx.completing){el.classList.add("fx-sweep-green");fxSpringCheck(el.querySelector(".task-check-box"),70);}
           setTimeout(()=>el.classList.remove("fx-sweep-green","fx-sweep-slate"),800);
         }
       });
@@ -1100,6 +1272,12 @@ function showToast(msg, withUndo = false) {
   el.innerHTML = `<span>${escapeHtml(msg)}</span>` +
     (withUndo && undoSnapshot ? `<button class="toast-undo-btn" onclick="undoLastAction()">Deshacer</button>` : "");
   el.classList.add("show");
+  if (!fxReduced()) fxSpringEl(el, "toast", { from: 0, to: 1, preset: "gentle",
+    onUpdate: x => {
+      el.style.setProperty("--fx-toast-y", ((1 - x) * -10).toFixed(2) + "px");
+      el.style.setProperty("--fx-toast-s", (0.94 + x * 0.06).toFixed(4));
+    },
+    onDone: () => { el.style.removeProperty("--fx-toast-y"); el.style.removeProperty("--fx-toast-s"); } });
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove("show"), withUndo ? 4500 : 2600);
 }
@@ -1141,24 +1319,27 @@ function switchTab(tab) {
   render();
 }
 
-/* ===== Burbuja de agua arrastrable bajo liquid glass =====
-   Canvas 2D ligero, sin librerías: gota transparente del color de acento
-   (sigue el tema y el tono personalizable), puente líquido que se
-   adelgaza, tentáculos suaves de agua y gotitas que se reabsorben.
-   Arrastrar la burbuja entre las 5 pestañas la mueve con el dedo y al
-   soltar hace snap en la más cercana (con el impulso del flick); el tap
-   normal sigue cambiando de pestaña como siempre. touch-action: pan-y
-   en la barra deja pasar el scroll vertical: solo el gesto horizontal
-   claro se convierte en arrastre. Se duerme en reposo y con
-   prefers-reduced-motion cambia directo, sin tentáculos ni gotitas. */
+/* ===== Burbuja líquida frágil bajo liquid glass (23 dic 2026) =====
+   Canvas 2D ligero, sin librerías: UNA cápsula transparente del color
+   de acento (sigue tema y tono personalizable), tipo iPhone liquid
+   glass. Nada de tentáculos, gotitas sueltas ni hilo hacia el dedo:
+   eso se leía alien/Venom. La cápsula se estira según su velocidad,
+   se aplasta leve al apretarla y al llegar, y su brillo especular se
+   mueve con el impulso; la cola es solo el borde trasero de la misma
+   cápsula persiguiendo con resorte más suave. Arrastrar entre las 5
+   pestañas la mueve con el dedo y al soltar hace snap en la más
+   cercana (con el impulso del flick); el tap normal sigue igual.
+   touch-action: pan-y deja pasar el scroll vertical. Se duerme en
+   reposo; prefers-reduced-motion cambia directo, cápsula quieta. */
 const bubble = {
   canvas: null, ctx: null, nav: null, btns: [], centers: [], W: 0, H: 0, blobY: 0,
   active: -1, head: { x: 0, vx: 0 }, tail: { x: 0, vx: 0 },
+  deform: { x: 0, v: 0 }, press: { x: 0, v: 0 }, pressTarget: 0,
   pulse: 0, droplets: [], pointer: null, reach: 0,
   settled: true, prevSign: 0, raf: 0, last: 0, wakeUntil: 0, ready: false,
   colors: null, drag: null, suppressClickUntil: 0
 };
-const BUBBLE_VISC = 0.45; /* agua: más suelta y responsiva que el líquido espeso */
+const BUBBLE_VISC = 0.45; /* compat: ya no hay puente/tentáculos que adelgazar */
 
 /* Lógica pura de arrastre/snap (probable en Node) */
 function bubbleClampX(x, centers) {
@@ -1240,23 +1421,11 @@ function bubbleMeasure(snap) {
     v.head.x = v.tail.x = v.centers[v.active].x;
     v.head.vx = v.tail.vx = 0;
     v.droplets.length = 0;
+    v.deform.x = v.deform.v = 0; v.press.x = v.press.v = 0; v.pressTarget = 0;
     v.settled = true;
   }
 }
-function bubbleSpawn(n, fromX, spread, power) {
-  const v = bubble;
-  if (bubbleReduced()) return;
-  for (let i = 0; i < n; i++) {
-    v.droplets.push({
-      x: fromX + (Math.random() - .5) * spread,
-      y: v.blobY + (Math.random() - .5) * 16,
-      vx: (Math.random() - .5) * power,
-      vy: -(24 + Math.random() * power * .8),
-      r: 1.6 + Math.random() * 3.4, age: 0
-    });
-  }
-  if (v.droplets.length > 36) v.droplets.splice(0, v.droplets.length - 36);
-}
+function bubbleSpawn() { /* sin gotitas: la burbuja es una sola pieza frágil */ }
 function bubbleWake(ms) {
   const v = bubble;
   v.wakeUntil = Math.max(v.wakeUntil, performance.now() + (ms || 420));
@@ -1270,53 +1439,32 @@ function bubbleStep(dt) {
   if (v.active < 0 || !v.centers[v.active]) return;
   const dragging = !!(v.drag && v.drag.active);
   const target = dragging ? v.drag.x : v.centers[v.active].x;
-  /* Resorte de agua: firme y rápido; arrastrando, casi pegado al dedo */
-  const k = dragging ? 560 : 265 - BUBBLE_VISC * 95;
-  const c = 2 * Math.sqrt(k) * (dragging ? .94 : (.58 + BUBBLE_VISC * .3));
-  v.head.vx += (k * (target - v.head.x) - c * v.head.vx) * dt;
-  v.head.x += v.head.vx * dt;
-  /* La cola persigue con retraso: eso estira el puente de agua */
-  const k2 = k * (.36 - BUBBLE_VISC * .12);
-  const c2 = 2 * Math.sqrt(k2) * .82;
-  v.tail.vx += (k2 * (v.head.x - v.tail.x) - c2 * v.tail.vx) * dt;
-  v.tail.x += v.tail.vx * dt;
+  /* Resortes reales compartidos: cabeza firme, cola suave (eso estira
+     la cápsula), deformación frágil que tiembla al llegar y aplastado
+     al apretar que rebota al soltar. */
+  const headState = { x: v.head.x, v: v.head.vx };
+  fxSpringStep(headState, target, dt, dragging ? "bubbleDrag" : "bubble");
+  v.head.x = headState.x; v.head.vx = headState.v;
+  const tailState = { x: v.tail.x, v: v.tail.vx };
+  fxSpringStep(tailState, v.head.x, dt, { stiffness: 118, damping: 16.5, mass: 1 });
+  v.tail.x = tailState.x; v.tail.vx = tailState.v;
+  fxSpringStep(v.press, v.pressTarget, dt, "press");
+  /* La deformación persigue la velocidad: estira en movimiento y al
+     frenar rebasa tantito (jelly bonito, no alien). */
+  const deformTarget = Math.max(-1, Math.min(1, v.head.vx / 620));
+  fxSpringStep(v.deform, deformTarget, dt, { stiffness: 260, damping: 13.5, mass: 1 });
 
   const sign = Math.sign(target - v.head.x);
-  if (!dragging && !v.settled && v.prevSign !== 0 && sign !== 0 && sign !== v.prevSign && Math.abs(v.head.vx) > 60) {
-    v.pulse = 1;
-    bubbleSpawn(4, v.head.x, 30, 70);
+  if (!dragging && !v.settled && v.prevSign !== 0 && sign !== 0 && sign !== v.prevSign && Math.abs(v.head.vx) > 70) {
+    v.pulse = 1; /* llegó y se aplasta leve, sin salpicar gotitas */
   }
   if (sign !== 0) v.prevSign = sign;
-  if (!dragging && !v.settled && Math.abs(target - v.head.x) < .6 && Math.abs(v.head.vx) < 8 && Math.abs(v.head.x - v.tail.x) < 3) {
+  if (!dragging && !v.settled && Math.abs(target - v.head.x) < .6 && Math.abs(v.head.vx) < 9 &&
+      Math.abs(v.head.x - v.tail.x) < 3 && Math.abs(v.deform.x) < .04 && Math.abs(v.press.x) < .04) {
     v.settled = true;
   }
-  v.pulse = Math.max(0, v.pulse - dt * 3.4);
-
-  /* Alcance suave hacia el dedo apoyado (sin arrastre todavía) */
-  let want = 0;
-  if (v.pointer && !dragging) {
-    const d = Math.hypot(v.pointer.x - v.head.x, v.pointer.y - v.blobY);
-    if (d < 125) want = Math.min(1, (125 - d) / 80);
-  }
-  v.reach += (want - v.reach) * Math.min(1, dt * 10);
-
-  /* Gotitas: escapan tantito y el agua se las traga de vuelta */
-  for (let i = v.droplets.length - 1; i >= 0; i--) {
-    const p = v.droplets[i];
-    p.age += dt;
-    const ax = v.head.x - p.x, ay = v.blobY - p.y;
-    const dist = Math.hypot(ax, ay) || 1;
-    const pull = p.age < .22 ? 55 : 600 + p.age * 850;
-    p.vx += (ax / dist) * pull * dt;
-    p.vy += (ay / dist) * pull * dt + 120 * dt;
-    const damp = Math.pow(.12, dt);
-    p.vx *= damp; p.vy *= damp;
-    p.x += p.vx * dt; p.y += p.vy * dt;
-    if (dist < 25 && p.age > .3) {
-      v.droplets.splice(i, 1);
-      v.pulse = Math.min(1, v.pulse + .12);
-    } else if (p.age > 2.4) v.droplets.splice(i, 1);
-  }
+  v.pulse = Math.max(0, v.pulse - dt * 3.2);
+  v.reach = 0; v.droplets.length = 0;
 }
 function bubbleDraw(t) {
   const v = bubble, ctx = v.ctx;
@@ -1325,147 +1473,113 @@ function bubbleDraw(t) {
   const col = v.colors, dark = col.dark;
   ctx.clearRect(0, 0, v.W, v.H);
   const reduced = bubbleReduced();
-  const circle = (x, y, r) => { if (r > .4) { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); } };
-  const ellipse = (x, y, rx, ry, rot) => {
-    ctx.beginPath(); ctx.ellipse(x, y, Math.max(rx, .1), Math.max(ry, .1), rot || 0, 0, 6.2832); ctx.fill();
-  };
   const dragging = !!(v.drag && v.drag.active);
-  const breathe = reduced ? 0 : Math.sin(t * 1.7) * .8;
   const speed = Math.abs(v.head.vx);
-  const stretch = Math.min(15, speed * .018) + (dragging ? 3 : 0);
-  const squash = Math.min(4, speed * .005) + v.pulse * 2;
-  const headRx = 30 + stretch + v.pulse * 3;
-  const headRy = 23 - squash + breathe * .4;
-  const hy = v.blobY + breathe * .35;
+  const press = reduced ? 0 : Math.max(0, Math.min(1, v.press.x));
+  const deform = reduced ? 0 : v.deform.x;
+  /* Estira según velocidad, aplasta leve al apretar/llegar: frágil. */
+  const stretch = Math.min(17, speed * .02) + Math.abs(deform) * 5 + press * 4;
+  const squash = Math.min(4.5, speed * .005) + v.pulse * 2.2 + press * 3.4;
+  const headRx = 31 + stretch;
+  const headRy = Math.max(16.5, 23.5 - squash);
+  const hy = v.blobY + press * 1.2;
+
+  /* Cápsula única entre cola y cabeza: un solo contorno suave. El
+     borde trasero se adelgaza tantito con la distancia, sin romperse
+     en gotas ni sacar tentáculos. */
+  const left = Math.min(v.tail.x, v.head.x);
+  const right = Math.max(v.tail.x, v.head.x);
+  const tailRx = 27 * Math.max(.62, 1 - Math.abs(v.head.x - v.tail.x) / 420);
+  const x0 = left - (v.tail.x <= v.head.x ? tailRx : headRx);
+  const x1 = right + (v.head.x >= v.tail.x ? headRx : tailRx);
+  const midX = (x0 + x1) / 2;
+  const lean = Math.max(-7, Math.min(7, deform * 7)); /* inclinación con el impulso */
+  const capsulePath = (inset) => {
+    const a = x0 + inset, b = x1 - inset;
+    const ry = Math.max(8, headRy - inset);
+    const cx = (a + b) / 2;
+    ctx.beginPath();
+    ctx.moveTo(a + ry, hy - ry);
+    ctx.bezierCurveTo(cx - (b - a) * .22, hy - ry - 1.5 + lean * .12,
+                      cx + (b - a) * .22, hy - ry - 1.5 - lean * .12, b - ry, hy - ry);
+    ctx.bezierCurveTo(b + ry * .32, hy - ry * .72, b + ry * .32, hy + ry * .72, b - ry, hy + ry);
+    ctx.bezierCurveTo(cx + (b - a) * .22, hy + ry + 1.2, cx - (b - a) * .22, hy + ry + 1.2, a + ry, hy + ry);
+    ctx.bezierCurveTo(a - ry * .32, hy + ry * .72, a - ry * .32, hy - ry * .72, a + ry, hy - ry);
+    ctx.closePath();
+  };
 
   /* Sombra suave del color de acento dentro del vidrio */
-  const sh = ctx.createRadialGradient(v.head.x, v.blobY + 19, 2, v.head.x, v.blobY + 19, headRx + 14);
-  sh.addColorStop(0, bubbleRgba(col.primary, dark ? .42 : .30));
+  const sh = ctx.createRadialGradient(midX, v.blobY + 19, 2, midX, v.blobY + 19, (x1 - x0) / 2 + 12);
+  sh.addColorStop(0, bubbleRgba(col.primary, dark ? .34 : .24));
   sh.addColorStop(1, bubbleRgba(col.primary, 0));
   ctx.fillStyle = sh;
-  ellipse(v.head.x, v.blobY + 19, headRx + 14, 12);
+  ctx.beginPath();
+  ctx.ellipse(midX, v.blobY + 19, (x1 - x0) / 2 + 10, 11, 0, 0, 6.2832);
+  ctx.fill();
 
-  /* Agua transparente de acento: se ve el fondo a través de la burbuja */
-  const grad = ctx.createLinearGradient(0, v.blobY - 29, 0, v.blobY + 29);
-  grad.addColorStop(0, bubbleRgba(col.primary2, dark ? .46 : .34));
-  grad.addColorStop(.42, bubbleRgba(col.primary, dark ? .38 : .27));
-  grad.addColorStop(.78, bubbleRgba(col.primary2, dark ? .30 : .20));
-  grad.addColorStop(1, bubbleRgba(col.primary, dark ? .42 : .30));
+  /* Vidrio líquido transparente: acento suave, se ve el fondo a través */
+  const grad = ctx.createLinearGradient(x0, hy - headRy, x1, hy + headRy);
+  grad.addColorStop(0, bubbleRgba(col.primary2, dark ? .40 : .29));
+  grad.addColorStop(.45, bubbleRgba(col.primary, dark ? .31 : .21));
+  grad.addColorStop(.8, bubbleRgba(col.primary2, dark ? .24 : .15));
+  grad.addColorStop(1, bubbleRgba(col.primary, dark ? .36 : .25));
   ctx.fillStyle = grad;
+  capsulePath(0);
+  ctx.fill();
 
-  const dist = v.head.x - v.tail.x;
-  const adist = Math.abs(dist);
+  /* Luz interna que se mueve con la velocidad (refracción, no mancha) */
+  const glowX = v.head.x + lean * 1.6 - headRx * .18;
+  const inner = ctx.createRadialGradient(glowX, hy - headRy * .42, 1, glowX, hy - headRy * .42, headRx * 1.05);
+  inner.addColorStop(0, "rgba(255,255,255,.34)");
+  inner.addColorStop(.55, "rgba(255,255,255,.07)");
+  inner.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.save();
+  capsulePath(1);
+  ctx.clip();
+  ctx.fillStyle = inner;
+  ctx.fillRect(x0, hy - headRy - 2, x1 - x0, headRy * 2 + 4);
+  /* Cáustica inferior de acento, suave */
+  const caustic = ctx.createRadialGradient(midX + lean, hy + headRy * .78, 1, midX + lean, hy + headRy * .78, (x1 - x0) * .42);
+  caustic.addColorStop(0, bubbleRgba(col.primary2, dark ? .34 : .26));
+  caustic.addColorStop(1, bubbleRgba(col.primary2, 0));
+  ctx.fillStyle = caustic;
+  ctx.fillRect(x0, hy, x1 - x0, headRy + 2);
+  ctx.restore();
 
-  /* Puente líquido: se adelgaza en el centro y se rompe */
-  if (adist > 5) {
-    const thin = Math.max(.1, 1 - Math.max(0, adist - 66) / (215 + BUBBLE_VISC * 130));
-    const n = Math.min(42, Math.max(8, Math.round(adist / 5)));
-    for (let i = 0; i <= n; i++) {
-      const u = i / n;
-      const x = v.tail.x + dist * u;
-      const sag = Math.sin(u * Math.PI) * Math.min(6, adist * .03);
-      const wig = reduced ? 0 : Math.sin(t * 9 + u * 7) * 1.4 * Math.min(1, adist / 90);
-      const prof = .52 + .48 * Math.pow(Math.abs(2 * u - 1), 1.6);
-      const r = 21 * prof * (1 - (1 - thin) * Math.sin(u * Math.PI));
-      if (r > 2.1) circle(x, hy + sag + wig, r);
-    }
-    /* Tentáculos suaves de agua que se arrastran detrás */
-    if (adist > 52 && !reduced) {
-      ctx.fillStyle = bubbleRgba(col.primary2, dark ? .34 : .26);
-      for (let s = -1; s <= 1; s += 2) {
-        const steps = 16;
-        for (let j = 0; j <= steps; j++) {
-          const w = j / steps;
-          const tx = v.tail.x + dist * .62 * w;
-          const ty = hy + s * (9 + Math.sin(t * 7 + w * 6 + s) * 3.5) * (1 - w * .55);
-          circle(tx, ty, 3.1 * (1 - w) + .7);
-        }
-      }
-      ctx.fillStyle = grad;
-    }
-  }
-
-  /* Cola: gota que se separa y luego se reabsorbe */
-  const tailScale = Math.max(.42, 1 - adist / 320);
-  ellipse(v.tail.x, hy, 24 * tailScale + stretch * .3, 20.5 * tailScale, 0);
-
-  /* Alcance hacia el dedo apoyado: un hilo de agua fino y corto */
-  let tip = null;
-  if (v.reach > .02 && v.pointer && !reduced && !dragging) {
-    const dx = v.pointer.x - v.head.x, dy = v.pointer.y - hy;
-    const pd = Math.hypot(dx, dy) || 1;
-    const ux = dx / pd, uy = dy / pd;
-    ctx.fillStyle = bubbleRgba(col.primary, dark ? .36 : .28);
-    const len = Math.min(pd * .72, 62) * v.reach;
-    const steps2 = 13;
-    for (let m = 0; m <= steps2; m++) {
-      const w2 = m / steps2;
-      const wob = Math.sin(t * 8 - w2 * 5) * 4 * w2 * v.reach;
-      const px = v.head.x + ux * len * w2 - uy * wob;
-      const py = hy + uy * len * w2 + ux * wob;
-      circle(px, py, 7.5 * (1 - w2 * .62) * Math.min(1, v.reach * 1.6));
-      if (m === steps2) tip = { x: px, y: py };
-    }
-    if (tip) circle(tip.x, tip.y, (4.6 + Math.sin(t * 6) * .9) * Math.min(1, v.reach * 1.8));
-    ctx.fillStyle = grad;
-  }
-
-  /* Cabeza: la burbuja principal sobre la pestaña activa / bajo el dedo */
-  ellipse(v.head.x, hy, headRx, headRy, 0);
-
-  /* Gotitas sueltas */
-  ctx.fillStyle = bubbleRgba(col.primary2, dark ? .50 : .42);
-  v.droplets.forEach(p => circle(p.x, p.y, p.r));
-
-  /* Brillo especular: agua mojada, no mancha plana */
-  const hl = ctx.createRadialGradient(
-    v.head.x - headRx * .38, hy - headRy * .52, 1,
-    v.head.x - headRx * .38, hy - headRy * .52, headRx * .62);
-  hl.addColorStop(0, "rgba(255,255,255,.62)");
-  hl.addColorStop(.45, "rgba(255,255,255,.16)");
+  /* Brillo especular: se desplaza con el impulso y crece al apretar */
+  const hlX = v.head.x - headRx * .36 + lean * 1.35;
+  const hlY = hy - headRy * .52;
+  const hl = ctx.createRadialGradient(hlX, hlY, 1, hlX, hlY, headRx * .6);
+  hl.addColorStop(0, `rgba(255,255,255,${(.58 + press * .18).toFixed(2)})`);
+  hl.addColorStop(.45, "rgba(255,255,255,.14)");
   hl.addColorStop(1, "rgba(255,255,255,0)");
   ctx.fillStyle = hl;
-  ellipse(v.head.x - headRx * .34, hy - headRy * .46, headRx * .52, headRy * .4, -.35);
-  ctx.fillStyle = "rgba(255,255,255,.90)";
-  ellipse(v.head.x - headRx * .46, hy - headRy * .58, 4.6, 2.4, -.5);
-
-  /* Refracción: canto superior blanco, inferior de acento, cáustica interna */
-  ctx.lineCap = "round";
-  ctx.strokeStyle = "rgba(255,255,255,.30)";
-  ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.ellipse(v.head.x, hy, headRx * .82, headRy * .8, -.18, Math.PI * 1.12, Math.PI * 1.55);
-  ctx.stroke();
-  ctx.strokeStyle = dark ? "rgba(255,255,255,.55)" : "rgba(255,255,255,.85)";
+  ctx.ellipse(hlX + headRx * .05, hlY + headRy * .08, headRx * .5, headRy * .38, -.32 + deform * .1, 0, 6.2832);
+  ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.92)";
+  ctx.beginPath();
+  ctx.ellipse(hlX - headRx * .1, hlY - headRy * .1, 4.4 + press * 1.2, 2.2, -.5, 0, 6.2832);
+  ctx.fill();
+
+  /* Cantos de vidrio: arriba blanco, abajo acento. Sin arcoíris alien. */
+  ctx.lineCap = "round";
+  ctx.strokeStyle = dark ? "rgba(255,255,255,.52)" : "rgba(255,255,255,.88)";
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.ellipse(v.head.x, hy, headRx - 1, headRy - 1, 0, Math.PI * 1.08, Math.PI * 1.92);
+  ctx.ellipse(midX, hy, Math.max(10, (x1 - x0) / 2 - 1), headRy - 1, 0, Math.PI * 1.08, Math.PI * 1.92);
   ctx.stroke();
-  ctx.strokeStyle = bubbleRgba(col.primary2, dark ? .65 : .55);
-  ctx.lineWidth = 1.8;
+  ctx.strokeStyle = bubbleRgba(col.primary2, dark ? .58 : .48);
+  ctx.lineWidth = 1.7;
   ctx.beginPath();
-  ctx.ellipse(v.head.x, hy, headRx - 1.5, headRy - 1.5, 0, Math.PI * .18, Math.PI * .82);
+  ctx.ellipse(midX, hy, Math.max(10, (x1 - x0) / 2 - 1.5), headRy - 1.5, 0, Math.PI * .18, Math.PI * .82);
   ctx.stroke();
-  ctx.strokeStyle = bubbleRgba(col.primary, dark ? .40 : .30);
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.ellipse(v.head.x, hy, headRx - 3.5, headRy - 3.5, 0, Math.PI * .3, Math.PI * .7);
-  ctx.stroke();
-
-  if (adist > 44) {
-    ctx.strokeStyle = "rgba(255,255,255,.22)";
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(v.tail.x, hy - 12);
-    ctx.quadraticCurveTo((v.tail.x + v.head.x) / 2, hy - 5, v.head.x, hy - 14);
+  if (dragging || press > .05) {
+    ctx.strokeStyle = `rgba(255,255,255,${(.16 + press * .22).toFixed(2)})`;
+    ctx.lineWidth = 2.4;
+    capsulePath(2.5);
     ctx.stroke();
   }
-  if (tip && v.reach > .1) {
-    ctx.fillStyle = "rgba(255,255,255,.80)";
-    circle(tip.x - 1.6, tip.y - 2, 1.6);
-  }
-  ctx.fillStyle = "rgba(255,255,255,.55)";
-  v.droplets.forEach(p => { if (p.r > 3.2) circle(p.x - p.r * .35, p.y - p.r * .4, p.r * .28); });
 }
 function bubbleFrame(now) {
   const v = bubble;
@@ -1475,8 +1589,8 @@ function bubbleFrame(now) {
   v.last = now;
   if (!bubbleReduced() || (v.drag && v.drag.active)) bubbleStep(dt);
   bubbleDraw(now / 1000);
-  const busy = !v.settled || v.droplets.length > 0 || v.reach > .01 || v.pulse > .01 ||
-    !!(v.drag && v.drag.active);
+  const busy = !v.settled || v.pulse > .01 || Math.abs(v.deform.x) > .03 ||
+    Math.abs(v.press.x - v.pressTarget) > .03 || !!(v.drag && v.drag.active);
   if (busy || now < v.wakeUntil) {
     v.raf = requestAnimationFrame(bubbleFrame);
   } else {
@@ -1517,7 +1631,7 @@ function bubbleInit() {
         x: v.head.x, vx: 0, lastT: performance.now()
       };
       v.pointer = p;
-      if (!bubbleReduced()) v.pulse = Math.max(v.pulse, .35);
+      if (!bubbleReduced()) { v.pressTarget = 1; v.settled = false; }
       bubbleWake(800);
       bubbleDraw(performance.now() / 1000);
     });
@@ -1563,8 +1677,9 @@ function bubbleInit() {
       const x = v.head.x;
       v.drag = null;
       v.pointer = null;
+      v.pressTarget = 0; /* al soltar, la cápsula rebota con su resorte */
       bubbleClearDragPreview();
-      if (!wasActive) { bubbleWake(500); return; } /* tap normal: el click manda */
+      if (!wasActive) { v.settled = false; bubbleWake(650); return; } /* tap: rebote y el click manda */
       v.suppressClickUntil = Date.now() + 450;
       const idx = bubbleSnapIndex(v.centers, x, vx);
       if (!bubbleReduced()) v.pulse = Math.max(v.pulse, .6);
@@ -1629,14 +1744,15 @@ function updateLiquidDockIndicator(tab) {
     /* Cambio directo, sin tentáculos ni gotitas */
     if (v.centers[idx]) { v.head.x = v.tail.x = v.centers[idx].x; }
     v.head.vx = v.tail.vx = 0;
-    v.droplets.length = 0; v.reach = 0; v.pulse = 0; v.settled = true;
+    v.droplets.length = 0; v.reach = 0; v.pulse = 0;
+    v.deform.x = v.deform.v = 0; v.press.x = v.press.v = 0; v.pressTarget = 0;
+    v.settled = true;
     bubbleDraw(0);
     return;
   }
   v.settled = false;
   v.prevSign = Math.sign((v.centers[idx] ? v.centers[idx].x : v.head.x) - v.head.x);
-  bubbleSpawn(5, v.tail.x, 24, 62);
-  bubbleWake(3000);
+  bubbleWake(2200);
 }
 
 /* Tarjeta flotante: el backdrop sigue al visualViewport para que el teclado
@@ -1681,7 +1797,25 @@ syncModalViewport();
 function openModal(id) {
   syncModalViewport();
   const el = document.getElementById(id);
-  if (el) el.classList.add("open");
+  if (!el) return;
+  const wasOpen = el.classList.contains("open");
+  el.classList.add("open");
+  /* Tarjeta flotante con resorte frágil: sube, rebasa tantito y asienta.
+     Si ya estaba abierta (aprobar dentro del detalle) el pop es mínimo. */
+  const card = el.querySelector(".modal-card");
+  if (card && !fxReduced()) {
+    const fragileDay = id === "monthDayModal";
+    fxSpringEl(card, "modal", {
+      from: wasOpen ? 0.35 : 0, to: 1,
+      preset: fragileDay ? "fragile" : "gentle",
+      onUpdate: x => {
+        const scale = (fragileDay ? 0.93 : 0.945) + x * (fragileDay ? 0.07 : 0.055);
+        card.style.transform = `translateY(${((1 - x) * (fragileDay ? 16 : 12)).toFixed(2)}px) scale(${scale.toFixed(4)})`;
+        card.style.opacity = String(Math.max(0, Math.min(1, x * 1.6)));
+      },
+      onDone: () => { card.style.transform = ""; card.style.opacity = ""; }
+    });
+  }
 }
 
 function closeModal(id) {
@@ -2692,6 +2826,8 @@ function openCourseDetail(cid, focusTree = false, readOnly = false) {
     `).join("") : `<p style="font-size:12.5px;color:var(--text-muted);margin:0;">No es prerrequisito directo de materias posteriores.</p>`}
   `;
   openModal("detailModal");
+  if(document.getElementById("detailModalBody").classList.contains("fx-approved-in-modal"))
+    document.querySelectorAll("#detailModalBody .detail-big-btn .fx-check").forEach(ch=>fxSpringCheck(ch,40));
 }
 
 function openNewCourseModal() {
@@ -3064,7 +3200,7 @@ function goMonthToday() {
   monthAnimateNext = true;
   selectedMonthDayKey = monthKeyOf(now.getFullYear(), now.getMonth(), now.getDate());
   render(true);
-  setTimeout(() => fxPop(document.querySelector(`[data-month-day="${selectedMonthDayKey}"]`)), 60);
+  setTimeout(() => fxSpringPop(document.querySelector(`[data-month-day="${selectedMonthDayKey}"]`), 0.09), 60);
 }
 function renderCurrentMonthCalendar() {
   const now = new Date();
@@ -3125,7 +3261,7 @@ function renderCurrentMonthCalendar() {
       <button type="button" class="month-nav-btn" aria-label="Mes siguiente" onclick="changeMonthView(1)">›</button>
     </div>
     <p class="month-hint">Toca un día para ver sus clases y entregas.</p>
-    <div class="${dirCls}${animate ? " month-animate" : ""}">
+    <div class="month-stage ${dirCls}${animate ? " month-animate" : ""}">
       <div class="month-cal-grid">
         ${["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map(h => `<div class="month-cal-head">${h}</div>`).join("")}
         ${cellsHtml.join("")}
@@ -3148,7 +3284,7 @@ function openMonthDay(key) {
     const on = el.getAttribute("data-month-day") === key;
     el.classList.toggle("is-selected", on);
     el.setAttribute("aria-pressed", on ? "true" : "false");
-    if (on) fxPop(el);
+    if (on) fxSpringPop(el, 0.09); /* el día se levanta con resorte */
   });
 
   const info = monthDayInfo(date);
@@ -3621,11 +3757,11 @@ function renderPlannerTab() {
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
                       <div>
                         <label style="font-size:11px;font-weight:700;">Entrada</label>
-                        <input type="time" class="input-field" style="margin-bottom:0;" value="${plannerGroupDraft.start}" onchange="plannerGroupDraft.start=this.value">
+                        ${wheelPickButtonHtml("time", plannerGroupDraft.start, "openPlannerTimeWheel('start')", "Hora de entrada")}
                       </div>
                       <div>
                         <label style="font-size:11px;font-weight:700;">Salida</label>
-                        <input type="time" class="input-field" style="margin-bottom:0;" value="${plannerGroupDraft.end}" onchange="plannerGroupDraft.end=this.value">
+                        ${wheelPickButtonHtml("time", plannerGroupDraft.end, "openPlannerTimeWheel('end')", "Hora de salida")}
                       </div>
                     </div>
                   ` : `
@@ -3635,8 +3771,8 @@ function renderPlannerTab() {
                         return `
                           <div style="display:grid;grid-template-columns:72px 1fr 1fr;gap:6px;align-items:center;">
                             <span style="font-size:12px;font-weight:800;">${d.slice(0,3)}</span>
-                            <input type="time" style="margin-bottom:0;padding:6px 8px;" value="${cur.start}" onchange="updatePerDaySlotTime('${d}','start',this.value)">
-                            <input type="time" style="margin-bottom:0;padding:6px 8px;" value="${cur.end}" onchange="updatePerDaySlotTime('${d}','end',this.value)">
+                            ${wheelPickButtonHtml("time", cur.start, `openPlannerPerDayTimeWheel('${d}','start')`, "Hora de entrada " + d, true)}
+                            ${wheelPickButtonHtml("time", cur.end, `openPlannerPerDayTimeWheel('${d}','end')`, "Hora de salida " + d, true)}
                           </div>
                         `;
                       }).join("")}
@@ -4194,8 +4330,8 @@ function renderCurrentScheduleModalBody() {
           <select style="margin-bottom:0;padding:8px;" onchange="currentScheduleDraft.slots[${idx}].day=this.value">
             ${DAYS.map(dn => `<option value="${dn}" ${sl.day === dn ? 'selected' : ''}>${dn.slice(0, 3)}</option>`).join("")}
           </select>
-          <input type="time" style="margin-bottom:0;padding:8px;" value="${sl.start}" onchange="currentScheduleDraft.slots[${idx}].start=this.value">
-          <input type="time" style="margin-bottom:0;padding:8px;" value="${sl.end}" onchange="currentScheduleDraft.slots[${idx}].end=this.value">
+          ${wheelPickButtonHtml("time", sl.start, `openCurrentSlotTimeWheel(${idx},'start')`, "Hora de entrada", true)}
+          ${wheelPickButtonHtml("time", sl.end, `openCurrentSlotTimeWheel(${idx},'end')`, "Hora de salida", true)}
           <button type="button" class="btn btn-outline btn-sm" style="padding:7px 9px;" onclick="removeCurrentDraftSlot(${idx})" ${currentScheduleDraft.slots.length <= 1 ? 'disabled' : ''}>✕</button>
         </div>
       `).join("")}
@@ -4285,6 +4421,7 @@ function toggleTask(tid) {
   fxPending={type:"task",tid,completing,animateAfter:!inPlace};
   if(inPlace){
     row.classList.add("fx-striking","fx-check-bounce","fx-sweep-green");
+    fxSpringCheck(row.querySelector(".task-check-box"),70);
     setTimeout(()=>render(true),460);
   }else render();
 }
@@ -4477,6 +4614,22 @@ function dwIso(state) {
   const d = Math.min(dwSelected(state, "day"), dwDaysInMonth(y, mo));
   return `${y}-${dwPad(mo + 1)}-${dwPad(d)}T${dwTimeFromWheels(state)}`;
 }
+function dwTick(state, part) {
+  /* Tick sutil al cruzar un valor: vibración cortita + brillo en la
+     banda central, con freno para no vibrar en ráfaga al girar rápido. */
+  const w = state.wheels[part];
+  const idx = Math.round(w.pos);
+  if (w._tickIdx === idx) return;
+  w._tickIdx = idx;
+  if (dwReduced()) return;
+  const now = performance.now();
+  if (now - (w._tickAt || 0) < 42) return;
+  w._tickAt = now;
+  if (navigator.vibrate) { try { navigator.vibrate(1); } catch (err) {} }
+  w.el.classList.add("is-ticking");
+  clearTimeout(w._tickTimer);
+  w._tickTimer = setTimeout(() => w.el.classList.remove("is-ticking"), 95);
+}
 function dwRenderWheel(state, part) {
   const w = state.wheels[part];
   const base = Math.floor(w.pos);
@@ -4488,11 +4641,19 @@ function dwRenderWheel(state, part) {
     if (ao > 4.2) { el.style.display = "none"; return; }
     el.style.display = "flex";
     el.textContent = w.values[idx].label;
-    const rot = Math.max(-72, Math.min(72, -off * 29));
-    const scale = 1.24 / (1 + ao * .32);
-    const blur = ao > 1 ? Math.min(2, (ao - 1) * 1) : 0;
-    el.style.transform = `translateY(${(off * DW_ITEM_H).toFixed(1)}px) rotateX(${rot.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
-    el.style.opacity = (1 / (1 + ao * .88)).toFixed(3);
+    /* Cilindro de verdad: cada renglón vive sobre la superficie curva
+       (ángulo -> Y comprimida en los bordes + Z hacia atrás), no en
+       una lista plana inclinada. Vecinos: rotateX + escala menor +
+       desvanecido + desenfoque leve solo lejos del centro. */
+    const angle = Math.max(-78, Math.min(78, off * 24));
+    const rad = angle * Math.PI / 180;
+    const radius = 82;
+    const y = Math.sin(rad) * radius;
+    const z = (Math.cos(rad) - 1) * radius;
+    const scale = 1.22 / (1 + ao * .24);
+    const blur = ao > 1.6 ? Math.min(1.5, (ao - 1.6) * .8) : 0;
+    el.style.transform = `translateY(${y.toFixed(1)}px) translateZ(${z.toFixed(1)}px) rotateX(${(-angle).toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+    el.style.opacity = Math.exp(-ao * .62).toFixed(3);
     el.style.filter = blur ? `blur(${blur.toFixed(2)}px)` : "none";
     el.style.zIndex = String(20 - Math.round(ao * 2));
     el.classList.toggle("is-sel", ao < .5);
@@ -4509,7 +4670,7 @@ function dwRenderWheel(state, part) {
 function dwRenderResult(state) {
   const el = state.resultEl;
   if (!state.enabled) {
-    el.innerHTML = `Sin fecha límite<small>Gira la rueda o toca «Sin fecha» para poner una</small>`;
+    el.innerHTML = `Sin fecha límite<small>Gira la rueda 3D para poner fecha y hora</small>`;
     return;
   }
   const iso = dwIso(state);
@@ -4559,7 +4720,8 @@ function dwAnimateTo(state, part, targetIdx) {
     return;
   }
   w.target = target;
-  w.vel = 0;
+  /* La velocidad NO se borra: si Leo interrumpe el giro, el resorte
+     arranca con el impulso que traía y asienta sin tirón. */
   dwRun(state);
 }
 function dwRun(state) {
@@ -4573,29 +4735,38 @@ function dwRun(state) {
     DW_PARTS.forEach(part => {
       const w = state.wheels[part];
       const max = w.values.length - 1;
-      if (w.dragging) { busy = true; return; }
+      if (w.dragging) { busy = true; w.el.classList.add("is-moving"); return; }
       if (w.target !== null && w.target !== undefined) {
-        const diff = w.target - w.pos;
-        w.pos += diff * (1 - Math.exp(-11 * dt));
-        if (Math.abs(diff) < .002) { w.pos = w.target; w.target = null; }
-        else busy = true;
+        /* Snap con resorte real: rebasa tantito el valor y tiembla
+           suave al asentarse, como la rueda del reloj de iPhone. */
+        const spring = { x: w.pos, v: w.vel };
+        fxSpringStep(spring, w.target, dt, "wheel");
+        w.pos = spring.x; w.vel = spring.v;
+        if (Math.abs(w.target - w.pos) < .0015 && Math.abs(w.vel) < .02) {
+          w.pos = w.target; w.vel = 0; w.target = null;
+        } else busy = true;
         dwRenderWheel(state, part);
         dwSync(state);
+        dwTick(state, part);
       } else if (Math.abs(w.vel) > .01) {
+        /* Inercia con fricción; al bajar el impulso, el snap hereda la
+           velocidad restante en vez de frenar en seco. */
         w.pos += w.vel * dt;
-        w.vel *= Math.exp(-2.4 * dt);
-        if (w.pos < 0) { w.pos = 0; w.vel = Math.abs(w.vel) * .25; }
-        if (w.pos > max) { w.pos = max; w.vel = -Math.abs(w.vel) * .25; }
-        if (Math.abs(w.vel) < .55) {
-          w.vel = 0;
+        w.vel *= Math.exp(-1.85 * dt);
+        if (w.pos < 0 || w.pos > max) {
           w.target = Math.max(0, Math.min(max, Math.round(w.pos)));
+        } else if (Math.abs(w.vel) < 1.15) {
+          w.target = Math.max(0, Math.min(max, Math.round(w.pos + w.vel * .1)));
         }
         busy = true;
         dwRenderWheel(state, part);
         dwSync(state);
+        dwTick(state, part);
       }
+      w.el.classList.toggle("is-moving", busy && (w.target !== null && w.target !== undefined || Math.abs(w.vel) > .01));
     });
     if (busy) state.raf = requestAnimationFrame(frame);
+    else DW_PARTS.forEach(part => state.wheels[part].el.classList.remove("is-moving"));
   };
   state.raf = requestAnimationFrame(frame);
 }
@@ -4694,6 +4865,13 @@ function initTaskDateWheel(prefix, dueValue) {
       if (fromTab && typeof fxSlideAnimate === "function") fxSlideAnimate(tabsWrap, fromTab, btn);
       wrap.querySelectorAll("[data-dw-panel]").forEach(panel => {
         panel.hidden = panel.getAttribute("data-dw-panel") !== state.view;
+        if (!panel.hidden && !dwReduced()) fxSpringEl(panel, "dwPanel",
+          { from: 0, to: 1, preset: "fragile",
+            onUpdate: x => {
+              panel.style.transform = `translateY(${((1 - x) * 7).toFixed(2)}px) scale(${(0.982 + x * 0.018).toFixed(4)})`;
+              panel.style.opacity = String(Math.max(0, Math.min(1, x * 1.7)));
+            },
+            onDone: () => { panel.style.transform = ""; panel.style.opacity = ""; } });
       });
       DW_PARTS.forEach(part => dwRenderWheel(state, part));
       dwRenderResult(state);
@@ -4719,6 +4897,7 @@ function initTaskDateWheel(prefix, dueValue) {
     el.addEventListener("pointerdown", (e) => {
       if (!state.enabled) dwEnable(state, true);
       w.dragging = true; w.target = null; w.vel = 0;
+      el.classList.add("is-moving");
       startY = lastY = e.clientY;
       startPos = w.pos; moved = 0;
       startT = lastT = performance.now();
@@ -4742,15 +4921,12 @@ function initTaskDateWheel(prefix, dueValue) {
       w.pos = raw;
       dwRenderWheel(state, part);
       dwSync(state);
-      const tick = Math.round(w.pos);
-      if (tick !== lastTick) {
-        lastTick = tick;
-        if (!dwReduced() && navigator.vibrate) { try { navigator.vibrate(2); } catch (err) {} }
-      }
+      if (Math.round(w.pos) !== lastTick) { lastTick = Math.round(w.pos); dwTick(state, part); }
     });
     const release = (e, isTap) => {
       if (!w.dragging) return;
       w.dragging = false;
+      el.classList.remove("is-moving");
       const max = w.values.length - 1;
       if (isTap && moved < 6 && performance.now() - startT < 400) {
         /* Tocar un valor lo centra */
@@ -4797,6 +4973,344 @@ function initTaskDateWheel(prefix, dueValue) {
       dwAnimateTo(state, part, Math.round(w.pos) + step);
     }, { passive: false });
   });
+}
+
+/* ===== Selector 3D genérico tipo reloj (hora o fecha) =====
+   Misma rueda cilindro de tareas para TODOS los demás selectores:
+   planeador (misma hora y por día), horario actual y fechas del
+   semestre. Botón con el valor -> tarjeta flotante con rueda 3D
+   (perspectiva, vecinos desvanecidos, inercia + snap con resorte),
+   respaldo nativo plegado y mismo formato guardado ("HH:MM" o
+   "YYYY-MM-DD"). No toca almacenamiento: cada flujo guarda como antes. */
+let wpState = null;
+function wheelPickButtonHtml(kind, value, onclick, label, compact) {
+  let text;
+  if (kind === "time") text = value ? format12h(value) : "Elegir hora";
+  else if (value) {
+    const p = dwParseDue(value);
+    text = p ? `${p.d} ${DW_MONTHS_SHORT[p.mo]} ${p.y}` : value;
+  } else text = "Elegir fecha";
+  return `<button type="button" class="wp-field${compact ? " wp-field-compact" : ""}" onclick="${onclick}" aria-label="${escapeHtml(label || text)}: ${escapeHtml(text)}. Abrir rueda 3D"><span>${escapeHtml(text)}</span><span class="wp-field-chev" aria-hidden="true">▾</span></button>`;
+}
+function wpValues(part, st) {
+  if (part === "day") {
+    const y = st.wheels.year.values[Math.round(st.wheels.year.pos)].v;
+    const mo = st.wheels.month.values[Math.round(st.wheels.month.pos)].v;
+    return Array.from({ length: dwDaysInMonth(y, mo) }, (_, i) => ({ v: i + 1, label: String(i + 1) }));
+  }
+  if (part === "month") return DW_MONTHS_SHORT.map((label, i) => ({ v: i, label }));
+  if (part === "hour") return Array.from({ length: 12 }, (_, i) => ({ v: i + 1, label: String(i + 1) }));
+  if (part === "minute") return Array.from({ length: 60 }, (_, i) => ({ v: i, label: dwPad(i) }));
+  if (part === "ampm") return [{ v: 0, label: "am" }, { v: 1, label: "pm" }];
+  const nowY = new Date().getFullYear();
+  let lo = nowY - 2, hi = nowY + 8;
+  if (st.seedYear) { lo = Math.min(lo, st.seedYear); hi = Math.max(hi, st.seedYear); }
+  const out = [];
+  for (let y = lo; y <= hi; y++) out.push({ v: y, label: String(y) });
+  return out;
+}
+function wpSelected(st, part) {
+  const w = st.wheels[part];
+  const i = Math.max(0, Math.min(w.values.length - 1, Math.round(w.pos)));
+  return w.values[i].v;
+}
+function wpValue(st) {
+  if (st.kind === "time") return dwTimeString(wpSelected(st, "hour"), wpSelected(st, "minute"), wpSelected(st, "ampm"));
+  const y = wpSelected(st, "year"), mo = wpSelected(st, "month");
+  const d = Math.min(wpSelected(st, "day"), dwDaysInMonth(y, mo));
+  return `${y}-${dwPad(mo + 1)}-${dwPad(d)}`;
+}
+function wpRenderWheel(st, part) {
+  const w = st.wheels[part], base = Math.floor(w.pos);
+  w.pool.forEach((el, k) => {
+    const idx = base + k - 4;
+    if (idx < 0 || idx >= w.values.length) { el.style.display = "none"; return; }
+    const off = idx - w.pos, ao = Math.abs(off);
+    if (ao > 4.2) { el.style.display = "none"; return; }
+    el.style.display = "flex";
+    el.textContent = w.values[idx].label;
+    const angle = Math.max(-78, Math.min(78, off * 24));
+    const rad = angle * Math.PI / 180, radius = 82;
+    const y = Math.sin(rad) * radius, z = (Math.cos(rad) - 1) * radius;
+    const scale = 1.22 / (1 + ao * .24);
+    const blur = ao > 1.6 ? Math.min(1.5, (ao - 1.6) * .8) : 0;
+    el.style.transform = `translateY(${y.toFixed(1)}px) translateZ(${z.toFixed(1)}px) rotateX(${(-angle).toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+    el.style.opacity = Math.exp(-ao * .62).toFixed(3);
+    el.style.filter = blur ? `blur(${blur.toFixed(2)}px)` : "none";
+    el.style.zIndex = String(20 - Math.round(ao * 2));
+    el.classList.toggle("is-sel", ao < .5);
+  });
+  const sel = w.values[Math.max(0, Math.min(w.values.length - 1, Math.round(w.pos)))];
+  w.el.setAttribute("aria-valuenow", String(part === "month" ? sel.v + 1 : sel.v));
+  w.el.setAttribute("aria-valuetext", part === "month"
+    ? new Date(2026, sel.v, 1).toLocaleDateString("es-MX", { month: "long" })
+    : (part === "ampm" ? (sel.v ? "p. m." : "a. m.") : sel.label));
+}
+function wpSync(st) {
+  if (st.kind === "date") {
+    const dayW = st.wheels.day, prevDay = wpSelected(st, "day");
+    const fresh = wpValues("day", st);
+    if (fresh.length !== dayW.values.length) {
+      dayW.values = fresh;
+      dayW.pos = Math.min(dayW.pos, fresh.length - 1);
+      if (prevDay > fresh.length) dayW.pos = fresh.length - 1;
+      wpRenderWheel(st, "day");
+    }
+  }
+  const v = wpValue(st);
+  if (st.nativeInput) st.nativeInput.value = v;
+  if (st.kind === "time") st.resultEl.textContent = format12h(v);
+  else {
+    const p = dwParseDue(v);
+    let big = new Date(p.y, p.mo, p.d).toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    st.resultEl.textContent = big.charAt(0).toUpperCase() + big.slice(1);
+  }
+}
+function wpRun(st) {
+  if (st.raf) return;
+  st.last = performance.now();
+  const frame = (now) => {
+    st.raf = 0;
+    const dt = Math.min(.033, Math.max(.001, (now - st.last) / 1000));
+    st.last = now;
+    let busy = false;
+    st.parts.forEach(part => {
+      const w = st.wheels[part], max = w.values.length - 1;
+      if (w.dragging) { busy = true; w.el.classList.add("is-moving"); return; }
+      if (w.target !== null && w.target !== undefined) {
+        const spring = { x: w.pos, v: w.vel };
+        fxSpringStep(spring, w.target, dt, "wheel");
+        w.pos = spring.x; w.vel = spring.v;
+        if (Math.abs(w.target - w.pos) < .0015 && Math.abs(w.vel) < .02) { w.pos = w.target; w.vel = 0; w.target = null; }
+        else busy = true;
+        wpRenderWheel(st, part); wpSync(st);
+      } else if (Math.abs(w.vel) > .01) {
+        w.pos += w.vel * dt;
+        w.vel *= Math.exp(-1.85 * dt);
+        if (w.pos < 0 || w.pos > max) w.target = Math.max(0, Math.min(max, Math.round(w.pos)));
+        else if (Math.abs(w.vel) < 1.15) w.target = Math.max(0, Math.min(max, Math.round(w.pos + w.vel * .1)));
+        busy = true;
+        wpRenderWheel(st, part); wpSync(st);
+      }
+      w.el.classList.toggle("is-moving", busy && (w.target !== null && w.target !== undefined || Math.abs(w.vel) > .01));
+    });
+    if (busy) st.raf = requestAnimationFrame(frame);
+    else st.parts.forEach(part => st.wheels[part].el.classList.remove("is-moving"));
+  };
+  st.raf = requestAnimationFrame(frame);
+}
+function wpAnimateTo(st, part, targetIdx) {
+  const w = st.wheels[part];
+  const target = Math.max(0, Math.min(w.values.length - 1, targetIdx));
+  if (dwReduced()) { w.pos = target; w.vel = 0; w.target = null; wpRenderWheel(st, part); wpSync(st); return; }
+  w.target = target;
+  wpRun(st);
+}
+function wpSetFromValue(st, value) {
+  if (st.kind === "time") {
+    const m = String(value || "").match(/^(\d{2}):(\d{2})/);
+    if (!m) return;
+    const tp = dwParts12(+m[1], +m[2]);
+    st.wheels.hour.pos = tp.hour12 - 1;
+    st.wheels.minute.pos = tp.minute;
+    st.wheels.ampm.pos = tp.ampm;
+  } else {
+    const p = dwParseDue(value);
+    if (!p) return;
+    st.seedYear = p.y;
+    st.wheels.year.values = wpValues("year", st);
+    st.wheels.year.pos = Math.max(0, st.wheels.year.values.findIndex(x => x.v === p.y));
+    st.wheels.month.pos = p.mo;
+    st.wheels.day.values = wpValues("day", st);
+    st.wheels.day.pos = Math.min(p.d, st.wheels.day.values.length) - 1;
+  }
+  st.parts.forEach(part => { st.wheels[part].vel = 0; st.wheels[part].target = null; wpRenderWheel(st, part); });
+  wpSync(st);
+}
+function closeWheelPicker() {
+  if (!wpState) return;
+  const st = wpState; wpState = null;
+  if (st.raf) cancelAnimationFrame(st.raf);
+  document.removeEventListener("keydown", st.onKey, true);
+  st.overlay.remove();
+}
+function openWheelPicker(opts) {
+  closeWheelPicker();
+  const kind = opts.kind === "date" ? "date" : "time";
+  const parts = kind === "time" ? ["hour", "minute", "ampm"] : ["day", "month", "year"];
+  const labels = { day: "Día", month: "Mes", year: "Año", hour: "Hora", minute: "Minutos", ampm: "am o pm" };
+  const overlay = document.createElement("div");
+  overlay.className = "wp-backdrop";
+  overlay.innerHTML = `
+    <div class="wp-card" role="dialog" aria-modal="true" aria-label="${escapeHtml(opts.title || "Elegir")}">
+      <div class="wp-head"><span>${escapeHtml(opts.title || "Elegir")}</span>
+        <button type="button" class="btn btn-outline btn-sm" data-wp-close aria-label="Cerrar">✕</button></div>
+      <div class="dw-result" data-wp-result aria-live="polite"></div>
+      <div class="dw-wheels${kind === "time" ? " dw-wheels-time" : ""}">
+        ${parts.map(part => `<div class="dw-wheel" data-wp-part="${part}" role="spinbutton" tabindex="0" aria-label="${labels[part]}"></div>`).join("")}
+        ${kind === "time" ? `<span class="dw-colon" aria-hidden="true">:</span>` : ""}
+      </div>
+      <details class="dw-fallback">
+        <summary>Respaldo nativo (solo si lo necesitas)</summary>
+        <div class="dw-fallback-row"><label>${kind === "time" ? "Hora" : "Fecha"}</label>
+        <input type="${kind === "time" ? "time" : "date"}" class="input-field" data-wp-native></div>
+      </details>
+      <div class="wp-actions">
+        ${opts.allowClear ? `<button type="button" class="btn btn-outline" data-wp-clear>Quitar</button>` : ""}
+        <span class="wp-actions-spacer"></span>
+        <button type="button" class="btn btn-outline" data-wp-cancel>Cancelar</button>
+        <button type="button" class="btn btn-primary" data-wp-ok>Listo</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  const now = new Date();
+  const seedDate = dwParseDue(opts.value) || { y: now.getFullYear(), mo: now.getMonth(), d: now.getDate() };
+  const st = wpState = {
+    kind, parts, overlay, wheels: {}, raf: 0, last: 0,
+    resultEl: overlay.querySelector("[data-wp-result]"),
+    nativeInput: overlay.querySelector("[data-wp-native]"),
+    seedYear: seedDate.y,
+    onConfirm: opts.onConfirm
+  };
+  parts.forEach(part => {
+    const el = overlay.querySelector(`[data-wp-part="${part}"]`);
+    const w = { part, el, values: [], pos: 0, vel: 0, target: null, dragging: false, pool: [] };
+    st.wheels[part] = w;
+    for (let i = 0; i < 10; i++) {
+      const item = document.createElement("div");
+      item.className = "dw-item";
+      item.setAttribute("aria-hidden", "true");
+      el.appendChild(item);
+      w.pool.push(item);
+    }
+  });
+  if (kind === "time") {
+    ["hour", "minute", "ampm"].forEach(part => { st.wheels[part].values = wpValues(part, st); });
+    wpSetFromValue(st, /^\d{2}:\d{2}/.test(opts.value || "") ? opts.value : "08:00");
+  } else {
+    st.wheels.year.values = wpValues("year", st);
+    st.wheels.month.values = wpValues("month", st);
+    st.wheels.day.values = wpValues("day", st);
+    wpSetFromValue(st, opts.value || `${seedDate.y}-${dwPad(seedDate.mo + 1)}-${dwPad(seedDate.d)}`);
+  }
+  st.onKey = (e) => { if (e.key === "Escape") { e.stopPropagation(); closeWheelPicker(); } };
+  document.addEventListener("keydown", st.onKey, true);
+  overlay.addEventListener("pointerdown", (e) => { if (e.target === overlay) closeWheelPicker(); });
+  overlay.querySelector("[data-wp-close]").addEventListener("click", closeWheelPicker);
+  overlay.querySelector("[data-wp-cancel]").addEventListener("click", closeWheelPicker);
+  const clearBtn = overlay.querySelector("[data-wp-clear]");
+  if (clearBtn) clearBtn.addEventListener("click", () => { const cb = st.onConfirm; closeWheelPicker(); if (cb) cb(""); });
+  overlay.querySelector("[data-wp-ok]").addEventListener("click", () => {
+    st.parts.forEach(part => { const w = st.wheels[part]; w.pos = Math.max(0, Math.min(w.values.length - 1, Math.round(w.pos))); });
+    const v = wpValue(st), cb = st.onConfirm;
+    closeWheelPicker();
+    if (cb) cb(v);
+  });
+  st.nativeInput.addEventListener("change", () => { if (st.nativeInput.value) wpSetFromValue(st, st.nativeInput.value); });
+  parts.forEach(part => {
+    const w = st.wheels[part], el = w.el;
+    let startY = 0, startPos = 0, lastY = 0, lastT = 0, startT = 0, moved = 0;
+    el.addEventListener("pointerdown", (e) => {
+      w.dragging = true; w.target = null; w.vel = 0;
+      el.classList.add("is-moving");
+      startY = lastY = e.clientY; startPos = w.pos; moved = 0;
+      startT = lastT = performance.now();
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      try { el.focus({ preventScroll: true }); } catch (err) {}
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (!w.dragging) return;
+      const nowT = performance.now(), dy = e.clientY - startY;
+      moved = Math.max(moved, Math.abs(dy));
+      let raw = startPos - dy / DW_ITEM_H;
+      const max = w.values.length - 1;
+      if (raw < 0) raw = raw * .35;
+      if (raw > max) raw = max + (raw - max) * .35;
+      const dt = Math.max(1, nowT - lastT) / 1000;
+      const instVel = -((e.clientY - lastY) / DW_ITEM_H) / dt;
+      w.vel = w.vel * .65 + instVel * .35;
+      lastY = e.clientY; lastT = nowT;
+      w.pos = raw;
+      wpRenderWheel(st, part); wpSync(st);
+    });
+    const release = (e, isTap) => {
+      if (!w.dragging) return;
+      w.dragging = false;
+      el.classList.remove("is-moving");
+      const max = w.values.length - 1;
+      if (isTap && moved < 6 && performance.now() - startT < 400) {
+        const r = el.getBoundingClientRect();
+        const rows = Math.round((e.clientY - r.top - r.height / 2) / DW_ITEM_H);
+        wpAnimateTo(st, part, Math.round(w.pos) + rows);
+        return;
+      }
+      if (dwReduced() || Math.abs(w.vel) < .55) {
+        w.vel = 0;
+        wpAnimateTo(st, part, Math.round(Math.max(0, Math.min(max, w.pos))));
+      } else {
+        w.vel = Math.max(-14, Math.min(14, w.vel));
+        wpRun(st);
+      }
+    };
+    el.addEventListener("pointerup", (e) => release(e, true));
+    el.addEventListener("pointercancel", (e) => release(e, false));
+    el.addEventListener("keydown", (e) => {
+      const max = w.values.length - 1, cur = Math.round(w.pos);
+      let target = null;
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") target = cur + 1;
+      else if (e.key === "ArrowUp" || e.key === "ArrowLeft") target = cur - 1;
+      else if (e.key === "PageDown") target = cur + 5;
+      else if (e.key === "PageUp") target = cur - 5;
+      else if (e.key === "Home") target = 0;
+      else if (e.key === "End") target = max;
+      if (target === null) return;
+      e.preventDefault();
+      wpAnimateTo(st, part, target);
+    });
+    let wheelAcc = 0;
+    el.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      wheelAcc += e.deltaY;
+      if (Math.abs(wheelAcc) < 40) return;
+      const step = wheelAcc > 0 ? 1 : -1;
+      wheelAcc = 0;
+      wpAnimateTo(st, part, Math.round(w.pos) + step);
+    }, { passive: false });
+  });
+  const card = overlay.querySelector(".wp-card");
+  if (card && !dwReduced() && typeof fxSpringEl === "function") {
+    fxSpringEl(card, "wpCard", { from: 0, to: 1, preset: "fragile",
+      onUpdate: x => {
+        card.style.transform = `translateY(${((1 - x) * 14).toFixed(2)}px) scale(${(0.945 + x * 0.055).toFixed(4)})`;
+        card.style.opacity = String(Math.max(0, Math.min(1, x * 1.6)));
+      },
+      onDone: () => { card.style.transform = ""; card.style.opacity = ""; } });
+  }
+}
+function openPlannerTimeWheel(key) {
+  openWheelPicker({ kind: "time", title: key === "start" ? "Hora de entrada" : "Hora de salida",
+    value: plannerGroupDraft[key],
+    onConfirm: v => { plannerGroupDraft[key] = v; render(true); } });
+}
+function openPlannerPerDayTimeWheel(dayName, key) {
+  const cur = plannerGroupDraft.perDaySlots[dayName] || { start: plannerGroupDraft.start, end: plannerGroupDraft.end };
+  openWheelPicker({ kind: "time", title: `${dayName} · ${key === "start" ? "Entrada" : "Salida"}`,
+    value: cur[key],
+    onConfirm: v => { updatePerDaySlotTime(dayName, key, v); render(true); } });
+}
+function openCurrentSlotTimeWheel(idx, key) {
+  if (!currentScheduleDraft || !currentScheduleDraft.slots[idx]) return;
+  const sl = currentScheduleDraft.slots[idx];
+  openWheelPicker({ kind: "time", title: `${sl.day} · ${key === "start" ? "Entrada" : "Salida"}`,
+    value: sl[key],
+    onConfirm: v => { if (currentScheduleDraft && currentScheduleDraft.slots[idx]) { currentScheduleDraft.slots[idx][key] = v; renderCurrentScheduleModalBody(); } } });
+}
+function openSemesterDateWheel(field) {
+  const period = state.semesterPeriod || {};
+  openWheelPicker({ kind: "date", allowClear: true,
+    title: field === "startDate" ? "Inicio de clases" : "Fin de semestre",
+    value: period[field] || "",
+    onConfirm: v => saveSemesterPeriod(field, v) });
 }
 
 function openNewTaskModal() {
@@ -5241,11 +5755,11 @@ function renderProgressTab() {
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <div>
             <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;">Inicio de clases</label>
-            <input type="date" class="input-field" style="margin-bottom:0;" value="${escapeHtml(period.startDate || "")}" onchange="saveSemesterPeriod('startDate', this.value)">
+            ${wheelPickButtonHtml("date", period.startDate || "", "openSemesterDateWheel('startDate')", "Inicio de clases")}
           </div>
           <div>
             <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;">Fin de semestre</label>
-            <input type="date" class="input-field" style="margin-bottom:0;" value="${escapeHtml(period.endDate || "")}" onchange="saveSemesterPeriod('endDate', this.value)">
+            ${wheelPickButtonHtml("date", period.endDate || "", "openSemesterDateWheel('endDate')", "Fin de semestre")}
           </div>
         </div>
         ${countdown && period.startDate && period.endDate ? `
@@ -5641,12 +6155,19 @@ function copyTextValue(text, msg) {
 
 function openDrawer() {
   document.getElementById("drawerBackdrop")?.classList.add("open");
-  document.getElementById("drawerPanel")?.classList.add("open");
+  const panel = document.getElementById("drawerPanel");
+  if (!panel) return;
+  panel.classList.add("open");
+  if (!fxReduced()) fxSpringEl(panel, "drawer", { from: 1, to: 0, preset: "gentle",
+    epsilon: 0.002, velocityEpsilon: 0.02,
+    onUpdate: x => { panel.style.transform = `translate3d(${(x * 105).toFixed(2)}%,0,0)`; },
+    onDone: () => { panel.style.transform = ""; } });
 }
 
 function closeDrawer() {
   document.getElementById("drawerBackdrop")?.classList.remove("open");
-  document.getElementById("drawerPanel")?.classList.remove("open");
+  const panel = document.getElementById("drawerPanel");
+  if (panel) { fxSpringCancel(panel, "drawer"); panel.style.transform = ""; panel.classList.remove("open"); }
 }
 
 function updateNotifyLead(val) {
