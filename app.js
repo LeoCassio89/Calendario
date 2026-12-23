@@ -4784,29 +4784,6 @@ function saveHoursModal(kind, btn) {
   fxSaveButton(btn, () => { closeModal("hoursEditModal"); showToast("Horas actualizadas"); render(); });
 }
 
-function addQuickHours(kind, delta) {
-  captureUndoSnapshot();
-  const clean = Math.round(delta * 10) / 10;
-  if (kind === "practicas") {
-    state.hours.practicasDone = Math.max(0, Math.round(((state.hours.practicasDone || 0) + clean) * 10) / 10);
-  } else {
-    state.hours.servicioDone = Math.max(0, Math.round(((state.hours.servicioDone || 0) + clean) * 10) / 10);
-  }
-  saveState();
-  showToast(`+${clean} h registradas`, true);
-  render(true);
-}
-
-function renderSegmentedMeter(pct, greenTone = false) {
-  const filledCount = Math.round((Math.min(100, Math.max(0, pct)) / 100) * 12);
-  let bars = "";
-  for (let i = 0; i < 12; i++) {
-    bars += `<div class="seg-meter-bar ${i < filledCount ? (greenTone ? 'filled-green' : 'filled') : ''}"></div>`;
-  }
-  return `<div class="seg-meter-track">${bars}</div>`;
-}
-
-
 function renderHoursRow(kind, title, done, goal, pct, greenTone) {
   const remaining = Math.max(0, goal - done);
   return `
