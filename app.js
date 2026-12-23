@@ -1,5 +1,8 @@
 
 const STORAGE_KEY = "uacj_psicologia_planner_v1";
+const SYNC_UPDATED_AT_KEY = "uacj_psicologia_planner_v1_updated_at";
+const CLOUD_AUTH_MARKER_KEY = "uacj_psicologia_planner_v1_cloud_auth";
+const PENDING_EMPTY_RESET_KEY = "uacj_psicologia_planner_v1_cloud_reset_pending";
 const IDB_NAME = "psicologia_uacj_db";
 const IDB_STORE = "app_state";
 const DAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
@@ -784,13 +787,311 @@ function fxAfterRender(){
   });
 }
 
-function saveState() {
+let cloudSyncAuth = null;
+let cloudSyncDb = null;
+let cloudSyncUser = null;
+let cloudSyncTimer = null;
+let firebaseSdkPromise = null;
+let cloudSyncStatus = "Inicia sesión para sincronizar tu progreso.";
+
+function setCloudSyncStatus(message) {
+  cloudSyncStatus = message;
+  const statusEl = document.getElementById("cloudSyncStatus");
+  if (statusEl) statusEl.textContent = message;
+}
+
+function refreshCloudSyncView() {
+  if (currentTab === "settings") render();
+}
+
+function stableStateString(value) {
+  if (Array.isArray(value)) return `[${value.map(stableStateString).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.keys(value).sort().map(key =>
+      JSON.stringify(key) + ":" + stableStateString(value[key])
+    ).join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+function hasPlannerData(data) {
+  return stableStateString(data) !== stableStateString(defaultState());
+}
+
+function hasPendingCloudReset() {
+  try {
+    return localStorage.getItem(PENDING_EMPTY_RESET_KEY) === "1";
+  } catch (e) {
+    return false;
+  }
+}
+
+function clearPendingCloudReset() {
+  try {
+    localStorage.removeItem(PENDING_EMPTY_RESET_KEY);
+  } catch (e) {}
+}
+
+function getLocalSyncTimestamp() {
+  try {
+    return Number(localStorage.getItem(SYNC_UPDATED_AT_KEY)) || 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
+function getCloudTimestamp(value) {
+  if (value && typeof value.toMillis === "function") return value.toMillis();
+  return Number(value) || 0;
+}
+
+function saveCloudTimestamp(timestamp) {
+  try {
+    localStorage.setItem(SYNC_UPDATED_AT_KEY, String(timestamp));
+  } catch (e) {}
+}
+
+function applyCloudState(cloudState, updatedAt) {
+  clearPendingCloudReset();
+  state = cloudState;
+  rebuildCoursesCatalog();
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    saveCloudTimestamp(updatedAt || Date.now());
+  } catch (e) {
+    showToast("⚠ Se descargó el progreso, pero no se pudo guardar en este dispositivo.");
+  }
+  saveToIndexedDB(state);
+  applyAppearance();
+  render();
+  setCloudSyncStatus("Progreso cargado desde la nube.");
+  showToast("Progreso sincronizado desde la nube.");
+}
+
+async function pushStateToCloud(user) {
+  if (!user || !cloudSyncDb || cloudSyncAuth?.currentUser?.uid !== user.uid) return;
+  if (!hasPlannerData(state) && !hasPendingCloudReset()) {
+    setCloudSyncStatus("No hay progreso local para subir.");
+    return;
+  }
+
+  setCloudSyncStatus("Sincronizando cambios…");
+  const stateSnapshot = JSON.parse(JSON.stringify(state));
+  const pushedState = stableStateString(stateSnapshot);
+  const docRef = cloudSyncDb.collection("users").doc(user.uid)
+    .collection("apps").doc("calendario");
+  await docRef.set({
+    state: stateSnapshot,
+    updatedAt: window.firebase.firestore.FieldValue.serverTimestamp()
+  });
+  if (cloudSyncAuth?.currentUser?.uid !== user.uid) return;
+  if (stableStateString(state) === pushedState) clearPendingCloudReset();
+  setCloudSyncStatus("Progreso sincronizado.");
+}
+
+function scheduleCloudSync() {
+  if (!cloudSyncUser || !cloudSyncDb) return;
+  clearTimeout(cloudSyncTimer);
+  cloudSyncTimer = setTimeout(() => {
+    pushStateToCloud(cloudSyncUser).catch(error => {
+      setCloudSyncStatus("No se pudo sincronizar: " + error.message);
+      showToast("No se pudo sincronizar con la nube.");
+    });
+  }, 900);
+}
+
+async function reconcileCloudState(user, manual = false) {
+  if (!user || !cloudSyncDb || cloudSyncAuth?.currentUser?.uid !== user.uid) return;
+  if (manual) clearTimeout(cloudSyncTimer);
+
+  setCloudSyncStatus("Buscando cambios en la nube…");
+  try {
+    const docRef = cloudSyncDb.collection("users").doc(user.uid)
+      .collection("apps").doc("calendario");
+    const snapshot = await docRef.get();
+    if (cloudSyncAuth?.currentUser?.uid !== user.uid) return;
+
+    const localHasData = hasPlannerData(state) || hasPendingCloudReset();
+    if (!snapshot.exists) {
+      if (localHasData) await pushStateToCloud(user);
+      else setCloudSyncStatus("Sin progreso en la nube; los datos locales están protegidos.");
+      return;
+    }
+
+    const cloudData = snapshot.data();
+    const cloudState = normalizeDecodedState(cloudData?.state);
+    if (!cloudState) {
+      setCloudSyncStatus("El documento de la nube no contiene un progreso válido.");
+      return;
+    }
+
+    const cloudHasData = hasPlannerData(cloudState);
+    const cloudUpdatedAt = getCloudTimestamp(cloudData.updatedAt);
+    const localUpdatedAt = getLocalSyncTimestamp();
+    if (!localHasData && cloudHasData) {
+      applyCloudState(cloudState, cloudUpdatedAt);
+      return;
+    }
+    if (localHasData && !cloudHasData) {
+      await pushStateToCloud(user);
+      return;
+    }
+    if (!localHasData && !cloudHasData) {
+      setCloudSyncStatus("No hay progreso para sincronizar.");
+      return;
+    }
+
+    const statesMatch = stableStateString(state) === stableStateString(cloudState);
+    if (statesMatch) {
+      if (cloudUpdatedAt) saveCloudTimestamp(cloudUpdatedAt);
+      setCloudSyncStatus("Progreso sincronizado.");
+      return;
+    }
+
+    if (cloudUpdatedAt > localUpdatedAt || !localUpdatedAt || cloudUpdatedAt === localUpdatedAt) {
+      const useCloud = window.confirm(
+        "Hay cambios diferentes en este dispositivo y en la nube. ¿Quieres cargar la versión de la nube? Si eliges «Cancelar», se conservará este dispositivo."
+      );
+      if (useCloud) {
+        applyCloudState(cloudState, cloudUpdatedAt);
+      } else if (manual) {
+        await pushStateToCloud(user);
+      } else {
+        setCloudSyncStatus("Se conservó el progreso local. Usa «Sincronizar ahora» para subirlo.");
+      }
+      return;
+    }
+
+    await pushStateToCloud(user);
+  } catch (error) {
+    setCloudSyncStatus("No se pudo sincronizar: " + error.message);
+    showToast("No se pudo sincronizar con la nube.");
+  }
+}
+
+async function signInToCloud() {
+  try {
+    await loadFirebaseSdk();
+    initializeFirebaseCloudSync();
+    if (!cloudSyncAuth) throw new Error("Firebase Auth no está disponible.");
+    await cloudSyncAuth.signInWithPopup(new window.firebase.auth.GoogleAuthProvider());
+    try {
+      localStorage.setItem(CLOUD_AUTH_MARKER_KEY, "1");
+    } catch (e) {}
+  } catch (error) {
+    setCloudSyncStatus("No se pudo iniciar sesión: " + error.message);
+    showToast("No se pudo iniciar sesión con Google.");
+  }
+}
+
+async function signOutFromCloud() {
+  if (!cloudSyncAuth) return;
+  try {
+    await cloudSyncAuth.signOut();
+  } catch (error) {
+    setCloudSyncStatus("No se pudo cerrar sesión: " + error.message);
+    showToast("No se pudo cerrar sesión.");
+  }
+}
+
+async function syncCloudNow() {
+  if (!cloudSyncUser) {
+    showToast("Inicia sesión para sincronizar tu progreso.");
+    return;
+  }
+  await reconcileCloudState(cloudSyncUser, true);
+}
+
+function loadFirebaseSdk() {
+  if (window.firebase?.auth && window.firebase?.firestore) return Promise.resolve();
+  if (firebaseSdkPromise) return firebaseSdkPromise;
+  const template = document.getElementById("firebaseSdkScripts");
+  const scripts = template ? [...template.content.querySelectorAll("script[src]")] : [];
+  if (!scripts.length) return Promise.reject(new Error("No se encontraron las etiquetas del SDK."));
+
+  firebaseSdkPromise = scripts.reduce((chain, source) => chain.then(() => new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = source.getAttribute("src");
+    script.onload = resolve;
+    script.onerror = () => reject(new Error("No se pudo cargar el SDK de Firebase."));
+    document.head.appendChild(script);
+  })), Promise.resolve()).catch(error => {
+    firebaseSdkPromise = null;
+    throw error;
+  });
+  return firebaseSdkPromise;
+}
+
+function initializeCloudSync() {
+  setCloudSyncStatus("Sin sesión; tu progreso se guarda en este dispositivo.");
+  let wasSignedIn = false;
+  try {
+    wasSignedIn = localStorage.getItem(CLOUD_AUTH_MARKER_KEY) === "1";
+  } catch (e) {}
+  if (!wasSignedIn) return;
+  loadFirebaseSdk().then(initializeFirebaseCloudSync).catch(error => {
+    setCloudSyncStatus("No se pudo cargar Firebase: " + error.message);
+  });
+}
+
+function initializeFirebaseCloudSync() {
+  if (!window.firebase?.initializeApp || !window.firebase?.firestore) {
+    setCloudSyncStatus("Firebase no está disponible; el guardado local sigue activo.");
+    return;
+  }
+  if (cloudSyncAuth) return;
+  try {
+    const firebaseConfig = {
+      apiKey: "AIzaSyB6KfYf9FQRZrvpvpBaKl0YO5pubx47a00",
+      authDomain: "calendario-3bbb1.firebaseapp.com",
+      projectId: "calendario-3bbb1",
+      storageBucket: "calendario-3bbb1.firebasestorage.app",
+      messagingSenderId: "435988421504",
+      appId: "1:435988421504:web:1a42662853fcd5d8127f65"
+    };
+    if (!window.firebase.apps.length) window.firebase.initializeApp(firebaseConfig);
+    cloudSyncAuth = window.firebase.auth();
+    cloudSyncDb = window.firebase.firestore();
+    cloudSyncAuth.onAuthStateChanged(user => {
+      clearTimeout(cloudSyncTimer);
+      cloudSyncUser = user;
+      if (user) {
+        try {
+          localStorage.setItem(CLOUD_AUTH_MARKER_KEY, "1");
+        } catch (e) {}
+        setCloudSyncStatus("Conectando con la nube…");
+        refreshCloudSyncView();
+        reconcileCloudState(user);
+      } else {
+        try {
+          localStorage.removeItem(CLOUD_AUTH_MARKER_KEY);
+        } catch (e) {}
+        setCloudSyncStatus("Sin sesión; tu progreso se guarda en este dispositivo.");
+        refreshCloudSyncView();
+      }
+    }, error => {
+      setCloudSyncStatus("No se pudo verificar la sesión: " + error.message);
+      showToast("No se pudo conectar con Firebase.");
+    });
+  } catch (error) {
+    setCloudSyncStatus("No se pudo iniciar Firebase: " + error.message);
+    showToast("La sincronización en la nube no está disponible.");
+  }
+}
+
+function saveState() {
+  let savedLocally = false;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    savedLocally = true;
+    try {
+      localStorage.setItem(SYNC_UPDATED_AT_KEY, String(Date.now()));
+    } catch (e) {}
   } catch (e) {
     showToast("⚠ No se pudo guardar en el navegador. Exporta tu respaldo .JSON");
   }
   saveToIndexedDB(state);
+  if (savedLocally) scheduleCloudSync();
 }
 
 function showToast(msg, withUndo = false) {
@@ -5042,6 +5343,9 @@ function resetAllProgressData() {
   const keepSettings = state.settings;
   state = defaultState();
   state.settings = keepSettings;
+  try {
+    localStorage.setItem(PENDING_EMPTY_RESET_KEY, "1");
+  } catch (e) {}
   rebuildCoursesCatalog();
   saveState();
   render();
@@ -5085,6 +5389,23 @@ function renderSettingsTab() {
           <button class="btn btn-outline btn-sm" onclick="switchTab('map')">← Volver</button>
         </div>
         <p style="font-size:12.5px;color:var(--text-muted);margin:0;">Personaliza la apariencia, las notificaciones y sincroniza tu progreso entre dispositivos.</p>
+      </div>
+
+      <div class="card cloud-sync-card">
+        <div class="section-title"><span>Sincronización en la nube</span></div>
+        <p class="cloud-sync-identity" id="cloudSyncIdentity">${cloudSyncUser
+          ? `Sesión iniciada como ${escapeHtml(cloudSyncUser.email || cloudSyncUser.displayName || "Cuenta Google")}`
+          : "Sin sesión iniciada"}</p>
+        <p class="cloud-sync-status" id="cloudSyncStatus" role="status" aria-live="polite">${escapeHtml(cloudSyncStatus)}</p>
+        <div class="cloud-sync-actions">
+          <button type="button" class="btn ${cloudSyncUser ? "btn-outline" : "btn-primary"} btn-sm"
+            onclick="${cloudSyncUser ? "signOutFromCloud()" : "signInToCloud()"}">
+            ${cloudSyncUser ? "Cerrar sesión" : "Iniciar sesión con Google"}
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="syncCloudNow()" ${cloudSyncUser ? "" : "disabled"}>
+            Sincronizar ahora
+          </button>
+        </div>
       </div>
 
       <div class="split-layout">
@@ -5509,6 +5830,7 @@ applyAppearance();
 setupStaticPWA();
 restoreFromIndexedDBIfNeeded();
 render();
+initializeCloudSync();
 setTimeout(maybeStudentInfoPrompt, 900);
 setTimeout(checkDueTasksAndClassesNotifications, 1500);
 setInterval(checkDueTasksAndClassesNotifications, 30000);
